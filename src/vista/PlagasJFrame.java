@@ -1,13 +1,29 @@
 package vista;
-import javax.swing.*;
-/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
-public class PlagasJFrame extends JFrame {
- private JLabel titulo;
- public PlagasJFrame(){initComponents();}
- private void initComponents(){
-  titulo=new JLabel("Plagas",SwingConstants.CENTER);
-  setTitle("Plagas");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
-  setSize(640,420);setLocationRelativeTo(null);
- }
+
+/** Formulario base editable desde NetBeans GUI Builder. */
+public class PlagasJFrame extends javax.swing.JFrame {
+    public PlagasJFrame() {
+        initComponents();
+        setTitle("Plagas");
+        setSize(640, 420);
+        setLocationRelativeTo(null);
+    }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        titulo = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
+
+        titulo.setText("Plagas");
+        getContentPane().add(titulo, java.awt.BorderLayout.CENTER);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel titulo;
+    // End of variables declaration//GEN-END:variables
 }

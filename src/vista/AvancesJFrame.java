@@ -1,13 +1,29 @@
 package vista;
-import javax.swing.*;
-/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
-public class AvancesJFrame extends JFrame {
- private JLabel titulo;
- public AvancesJFrame(){initComponents();}
- private void initComponents(){
-  titulo=new JLabel("Avances",SwingConstants.CENTER);
-  setTitle("Avances");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
-  setSize(640,420);setLocationRelativeTo(null);
- }
+
+/** Formulario base editable desde NetBeans GUI Builder. */
+public class AvancesJFrame extends javax.swing.JFrame {
+    public AvancesJFrame() {
+        initComponents();
+        setTitle("Avances");
+        setSize(640, 420);
+        setLocationRelativeTo(null);
+    }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        titulo = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
+
+        titulo.setText("Avances");
+        getContentPane().add(titulo, java.awt.BorderLayout.CENTER);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel titulo;
+    // End of variables declaration//GEN-END:variables
 }

@@ -1,0 +1,1258 @@
+﻿==================================================
+ARCHIVO: build.xml
+==================================================
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="SistemaPlantasMedicinales" default="run" basedir=".">
+    <property name="src.dir" value="src"/>
+    <property name="build.dir" value="build/classes"/>
+    <path id="classpath">
+        <fileset dir="lib" includes="*.jar" erroronmissingdir="false"/>
+    </path>
+    <target name="clean">
+        <delete dir="build"/>
+    </target>
+    <target name="compile">
+        <mkdir dir="${build.dir}"/>
+        <javac srcdir="${src.dir}" destdir="${build.dir}" encoding="UTF-8" includeantruntime="false" release="17">
+            <classpath refid="classpath"/>
+        </javac>
+    </target>
+    <target name="run" depends="compile">
+        <java classname="plantas.Main" fork="true" dir="${basedir}" failonerror="true">
+            <jvmarg value="--enable-native-access=ALL-UNNAMED"/>
+            <classpath>
+                <pathelement location="${build.dir}"/>
+                <path refid="classpath"/>
+            </classpath>
+        </java>
+    </target>
+</project>
+
+
+FIN ARCHIVO: build.xml
+
+==================================================
+ARCHIVO: nbproject\project.xml
+==================================================
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://www.netbeans.org/ns/project/1"><type>org.netbeans.modules.ant.freeform</type><configuration><general-data xmlns="http://www.netbeans.org/ns/freeform-project/2"><name>SistemaPlantasMedicinales</name><properties/><folders><source-folder><label>Java Sources</label><type>java</type><location>src</location></source-folder></folders><ide-actions><action name="build"><target>compile</target></action><action name="run"><target>run</target></action><action name="clean"><target>clean</target></action></ide-actions><view><items><source-folder style="packages"><label>Java Sources</label><location>src</location></source-folder></items></view></general-data><java-data xmlns="http://www.netbeans.org/ns/freeform-project-java/4"><compilation-unit><package-root>src</package-root><source-level>17</source-level></compilation-unit></java-data></configuration></project>
+
+
+FIN ARCHIVO: nbproject\project.xml
+
+==================================================
+ARCHIVO: README.md
+==================================================
+# Sistema de Gestión de Plantas Medicinales y Cultivos
+
+## Entrega de integración: prototipo funcional, NO versión final validada
+
+Proyecto Java Swing/Ant para NetBeans 31 y OpenJDK 26.0.2. Incluye una interfaz operativa básica para CU-01 a CU-12, estructura SQLite y entidades POO en archivos independientes. Se incluyen ocho pares `.java`/`.form` como esqueletos visuales editables, pero NO son los formularios operativos: la UI activa y la mayoría de consultas SQL permanecen en `plantas/Main.java`. Los DAO y servicios se encuentran iniciados, no completamente integrados. Se requiere refactorización y pruebas de aceptación antes de presentar como proyecto definitivo.
+
+## Dependencia obligatoria NO incluida
+
+Descargue **Xerial sqlite-jdbc** desde el repositorio oficial de Maven Central o GitHub xerial/sqlite-jdbc, coloque el JAR en `lib/`. La dependencia no está empaquetada porque no está disponible en este entorno. Si la versión elegida requiere SLF4J, incorpore sus JAR también. El proyecto NO se ejecutará sin el controlador.
+
+## Ejecución
+
+1. Abra la carpeta `SistemaPlantasMedicinales` como proyecto en NetBeans 31 (proyecto Ant freeform) o ejecute `ant run` desde esa carpeta con JDK 26.
+2. Copie `sqlite-jdbc-*.jar` a `lib/`.
+3. El programa creará `datos/plantas_medicinales.db` y sus 13 tablas en la primera ejecución. Si ya tiene su propia BD, cierre el programa y copie la BD creada con DB Browser for SQLite a `datos/plantas_medicinales.db` antes de ejecutar.
+4. En el primer arranque establezca contraseñas de al menos 8 caracteres para `administrador`, `agronomo`, `agricultor`. Se guardan hashes PBKDF2-SHA256 con sal aleatoria.
+5. Inicie sesión, registre plantas, afecciones y luego lotes y solicitudes.
+6. Se crean automáticamente las carpetas `imagenes/cultivos` e `imagenes/diagnosticos`.
+
+## Funciones cubiertas en el prototipo
+
+CU-01/02: registrar y editar fichas, validar nombres y partes; CU-03/04: afecciones y catálogo; CU-05/06: lotes y avances; CU-07/08: cuidados y cosecha; CU-09: solicitud con fotografías; CU-10/11: emitir diagnóstico o pedir evidencia; CU-12: consultar resultado y responder. Notificaciones internas, estado y bloqueo de autenticación.
+
+## Limitaciones conocidas que requieren revisión
+
+- Los formularios activos son Swing construidos por código; los ocho `.form` incluidos son esqueletos y no implementan todavía los flujos de negocio.
+- La visualización de imágenes en el diagnóstico muestra el número y ruta, no miniaturas ampliables.
+- La navegación CU-10→CU-03 para crear una afección nueva no conserva el formulario de diagnóstico; debe completarse.
+- La selección de plantas para una afección es mediante IDs separados por comas, no un selector visual multiselección.
+- El patrón MVC + DAO está parcialmente estructurado, pero aún debe refactorizarse para que Main delegue los flujos en servicios/DAO y formularios visuales.
+- Los datos de las pantallas se actualizan al cambiar de pestaña; no todas las operaciones refrescan inmediatamente.
+- CU-08 toma el primer lote de una especie al mostrar la advertencia, en lugar de permitir elegir explícitamente el lote.
+- El arranque no fue probado con el JAR SQLite JDBC ni con NetBeans 31; solo se comprobó compilación Java 17 (compatible a nivel de sintaxis con 26).
+- `Schema.java` crea un esquema compatible pero simplificado; para máxima integridad debe contrastarse con el SQL relacional aprobado.
+- El código `code()` basado en conteos debe reemplazarse por un generador de códigos basado en ID para evitar colisiones tras borrados.
+
+## Recomendación
+
+Usar esta entrega como base de integración, ejecutar las pruebas de CU-01 a CU-12 y completar los puntos pendientes antes de evaluarla con la rúbrica.
+
+## Estado real de la entrega revisada
+Se han separado las clases de dominio en paquetes, incorporado DAO base y específicos, conexión SQLite, servicios iniciales, controlador base y formularios `.form` de esqueleto. Compila con JDK 17 (código fuente compatible con 26) y el esquema se ha probado con SQLite 3. No se ha probado la ejecución con JDBC ni NetBeans 31. No debe presentarse como versión final completamente validada.
+
+
+FIN ARCHIVO: README.md
+
+==================================================
+ARCHIVO: src\conexion\ConexionSQLite.java
+==================================================
+package conexion;
+import java.sql.*;import java.nio.file.*;
+public final class ConexionSQLite {
+ private ConexionSQLite(){}
+ public static Connection abrir() throws Exception {
+  Path base=Paths.get(System.getProperty("user.dir"),"datos","plantas_medicinales.db");
+  Files.createDirectories(base.getParent());Class.forName("org.sqlite.JDBC");
+  Connection c=DriverManager.getConnection("jdbc:sqlite:"+base.toAbsolutePath());
+  try(Statement s=c.createStatement()){s.execute("PRAGMA foreign_keys=ON");}
+  return c;
+ }
+}
+
+
+FIN ARCHIVO: src\conexion\ConexionSQLite.java
+
+==================================================
+ARCHIVO: src\controlador\ControladorBase.java
+==================================================
+package controlador;
+import javax.swing.*;
+public abstract class ControladorBase {
+ protected void informar(String mensaje){JOptionPane.showMessageDialog(null,mensaje);}
+ protected void error(Exception e){JOptionPane.showMessageDialog(null,e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);}
+}
+
+
+FIN ARCHIVO: src\controlador\ControladorBase.java
+
+==================================================
+ARCHIVO: src\dao\AfeccionDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class AfeccionDAO extends BaseDAO {public AfeccionDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\AfeccionDAO.java
+
+==================================================
+ARCHIVO: src\dao\AvanceDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class AvanceDAO extends BaseDAO {public AvanceDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\AvanceDAO.java
+
+==================================================
+ARCHIVO: src\dao\BaseDAO.java
+==================================================
+package dao;
+import java.sql.*;import java.util.*;
+public class BaseDAO {
+ protected final Connection connection;
+ public BaseDAO(Connection connection){this.connection=connection;}
+ public int ejecutar(String sql,Object... args)throws SQLException{
+  try(PreparedStatement st=connection.prepareStatement(sql)){for(int i=0;i<args.length;i++)st.setObject(i+1,args[i]);return st.executeUpdate();}
+ }
+ public List<Map<String,Object>> consultar(String sql,Object...args)throws SQLException{
+  List<Map<String,Object>> result=new ArrayList<>();
+  try(PreparedStatement st=connection.prepareStatement(sql)){
+   for(int i=0;i<args.length;i++)st.setObject(i+1,args[i]);
+   try(ResultSet rs=st.executeQuery()){
+    ResultSetMetaData md=rs.getMetaData();while(rs.next()){Map<String,Object> row=new LinkedHashMap<>();for(int i=1;i<=md.getColumnCount();i++)row.put(md.getColumnLabel(i),rs.getObject(i));result.add(row);}
+   }
+  }return result;
+ }
+}
+
+
+FIN ARCHIVO: src\dao\BaseDAO.java
+
+==================================================
+ARCHIVO: src\dao\DiagnosticoDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class DiagnosticoDAO extends BaseDAO {public DiagnosticoDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\DiagnosticoDAO.java
+
+==================================================
+ARCHIVO: src\dao\EtapaFenologicaDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class EtapaFenologicaDAO extends BaseDAO {public EtapaFenologicaDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\EtapaFenologicaDAO.java
+
+==================================================
+ARCHIVO: src\dao\FotografiaDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class FotografiaDAO extends BaseDAO {public FotografiaDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\FotografiaDAO.java
+
+==================================================
+ARCHIVO: src\dao\LoteDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class LoteDAO extends BaseDAO {public LoteDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\LoteDAO.java
+
+==================================================
+ARCHIVO: src\dao\NotificacionDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class NotificacionDAO extends BaseDAO {public NotificacionDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\NotificacionDAO.java
+
+==================================================
+ARCHIVO: src\dao\PlantaDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class PlantaDAO extends BaseDAO {public PlantaDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\PlantaDAO.java
+
+==================================================
+ARCHIVO: src\dao\SolicitudDiagnosticoDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class SolicitudDiagnosticoDAO extends BaseDAO {public SolicitudDiagnosticoDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\SolicitudDiagnosticoDAO.java
+
+==================================================
+ARCHIVO: src\dao\SolicitudEvidenciaDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class SolicitudEvidenciaDAO extends BaseDAO {public SolicitudEvidenciaDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\SolicitudEvidenciaDAO.java
+
+==================================================
+ARCHIVO: src\dao\UsuarioDAO.java
+==================================================
+package dao;
+import java.sql.Connection;
+public class UsuarioDAO extends BaseDAO {public UsuarioDAO(Connection c){super(c);}}
+
+
+FIN ARCHIVO: src\dao\UsuarioDAO.java
+
+==================================================
+ARCHIVO: src\enums\EstadoSolicitud.java
+==================================================
+package enums;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public enum EstadoSolicitud {PENDIENTE,REQUIERE_INFORMACION,DIAGNOSTICADA}
+
+
+FIN ARCHIVO: src\enums\EstadoSolicitud.java
+
+==================================================
+ARCHIVO: src\enums\Permiso.java
+==================================================
+package enums;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public enum Permiso {GESTIONAR_CATALOGO,GESTIONAR_DIAGNOSTICOS,GESTIONAR_CULTIVOS,SOLICITAR_DIAGNOSTICOS,CONSULTAR_DIAGNOSTICOS}
+
+
+FIN ARCHIVO: src\enums\Permiso.java
+
+==================================================
+ARCHIVO: src\interfaces\Validable.java
+==================================================
+package interfaces;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public interface Validable {List<String> validar();}
+
+
+FIN ARCHIVO: src\interfaces\Validable.java
+
+==================================================
+ARCHIVO: src\modelo\catalogo\PlagaEnfermedad.java
+==================================================
+package modelo.catalogo;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class PlagaEnfermedad implements Validable {int idAfeccion;String nombre,tipo,sintomas,tratamientoSugerido;public List<String> validar(){return nombre==null||nombre.length()<3?List.of("Nombre de afección inválido"):List.of();}}
+
+
+FIN ARCHIVO: src\modelo\catalogo\PlagaEnfermedad.java
+
+==================================================
+ARCHIVO: src\modelo\catalogo\PlantaAfeccion.java
+==================================================
+package modelo.catalogo;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class PlantaAfeccion {int idPlanta,idAfeccion;}
+
+
+FIN ARCHIVO: src\modelo\catalogo\PlantaAfeccion.java
+
+==================================================
+ARCHIVO: src\modelo\catalogo\PlantaMedicinal.java
+==================================================
+package modelo.catalogo;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class PlantaMedicinal implements Validable {int idPlanta;String nombreComun,nombreCientifico,propiedadesMedicinales,riego,luzSolar,tipoSuelo,epocaCosecha,horarioCosecha,tecnicaCorte;Set<String> partesAprovechables=new HashSet<>();public List<String> validar(){List<String> e=new ArrayList<>();if(nombreComun==null||nombreComun.length()<3||nombreComun.length()>50)e.add("Nombre común inválido");if(nombreCientifico==null||!nombreCientifico.matches("(?U)\\p{L}+\\s+\\p{L}+"))e.add("Nombre científico inválido");if(partesAprovechables.isEmpty())e.add("Debe seleccionar partes");return e;}}
+
+
+FIN ARCHIVO: src\modelo\catalogo\PlantaMedicinal.java
+
+==================================================
+ARCHIVO: src\modelo\comun\Fotografia.java
+==================================================
+package modelo.comun;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class Fotografia {int idFotografia;String nombreArchivo,rutaRelativa,formato;long tamanoBytes;Integer idAvance,idSolicitud,idSolicitudEvidencia;}
+
+
+FIN ARCHIVO: src\modelo\comun\Fotografia.java
+
+==================================================
+ARCHIVO: src\modelo\comun\Notificacion.java
+==================================================
+package modelo.comun;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class Notificacion {int idNotificacion,idUsuarioDestino;String tipo,mensaje;boolean leida;}
+
+
+FIN ARCHIVO: src\modelo\comun\Notificacion.java
+
+==================================================
+ARCHIVO: src\modelo\cultivo\AvanceCrecimiento.java
+==================================================
+package modelo.cultivo;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class AvanceCrecimiento implements Validable {int idAvance,idLote,idEtapa;LocalDate fechaObservacion;double alturaPromedio;public List<String> validar(){return alturaPromedio<0.1||alturaPromedio>500?List.of("Altura fuera de rango"):List.of();}}
+
+
+FIN ARCHIVO: src\modelo\cultivo\AvanceCrecimiento.java
+
+==================================================
+ARCHIVO: src\modelo\cultivo\EtapaFenologica.java
+==================================================
+package modelo.cultivo;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class EtapaFenologica {int idEtapa,orden;String codigo,nombre;boolean activo=true;}
+
+
+FIN ARCHIVO: src\modelo\cultivo\EtapaFenologica.java
+
+==================================================
+ARCHIVO: src\modelo\cultivo\LoteSiembra.java
+==================================================
+package modelo.cultivo;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class LoteSiembra implements Validable {int idLote,idAgricultor,idPlanta;String nombre;LocalDate fechaSiembra;Integer idEtapaActual;public List<String> validar(){return fechaSiembra==null||fechaSiembra.isAfter(LocalDate.now())?List.of("Fecha de siembra inválida"):List.of();}}
+
+
+FIN ARCHIVO: src\modelo\cultivo\LoteSiembra.java
+
+==================================================
+ARCHIVO: src\modelo\diagnostico\Diagnostico.java
+==================================================
+package modelo.diagnostico;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class Diagnostico implements Validable {int idDiagnostico,idSolicitud,idAgronomo,idAfeccion;String descripcionDiagnostico,tratamiento;public List<String> validar(){return descripcionDiagnostico==null||tratamiento==null||descripcionDiagnostico.length()<10||tratamiento.length()<10?List.of("Diagnóstico o tratamiento incompleto"):List.of();}}
+
+
+FIN ARCHIVO: src\modelo\diagnostico\Diagnostico.java
+
+==================================================
+ARCHIVO: src\modelo\diagnostico\SolicitudDiagnostico.java
+==================================================
+package modelo.diagnostico;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class SolicitudDiagnostico implements Validable {int idSolicitud,idLote;String descripcionSintomas;EstadoSolicitud estado=EstadoSolicitud.PENDIENTE;public List<String> validar(){return descripcionSintomas==null||descripcionSintomas.length()<10?List.of("Síntomas insuficientes"):List.of();}boolean puedeCambiarA(EstadoSolicitud s){return estado==EstadoSolicitud.PENDIENTE&&(s==EstadoSolicitud.REQUIERE_INFORMACION||s==EstadoSolicitud.DIAGNOSTICADA)||estado==EstadoSolicitud.REQUIERE_INFORMACION&&s==EstadoSolicitud.PENDIENTE;}}
+
+
+FIN ARCHIVO: src\modelo\diagnostico\SolicitudDiagnostico.java
+
+==================================================
+ARCHIVO: src\modelo\diagnostico\SolicitudEvidencia.java
+==================================================
+package modelo.diagnostico;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class SolicitudEvidencia implements Validable {int idSolicitudEvidencia,idSolicitud,idAgronomo;String nota,comentarioRespuesta;LocalDateTime fechaSolicitud,fechaRespuesta;public List<String> validar(){return nota==null||nota.length()<10?List.of("Nota insuficiente"):List.of();}boolean tieneRespuesta(){return fechaRespuesta!=null;}}
+
+
+FIN ARCHIVO: src\modelo\diagnostico\SolicitudEvidencia.java
+
+==================================================
+ARCHIVO: src\modelo\usuario\Administrador.java
+==================================================
+package modelo.usuario;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class Administrador extends PersonalTecnico {public String getRol(){return "ADMINISTRADOR";}public boolean tienePermiso(Permiso p){return p==Permiso.GESTIONAR_CATALOGO;}}
+
+
+FIN ARCHIVO: src\modelo\usuario\Administrador.java
+
+==================================================
+ARCHIVO: src\modelo\usuario\Agricultor.java
+==================================================
+package modelo.usuario;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class Agricultor extends Usuario {public String getRol(){return "AGRICULTOR";}public boolean tienePermiso(Permiso p){return p==Permiso.GESTIONAR_CULTIVOS||p==Permiso.SOLICITAR_DIAGNOSTICOS||p==Permiso.CONSULTAR_DIAGNOSTICOS;}}
+
+
+FIN ARCHIVO: src\modelo\usuario\Agricultor.java
+
+==================================================
+ARCHIVO: src\modelo\usuario\Agronomo.java
+==================================================
+package modelo.usuario;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class Agronomo extends PersonalTecnico {public String getRol(){return "AGRONOMO";}public boolean tienePermiso(Permiso p){return p==Permiso.GESTIONAR_CATALOGO||p==Permiso.GESTIONAR_DIAGNOSTICOS;}}
+
+
+FIN ARCHIVO: src\modelo\usuario\Agronomo.java
+
+==================================================
+ARCHIVO: src\modelo\usuario\PersonalTecnico.java
+==================================================
+package modelo.usuario;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public abstract class PersonalTecnico extends Usuario {public boolean puedeGestionarCatalogo(){return true;}}
+
+
+FIN ARCHIVO: src\modelo\usuario\PersonalTecnico.java
+
+==================================================
+ARCHIVO: src\modelo\usuario\Usuario.java
+==================================================
+package modelo.usuario;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public abstract class Usuario {int idUsuario;String nombre,nombreUsuario,claveHash;boolean activo=true;int intentosFallidos;LocalDateTime bloqueoHasta;public abstract String getRol();public abstract boolean tienePermiso(Permiso permiso);public boolean estaBloqueado(){return bloqueoHasta!=null&&bloqueoHasta.isAfter(LocalDateTime.now());}}
+
+
+FIN ARCHIVO: src\modelo\usuario\Usuario.java
+
+==================================================
+ARCHIVO: src\plantas\Dominio.java
+==================================================
+package plantas;
+import java.util.*;
+import java.time.*;
+/** Entidades de dominio y demostracion de POO. */
+interface Validable {List<String> validar();}
+enum Permiso {GESTIONAR_CATALOGO,GESTIONAR_DIAGNOSTICOS,GESTIONAR_CULTIVOS,SOLICITAR_DIAGNOSTICOS,CONSULTAR_DIAGNOSTICOS}
+abstract class Usuario {int idUsuario;String nombre,nombreUsuario,claveHash;boolean activo=true;int intentosFallidos;LocalDateTime bloqueoHasta;abstract String getRol();abstract boolean tienePermiso(Permiso permiso);boolean estaBloqueado(){return bloqueoHasta!=null&&bloqueoHasta.isAfter(LocalDateTime.now());}}
+abstract class PersonalTecnico extends Usuario {boolean puedeGestionarCatalogo(){return true;}}
+class Administrador extends PersonalTecnico {String getRol(){return "ADMINISTRADOR";}boolean tienePermiso(Permiso p){return p==Permiso.GESTIONAR_CATALOGO;}}
+class Agronomo extends PersonalTecnico {String getRol(){return "AGRONOMO";}boolean tienePermiso(Permiso p){return p==Permiso.GESTIONAR_CATALOGO||p==Permiso.GESTIONAR_DIAGNOSTICOS;}}
+class Agricultor extends Usuario {String getRol(){return "AGRICULTOR";}boolean tienePermiso(Permiso p){return p==Permiso.GESTIONAR_CULTIVOS||p==Permiso.SOLICITAR_DIAGNOSTICOS||p==Permiso.CONSULTAR_DIAGNOSTICOS;}}
+class PlantaMedicinal implements Validable {int idPlanta;String nombreComun,nombreCientifico,propiedadesMedicinales,riego,luzSolar,tipoSuelo,epocaCosecha,horarioCosecha,tecnicaCorte;Set<String> partesAprovechables=new HashSet<>();public List<String> validar(){List<String> e=new ArrayList<>();if(nombreComun==null||nombreComun.length()<3||nombreComun.length()>50)e.add("Nombre común inválido");if(nombreCientifico==null||!nombreCientifico.matches("(?U)\\p{L}+\\s+\\p{L}+"))e.add("Nombre científico inválido");if(partesAprovechables.isEmpty())e.add("Debe seleccionar partes");return e;}}
+class PlagaEnfermedad implements Validable {int idAfeccion;String nombre,tipo,sintomas,tratamientoSugerido;public List<String> validar(){return nombre==null||nombre.length()<3?List.of("Nombre de afección inválido"):List.of();}}
+class PlantaAfeccion {int idPlanta,idAfeccion;}
+class LoteSiembra implements Validable {int idLote,idAgricultor,idPlanta;String nombre;LocalDate fechaSiembra;Integer idEtapaActual;public List<String> validar(){return fechaSiembra==null||fechaSiembra.isAfter(LocalDate.now())?List.of("Fecha de siembra inválida"):List.of();}}
+class AvanceCrecimiento implements Validable {int idAvance,idLote,idEtapa;LocalDate fechaObservacion;double alturaPromedio;public List<String> validar(){return alturaPromedio<0.1||alturaPromedio>500?List.of("Altura fuera de rango"):List.of();}}
+class EtapaFenologica {int idEtapa,orden;String codigo,nombre;boolean activo=true;}
+enum EstadoSolicitud {PENDIENTE,REQUIERE_INFORMACION,DIAGNOSTICADA}
+class SolicitudDiagnostico implements Validable {int idSolicitud,idLote;String descripcionSintomas;EstadoSolicitud estado=EstadoSolicitud.PENDIENTE;public List<String> validar(){return descripcionSintomas==null||descripcionSintomas.length()<10?List.of("Síntomas insuficientes"):List.of();}boolean puedeCambiarA(EstadoSolicitud s){return estado==EstadoSolicitud.PENDIENTE&&(s==EstadoSolicitud.REQUIERE_INFORMACION||s==EstadoSolicitud.DIAGNOSTICADA)||estado==EstadoSolicitud.REQUIERE_INFORMACION&&s==EstadoSolicitud.PENDIENTE;}}
+class Diagnostico implements Validable {int idDiagnostico,idSolicitud,idAgronomo,idAfeccion;String descripcionDiagnostico,tratamiento;public List<String> validar(){return descripcionDiagnostico==null||tratamiento==null||descripcionDiagnostico.length()<10||tratamiento.length()<10?List.of("Diagnóstico o tratamiento incompleto"):List.of();}}
+class SolicitudEvidencia implements Validable {int idSolicitudEvidencia,idSolicitud,idAgronomo;String nota,comentarioRespuesta;LocalDateTime fechaSolicitud,fechaRespuesta;public List<String> validar(){return nota==null||nota.length()<10?List.of("Nota insuficiente"):List.of();}boolean tieneRespuesta(){return fechaRespuesta!=null;}}
+class Fotografia {int idFotografia;String nombreArchivo,rutaRelativa,formato;long tamanoBytes;Integer idAvance,idSolicitud,idSolicitudEvidencia;}
+class Notificacion {int idNotificacion,idUsuarioDestino;String tipo,mensaje;boolean leida;}
+class ServicioValidacion {List<String> validarEntidad(Validable entidad){return entidad.validar();}}
+
+
+FIN ARCHIVO: src\plantas\Dominio.java
+
+==================================================
+ARCHIVO: src\plantas\Main.java
+==================================================
+package plantas;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.nio.file.*;
+import java.sql.*;
+import java.time.*;
+import java.util.*;
+import java.util.List;
+import java.io.*;
+import javax.crypto.*;
+import javax.crypto.spec.PBEKeySpec;
+import java.security.SecureRandom;
+import java.util.Base64;
+
+/** Aplicacion Swing, MVC ligero: los eventos delegan en Servicios y DAO JDBC. */
+public class Main extends JFrame {
+    static final Path ROOT=Paths.get(System.getProperty("user.dir")).toAbsolutePath();
+    static final Path DB=ROOT.resolve("datos/plantas_medicinales.db");
+    static Connection cx;
+    static int userId; static String role, userName;
+    final JTabbedPane tabs=new JTabbedPane();
+    public static void main(String[] args){SwingUtilities.invokeLater(()->{
+        try {Files.createDirectories(DB.getParent());Files.createDirectories(ROOT.resolve("imagenes/cultivos"));Files.createDirectories(ROOT.resolve("imagenes/diagnosticos"));
+            cx=conexion.ConexionSQLite.abrir();
+            Schema.init();Auth.seed();if(Auth.login())new Main().setVisible(true);else System.exit(0);
+        }catch(Exception e){JOptionPane.showMessageDialog(null,"No se pudo iniciar: "+e.getMessage()+"\nInstale sqlite-jdbc y revise README.md","Error",JOptionPane.ERROR_MESSAGE);e.printStackTrace();}
+    });}
+    Main(){super("Plantas Medicinales | "+userName+" ("+role+")");setDefaultCloseOperation(EXIT_ON_CLOSE);setSize(1120,760);setLocationRelativeTo(null);
+        add(tabs);if(!role.equals("AGRICULTOR")){tab("Plantas",this::plantas);tab("Plagas",this::plagas);}
+        if(role.equals("AGRICULTOR")){tab("Lotes",this::lotes);tab("Avances",this::avances);tab("Cuidados y cosecha",this::guias);tab("Solicitar diagnóstico",this::solicitar);tab("Mis solicitudes",this::misSolicitudes);}
+        if(role.equals("AGRONOMO")){tab("Diagnosticar",this::diagnosticar);}
+        tab("Notificaciones",this::notificaciones);
+    }
+    interface Screen {JComponent make() throws Exception;}
+    void tab(String title,Screen screen){JPanel holder=new JPanel(new BorderLayout());tabs.addTab(title,holder);int i=tabs.getTabCount()-1;tabs.addChangeListener(e->{if(tabs.getSelectedIndex()==i)reload(holder,screen);});reload(holder,screen);}
+    void reload(JPanel holder,Screen screen){holder.removeAll();try{holder.add(screen.make());}catch(Exception e){holder.add(new JLabel("Error: "+e.getMessage()));}holder.revalidate();holder.repaint();}
+    static void sql(String q)throws SQLException{try(Statement s=cx.createStatement()){s.execute(q);}}
+    static int exec(String q,Object...v)throws SQLException{try(PreparedStatement p=cx.prepareStatement(q)){for(int i=0;i<v.length;i++)p.setObject(i+1,v[i]);return p.executeUpdate();}}
+    static List<Object[]> query(String q,Object...v)throws SQLException{List<Object[]> out=new ArrayList<>();try(PreparedStatement p=cx.prepareStatement(q)){for(int i=0;i<v.length;i++)p.setObject(i+1,v[i]);try(ResultSet rs=p.executeQuery()){int n=rs.getMetaData().getColumnCount();while(rs.next()){Object[] row=new Object[n];for(int i=0;i<n;i++)row[i]=rs.getObject(i+1);out.add(row);}}}return out;}
+    static Object scalar(String q,Object...v)throws SQLException{List<Object[]> x=query(q,v);return x.isEmpty()?null:x.get(0)[0];}
+    static String now(){return LocalDateTime.now().toString();}
+    static String str(Object o){return o==null?"":o.toString();}
+    static void require(boolean b,String msg){if(!b)throw new IllegalArgumentException(msg);}
+    static void len(String s,int a,int b,String field){require(s!=null&&s.trim().length()>=a&&s.trim().length()<=b,field+": longitud entre "+a+" y "+b);}
+    static void message(String s){JOptionPane.showMessageDialog(null,s);}
+    static void act(Runnable r){try{r.run();}catch(Exception e){message("Error: "+e.getMessage());}}
+    static void dbAction(SQLAction a){try{a.run();message("Operación realizada correctamente");}catch(Exception e){message("No se pudo guardar: "+e.getMessage());}}
+    interface SQLAction {void run()throws Exception;}
+    static JPanel form(String[] labels,JTextField[] f){JPanel p=new JPanel(new GridLayout(labels.length,2,6,7));for(int i=0;i<labels.length;i++){p.add(new JLabel(labels[i]));p.add(f[i]);}return p;}
+    static JTextField[] fields(int n){JTextField[] f=new JTextField[n];for(int i=0;i<n;i++)f[i]=new JTextField(24);return f;}
+    static JPanel panel(JComponent center,JButton... buttons){JPanel p=new JPanel(new BorderLayout(8,8));p.setBorder(BorderFactory.createEmptyBorder(12,12,12,12));p.add(new JScrollPane(center),BorderLayout.CENTER);JPanel b=new JPanel(new FlowLayout(FlowLayout.LEFT));for(JButton x:buttons)b.add(x);p.add(b,BorderLayout.SOUTH);return p;}
+    static JButton button(String text,Runnable run){JButton b=new JButton(text);b.addActionListener(e->act(run));return b;}
+    static JTable table(String sql,String...names)throws SQLException{DefaultTableModel m=new DefaultTableModel(names,0){public boolean isCellEditable(int r,int c){return false;}};for(Object[] row:query(sql))m.addRow(row);JTable t=new JTable(m);t.setAutoCreateRowSorter(true);return t;}
+    static int selectedId(JTable t){int r=t.getSelectedRow();require(r>=0,"Seleccione una fila");return Integer.parseInt(str(t.getValueAt(r,0)));}
+    static String pick(String title,String sql)throws SQLException{List<Object[]> data=query(sql);require(!data.isEmpty(),"No hay registros disponibles");String[] options=new String[data.size()];for(int i=0;i<data.size();i++)options[i]=str(data.get(i)[0])+" | "+str(data.get(i)[1]);String x=(String)JOptionPane.showInputDialog(null,title,title,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);require(x!=null,"Operación cancelada");return x.split(" \\| ")[0];}
+    static String prompt(String label){String s=JOptionPane.showInputDialog(null,label);require(s!=null,"Cancelado");return s.trim();}
+    static void transaction(SQLAction a)throws Exception{boolean old=cx.getAutoCommit();cx.setAutoCommit(false);try{a.run();cx.commit();}catch(Exception e){cx.rollback();throw e;}finally{cx.setAutoCommit(old);}}
+    static void notice(int dest,int request,String type,String text)throws SQLException{exec("INSERT INTO NOTIFICACION(ID_USUARIO_DESTINO,ID_SOLICITUD,TIPO,MENSAJE,FECHA_CREACION) VALUES(?,?,?,?,?)",dest,request,type,text,now());}
+    static int farmerForRequest(int id)throws SQLException{return ((Number)scalar("SELECT l.ID_AGRICULTOR FROM SOLICITUD_DIAGNOSTICO s JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE WHERE s.ID_SOLICITUD=?",id)).intValue();}
+    static void notifyAgronomists(int req,String type,String msg)throws SQLException{for(Object[] r:query("SELECT ID_USUARIO FROM USUARIO WHERE ROL='AGRONOMO'"))notice(((Number)r[0]).intValue(),req,type,msg);}
+    static String code(String prefix,String table,String col)throws SQLException{return prefix+"-"+String.format("%03d",1+((Number)scalar("SELECT COUNT(*) FROM "+table)).intValue());}
+
+    JComponent plantas()throws Exception{
+        JTable t=table("SELECT ID_PLANTA,CODIGO,NOMBRE_COMUN,NOMBRE_CIENTIFICO FROM PLANTA_MEDICINAL ORDER BY ID_PLANTA","ID","Código","Común","Científico");
+        JButton add=button("Registrar ficha (CU-01)",()->dbAction(()->plantEditor(0)));
+        JButton edit=button("Modificar ficha (CU-02)",()->dbAction(()->plantEditor(selectedId(t))));
+        JButton refresh=button("Actualizar",()->{tabs.setSelectedIndex(0);});return panel(t,add,edit,refresh);
+    }
+    void plantEditor(int id)throws Exception{
+        String[] labels={"Nombre común","Nombre científico","Partes: HOJA,FLOR,RAIZ,TALLO,FRUTO,SEMILLA","Propiedades medicinales","Riego","Luz solar","Tipo suelo","Época cosecha","Horario cosecha","Técnica corte"};
+        JTextField[] f=fields(labels.length);Object[] original=null;
+        if(id>0){original=query("SELECT NOMBRE_COMUN,NOMBRE_CIENTIFICO,PROPIEDADES_MEDICINALES,RIEGO,LUZ_SOLAR,TIPO_SUELO,EPOCA_COSECHA,HORARIO_COSECHA,TECNICA_CORTE FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?",id).get(0);String parts="";for(Object[] row:query("SELECT PARTE FROM PLANTA_PARTE WHERE ID_PLANTA=?",id))parts+=(parts.isEmpty()?"":",")+row[0];f[2].setText(parts);for(int i=0;i<9;i++)f[i<2?i:i+1].setText(str(original[i]));}
+        if(JOptionPane.showConfirmDialog(this,form(labels,f),id==0?"Registrar planta":"Modificar planta",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION)return;
+        for(int i=0;i<f.length;i++){if(i==2)continue;len(f[i].getText(),i==0?3:i==1?3:i==3?10:5,i==0?50:i==1?100:i==3?500:200,labels[i]);}
+        require(f[1].getText().trim().matches("(?U)\\p{L}+\\s+\\p{L}+(?:[\\s-]+\\p{L}+)*"),"Nombre científico: formato Género especie");
+        Set<String> parts=new LinkedHashSet<>();for(String x:f[2].getText().toUpperCase().split(",")){String z=x.trim();require(Arrays.asList("HOJA","FLOR","RAIZ","TALLO","FRUTO","SEMILLA").contains(z),"Parte inválida: "+z);parts.add(z);}require(!parts.isEmpty(),"Seleccione una parte");
+        Object duplicate=scalar("SELECT ID_PLANTA FROM PLANTA_MEDICINAL WHERE NOMBRE_CIENTIFICO=? COLLATE NOCASE AND ID_PLANTA<>?",f[1].getText().trim(),id);
+        if(duplicate!=null){if(id==0&&JOptionPane.showConfirmDialog(this,"Planta existente. ¿Modificar ficha existente?","Duplicado",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION)plantEditor(((Number)duplicate).intValue());else throw new IllegalArgumentException("Nombre científico duplicado");return;}
+        Object[] values={f[0].getText().trim(),f[1].getText().trim(),f[3].getText().trim(),f[4].getText().trim(),f[5].getText().trim(),f[6].getText().trim(),f[7].getText().trim(),f[8].getText().trim(),f[9].getText().trim()};
+        if(id>0){boolean changed=!Arrays.equals(original,values);if(!changed){Set<String> old=new HashSet<>();for(Object[] x:query("SELECT PARTE FROM PLANTA_PARTE WHERE ID_PLANTA=?",id))old.add(str(x[0]));changed=!old.equals(parts);}if(!changed){message("No hay cambios para guardar");return;}}
+        final int plantId=id;
+        transaction(()->{int key=plantId;if(key==0){String c=code("PL","PLANTA_MEDICINAL","ID_PLANTA");exec("INSERT INTO PLANTA_MEDICINAL(CODIGO,NOMBRE_COMUN,NOMBRE_CIENTIFICO,PROPIEDADES_MEDICINALES,RIEGO,LUZ_SOLAR,TIPO_SUELO,EPOCA_COSECHA,HORARIO_COSECHA,TECNICA_CORTE,FECHA_CREACION) VALUES(?,?,?,?,?,?,?,?,?,?,?)",c,values[0],values[1],values[2],values[3],values[4],values[5],values[6],values[7],values[8],now());key=((Number)scalar("SELECT last_insert_rowid()")).intValue();}else{exec("UPDATE PLANTA_MEDICINAL SET NOMBRE_COMUN=?,NOMBRE_CIENTIFICO=?,PROPIEDADES_MEDICINALES=?,RIEGO=?,LUZ_SOLAR=?,TIPO_SUELO=?,EPOCA_COSECHA=?,HORARIO_COSECHA=?,TECNICA_CORTE=?,FECHA_MODIFICACION=?,ID_USUARIO_MODIFICACION=? WHERE ID_PLANTA=?",values[0],values[1],values[2],values[3],values[4],values[5],values[6],values[7],values[8],now(),userId,key);exec("DELETE FROM PLANTA_PARTE WHERE ID_PLANTA=?",key);}for(String x:parts)exec("INSERT INTO PLANTA_PARTE VALUES(?,?)",key,x);});
+    }
+    JComponent plagas()throws Exception{
+        JTable t=table("SELECT ID_AFECCION,CODIGO,NOMBRE,TIPO FROM PLAGA_ENFERMEDAD","ID","Código","Nombre","Tipo");
+        return panel(t,button("Registrar plaga/enfermedad (CU-03)",()->dbAction(()->{
+            JTextField[] f=fields(4);String[] labels={"Nombre","Tipo: PLAGA o ENFERMEDAD","Síntomas","Tratamiento orgánico"};if(JOptionPane.showConfirmDialog(this,form(labels,f),"Afección",JOptionPane.OK_CANCEL_OPTION)!=JOptionPane.OK_OPTION)return;
+            len(f[0].getText(),3,60,"Nombre");len(f[2].getText(),10,500,"Síntomas");len(f[3].getText(),10,500,"Tratamiento");String type=f[1].getText().trim().toUpperCase();require(type.equals("PLAGA")||type.equals("ENFERMEDAD"),"Tipo inválido");
+            String plants=prompt("IDs de especies afectadas separados por coma (consulte catálogo)");Set<Integer> ids=new LinkedHashSet<>();for(String s:plants.split(","))ids.add(Integer.parseInt(s.trim()));require(!ids.isEmpty(),"Seleccione especies");
+            transaction(()->{for(int pid:ids){require(scalar("SELECT 1 FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?",pid)!=null,"Planta inexistente: "+pid);require(scalar("SELECT 1 FROM PLANTA_AFECCION pa JOIN PLAGA_ENFERMEDAD a ON a.ID_AFECCION=pa.ID_AFECCION WHERE pa.ID_PLANTA=? AND a.NOMBRE=? COLLATE NOCASE",pid,f[0].getText().trim())==null,"Afección duplicada para planta "+pid);}
+                Object existing=scalar("SELECT ID_AFECCION FROM PLAGA_ENFERMEDAD WHERE NOMBRE=? COLLATE NOCASE AND TIPO=?",f[0].getText().trim(),type);int aid;if(existing==null){exec("INSERT INTO PLAGA_ENFERMEDAD(CODIGO,NOMBRE,TIPO,SINTOMAS,TRATAMIENTO_SUGERIDO) VALUES(?,?,?,?,?)",code("PE","PLAGA_ENFERMEDAD","ID_AFECCION"),f[0].getText().trim(),type,f[2].getText().trim(),f[3].getText().trim());aid=((Number)scalar("SELECT last_insert_rowid()")).intValue();}else aid=((Number)existing).intValue();for(int pid:ids)exec("INSERT INTO PLANTA_AFECCION VALUES(?,?)",pid,aid);
+            });
+        })),button("Consultar catálogo (CU-04)",()->act(()->{String filter=prompt("Nombre o parte del nombre");try{List<Object[]> rows=query("SELECT CODIGO,NOMBRE,TIPO,SINTOMAS,TRATAMIENTO_SUGERIDO FROM PLAGA_ENFERMEDAD WHERE NOMBRE LIKE ?", "%"+filter+"%");StringBuilder b=new StringBuilder();for(Object[] r:rows)b.append(Arrays.toString(r)).append("\n");message(b.length()==0?"Sin resultados":b.toString());}catch(Exception ex){throw new RuntimeException(ex);}})));
+    }
+    JComponent lotes()throws Exception{
+        JTable t=table("SELECT l.ID_LOTE,l.CODIGO,l.NOMBRE,p.NOMBRE_COMUN,l.FECHA_SIEMBRA,l.ESTADO FROM LOTE_SIEMBRA l JOIN PLANTA_MEDICINAL p ON p.ID_PLANTA=l.ID_PLANTA WHERE l.ID_AGRICULTOR="+userId,"ID","Código","Lote","Planta","Siembra","Estado");
+        return panel(t,button("Registrar lote (CU-05)",()->dbAction(()->{
+            String name=prompt("Nombre del lote (3-50)");len(name,3,50,"Lote");int plant=Integer.parseInt(pick("Planta","SELECT ID_PLANTA,NOMBRE_COMUN FROM PLANTA_MEDICINAL"));String date=prompt("Fecha siembra YYYY-MM-DD");require(!LocalDate.parse(date).isAfter(LocalDate.now()),"Fecha futura");exec("INSERT INTO LOTE_SIEMBRA(CODIGO,NOMBRE,ID_AGRICULTOR,ID_PLANTA,FECHA_SIEMBRA) VALUES(?,?,?,?,?)",code("LS","LOTE_SIEMBRA","ID_LOTE"),name,userId,plant,date);
+        })));
+    }
+    JComponent avances()throws Exception{
+        JTable t=table("SELECT a.ID_AVANCE,l.NOMBRE,a.FECHA_OBSERVACION,a.ALTURA_PROMEDIO,e.NOMBRE FROM AVANCE_CRECIMIENTO a JOIN LOTE_SIEMBRA l ON l.ID_LOTE=a.ID_LOTE JOIN ETAPA_FENOLOGICA e ON e.ID_ETAPA=a.ID_ETAPA WHERE l.ID_AGRICULTOR="+userId+" ORDER BY a.FECHA_OBSERVACION DESC","ID","Lote","Fecha","Altura cm","Etapa");
+        return panel(t,button("Registrar avance (CU-06)",()->dbAction(()->{
+            int lot=Integer.parseInt(pick("Lote","SELECT ID_LOTE,NOMBRE FROM LOTE_SIEMBRA WHERE ID_AGRICULTOR="+userId));String date=prompt("Fecha observación YYYY-MM-DD");LocalDate d=LocalDate.parse(date);LocalDate sow=LocalDate.parse(str(scalar("SELECT FECHA_SIEMBRA FROM LOTE_SIEMBRA WHERE ID_LOTE=?",lot)));require(!d.isBefore(sow)&&!d.isAfter(LocalDate.now()),"Fecha fuera del período del lote");double h=Double.parseDouble(prompt("Altura promedio (0.1 a 500 cm)"));require(h>=0.1&&h<=500,"Altura inválida");int stage=Integer.parseInt(pick("Etapa","SELECT ID_ETAPA,NOMBRE FROM ETAPA_FENOLOGICA WHERE ACTIVO=1 ORDER BY ORDEN"));Path file=chooseFile(false);if(file==null)require(JOptionPane.showConfirmDialog(this,"¿Guardar sin fotografía?","Confirmación",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION,"Registro cancelado");
+            List<Path> copied=new ArrayList<>();try{transaction(()->{exec("INSERT INTO AVANCE_CRECIMIENTO(ID_LOTE,FECHA_OBSERVACION,ALTURA_PROMEDIO,ID_ETAPA,FECHA_REGISTRO) VALUES(?,?,?,?,?)",lot,date,h,stage,now());int aid=((Number)scalar("SELECT last_insert_rowid()")).intValue();if(file!=null)savePhoto(file,"cultivos/LS-"+lot,aid,null,null,copied);Object latest=scalar("SELECT ID_ETAPA FROM AVANCE_CRECIMIENTO WHERE ID_LOTE=? ORDER BY FECHA_OBSERVACION DESC,FECHA_REGISTRO DESC,ID_AVANCE DESC LIMIT 1",lot);exec("UPDATE LOTE_SIEMBRA SET ID_ETAPA_ACTUAL=? WHERE ID_LOTE=?",latest,lot);});}catch(Exception e){cleanup(copied);throw e;}
+        })));
+    }
+    JComponent guias()throws Exception{
+        JPanel p=new JPanel(new BorderLayout());JTextArea area=new JTextArea();area.setEditable(false);p.add(new JScrollPane(area));JButton b=button("Consultar cuidados y guía (CU-07 / CU-08)",()->act(()->{try{
+            int plant=Integer.parseInt(pick("Planta","SELECT ID_PLANTA,NOMBRE_COMUN FROM PLANTA_MEDICINAL"));Object[] r=query("SELECT NOMBRE_COMUN,RIEGO,LUZ_SOLAR,TIPO_SUELO,EPOCA_COSECHA,HORARIO_COSECHA,TECNICA_CORTE FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?",plant).get(0);
+            String text="Planta: "+r[0]+"\nRiego: "+r[1]+"\nLuz: "+r[2]+"\nSuelo: "+r[3]+"\nÉpoca: "+r[4]+"\nHorario: "+r[5]+"\nTécnica: "+r[6];
+            List<Object[]> lots=query("SELECT l.NOMBRE,e.CODIGO FROM LOTE_SIEMBRA l LEFT JOIN ETAPA_FENOLOGICA e ON e.ID_ETAPA=l.ID_ETAPA_ACTUAL WHERE l.ID_PLANTA=? AND l.ID_AGRICULTOR=?",plant,userId);
+            if(!lots.isEmpty()&&!"COSECHA".equals(str(lots.get(0)[1])))text+="\n\nEl cultivo está en fase temprana (si se consulta el lote "+lots.get(0)[0]+").";
+            area.setText(text);
+        }catch(Exception ex){throw new RuntimeException(ex);}}));p.add(b,BorderLayout.SOUTH);return p;
+    }
+    JComponent solicitar()throws Exception{
+        JTextArea info=new JTextArea("CU-09: seleccione lote, describa síntomas y adjunte 1-5 fotografías.");info.setEditable(false);
+        return panel(info,button("Enviar solicitud (CU-09)",()->dbAction(()->{
+            int lot=Integer.parseInt(pick("Lote","SELECT ID_LOTE,NOMBRE FROM LOTE_SIEMBRA WHERE ID_AGRICULTOR="+userId));require(scalar("SELECT 1 FROM SOLICITUD_DIAGNOSTICO WHERE ID_LOTE=? AND ESTADO='PENDIENTE'",lot)==null,"Ya existe una solicitud pendiente");String symptoms=prompt("Síntomas observados (10-500)");len(symptoms,10,500,"Síntomas");List<Path> photos=chooseFiles();require(photos.size()>=1&&photos.size()<=5,"Adjunte entre 1 y 5 fotografías");List<Path> copied=new ArrayList<>();try{transaction(()->{exec("INSERT INTO SOLICITUD_DIAGNOSTICO(CODIGO,ID_LOTE,DESCRIPCION_SINTOMAS,FECHA_SOLICITUD,ESTADO) VALUES(?,?,?,?,'PENDIENTE')",code("SD","SOLICITUD_DIAGNOSTICO","ID_SOLICITUD"),lot,symptoms,now());int req=((Number)scalar("SELECT last_insert_rowid()")).intValue();for(Path photo:photos)savePhoto(photo,"diagnosticos/SD-"+req,null,req,null,copied);notifyAgronomists(req,"NUEVA_SOLICITUD","Nueva solicitud SD-"+req);});}catch(Exception ex){cleanup(copied);throw ex;}
+        })));
+    }
+    JComponent diagnosticar()throws Exception{
+        JTable t=table("SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.FECHA_SOLICITUD,s.ESTADO FROM SOLICITUD_DIAGNOSTICO s JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE WHERE s.ESTADO='PENDIENTE' ORDER BY s.FECHA_SOLICITUD","ID","Solicitud","Lote","Fecha","Estado");
+        return panel(t,button("Evaluar y emitir (CU-10)",()->dbAction(()->{
+            int req=selectedId(t);Object[] r=query("SELECT s.DESCRIPCION_SINTOMAS,l.ID_PLANTA,l.NOMBRE FROM SOLICITUD_DIAGNOSTICO s JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE WHERE s.ID_SOLICITUD=?",req).get(0);int plant=((Number)r[1]).intValue();message("Lote: "+r[2]+"\nSíntomas: "+r[0]+"\nFotografías: "+query("SELECT RUTA_RELATIVA FROM FOTOGRAFIA WHERE ID_SOLICITUD=?",req).size()+" (ver en carpeta imagenes)");
+            int aff=Integer.parseInt(pick("Afección para especie (CU-04)","SELECT a.ID_AFECCION,a.NOMBRE FROM PLAGA_ENFERMEDAD a JOIN PLANTA_AFECCION pa ON pa.ID_AFECCION=a.ID_AFECCION WHERE pa.ID_PLANTA="+plant));String desc=prompt("Diagnóstico (10-1000)");String treatment=prompt("Tratamiento (10-1000)");len(desc,10,1000,"Diagnóstico");len(treatment,10,1000,"Tratamiento");transaction(()->{require("PENDIENTE".equals(scalar("SELECT ESTADO FROM SOLICITUD_DIAGNOSTICO WHERE ID_SOLICITUD=?",req)),"Solicitud ya atendida");require(scalar("SELECT 1 FROM DIAGNOSTICO WHERE ID_SOLICITUD=?",req)==null,"Diagnóstico existente");exec("INSERT INTO DIAGNOSTICO(ID_SOLICITUD,ID_AGRONOMO,ID_AFECCION,DESCRIPCION_DIAGNOSTICO,TRATAMIENTO,FECHA_DIAGNOSTICO) VALUES(?,?,?,?,?,?)",req,userId,aff,desc,treatment,now());exec("UPDATE SOLICITUD_DIAGNOSTICO SET ESTADO='DIAGNOSTICADA' WHERE ID_SOLICITUD=?",req);notice(farmerForRequest(req),req,"DIAGNOSTICADA","Diagnóstico disponible para SD-"+req);});
+        })),button("Solicitar más evidencia (CU-11)",()->dbAction(()->{
+            int req=selectedId(t);String note=prompt("Nota para el agricultor (10-300)");len(note,10,300,"Nota");transaction(()->{require("PENDIENTE".equals(scalar("SELECT ESTADO FROM SOLICITUD_DIAGNOSTICO WHERE ID_SOLICITUD=?",req)),"Solicitud no pendiente");exec("INSERT INTO SOLICITUD_EVIDENCIA(ID_SOLICITUD,ID_AGRONOMO,NOTA,FECHA_SOLICITUD) VALUES(?,?,?,?)",req,userId,note,now());exec("UPDATE SOLICITUD_DIAGNOSTICO SET ESTADO='REQUIERE_INFORMACION' WHERE ID_SOLICITUD=?",req);notice(farmerForRequest(req),req,"REQUIERE_INFORMACION",note);});
+        })));
+    }
+    JComponent misSolicitudes()throws Exception{
+        JTable t=table("SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.ESTADO,s.FECHA_SOLICITUD FROM SOLICITUD_DIAGNOSTICO s JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE WHERE l.ID_AGRICULTOR="+userId+" ORDER BY s.FECHA_SOLICITUD DESC","ID","Solicitud","Lote","Estado","Fecha");
+        return panel(t,button("Ver estado / resultado (CU-12)",()->act(()->{try{int req=selectedId(t);String state=str(scalar("SELECT ESTADO FROM SOLICITUD_DIAGNOSTICO WHERE ID_SOLICITUD=?",req));if(state.equals("DIAGNOSTICADA")){Object[] d=query("SELECT a.NOMBRE,d.DESCRIPCION_DIAGNOSTICO,d.TRATAMIENTO,d.FECHA_DIAGNOSTICO FROM DIAGNOSTICO d JOIN PLAGA_ENFERMEDAD a ON a.ID_AFECCION=d.ID_AFECCION WHERE d.ID_SOLICITUD=?",req).get(0);message("Afección: "+d[0]+"\nDiagnóstico: "+d[1]+"\nTratamiento: "+d[2]+"\nFecha: "+d[3]);}else if(state.equals("REQUIERE_INFORMACION")){message("Se requiere evidencia adicional. Use el botón Responder evidencia.");}else message("Su solicitud está en revisión");}catch(Exception ex){throw new RuntimeException(ex);}})),button("Responder evidencia (CU-12)",()->dbAction(()->{
+            int req=selectedId(t);require(farmerForRequest(req)==userId,"No autorizado");require("REQUIERE_INFORMACION".equals(scalar("SELECT ESTADO FROM SOLICITUD_DIAGNOSTICO WHERE ID_SOLICITUD=?",req)),"La solicitud no requiere información");List<Object[]> asks=query("SELECT ID_SOLICITUD_EVIDENCIA,NOTA FROM SOLICITUD_EVIDENCIA WHERE ID_SOLICITUD=? AND FECHA_RESPUESTA IS NULL ORDER BY ID_SOLICITUD_EVIDENCIA DESC LIMIT 1",req);require(!asks.isEmpty(),"Petición ya respondida");int ev=((Number)asks.get(0)[0]).intValue();message("Nota del agrónomo: "+asks.get(0)[1]);String comment=prompt("Comentario opcional (puede dejar vacío)");List<Path> photos=chooseFiles();require(photos.size()>=1&&photos.size()<=5,"Adjunte 1-5 fotografías");List<Path> copied=new ArrayList<>();try{transaction(()->{require(scalar("SELECT FECHA_RESPUESTA FROM SOLICITUD_EVIDENCIA WHERE ID_SOLICITUD_EVIDENCIA=?",ev)==null,"Ya respondida");for(Path photo:photos)savePhoto(photo,"diagnosticos/SD-"+req+"/adicional-"+ev,null,null,ev,copied);exec("UPDATE SOLICITUD_EVIDENCIA SET FECHA_RESPUESTA=?,COMENTARIO_RESPUESTA=? WHERE ID_SOLICITUD_EVIDENCIA=? AND FECHA_RESPUESTA IS NULL",now(),comment.isEmpty()?null:comment,ev);exec("UPDATE SOLICITUD_DIAGNOSTICO SET ESTADO='PENDIENTE' WHERE ID_SOLICITUD=?",req);notifyAgronomists(req,"EVIDENCIA_RECIBIDA","Evidencia adicional recibida SD-"+req);});}catch(Exception ex){cleanup(copied);throw ex;}
+        })));
+    }
+    JComponent notificaciones()throws Exception{
+        JTable t=table("SELECT ID_NOTIFICACION,TIPO,MENSAJE,FECHA_CREACION,LEIDA FROM NOTIFICACION WHERE ID_USUARIO_DESTINO="+userId+" ORDER BY FECHA_CREACION DESC","ID","Tipo","Mensaje","Fecha","Leída");
+        return panel(t,button("Marcar como leída",()->dbAction(()->exec("UPDATE NOTIFICACION SET LEIDA=1,FECHA_LECTURA=? WHERE ID_NOTIFICACION=? AND ID_USUARIO_DESTINO=?",now(),selectedId(t),userId))));
+    }
+    static Path chooseFile(boolean required){JFileChooser c=new JFileChooser();if(c.showOpenDialog(null)!=JFileChooser.APPROVE_OPTION){if(required)throw new IllegalArgumentException("Seleccione fotografía");return null;}return c.getSelectedFile().toPath();}
+    static List<Path> chooseFiles(){JFileChooser c=new JFileChooser();c.setMultiSelectionEnabled(true);if(c.showOpenDialog(null)!=JFileChooser.APPROVE_OPTION)return List.of();return Arrays.stream(c.getSelectedFiles()).map(File::toPath).toList();}
+    static void savePhoto(Path file,String sub,Integer advance,Integer req,Integer evidence,List<Path> copied)throws Exception{
+        String ext=str(file.getFileName()).replaceAll("^.*\\.","").toUpperCase();require(Arrays.asList("JPG","JPEG","PNG").contains(ext),"Formato de imagen inválido");long size=Files.size(file);require(size>0&&size<=5242880,"Imagen supera 5 MB o está vacía");
+        Path dir=ROOT.resolve("imagenes").resolve(sub);Files.createDirectories(dir);Path dest=dir.resolve(UUID.randomUUID()+"."+ext.toLowerCase());Files.copy(file,dest);copied.add(dest);String relative=ROOT.resolve("imagenes").relativize(dest).toString().replace('\\','/');exec("INSERT INTO FOTOGRAFIA(NOMBRE_ARCHIVO,RUTA_RELATIVA,FORMATO,TAMANO_BYTES,FECHA_REGISTRO,ID_AVANCE,ID_SOLICITUD,ID_SOLICITUD_EVIDENCIA) VALUES(?,?,?,?,?,?,?,?)",dest.getFileName().toString(),relative,ext,size,now(),advance,req,evidence);
+    }
+    static void cleanup(List<Path> copied){for(Path p:copied)try{Files.deleteIfExists(p);}catch(IOException ignored){}}
+
+    static class Auth{
+        static String hash(char[] pass)throws Exception{byte[] salt=new byte[16];new SecureRandom().nextBytes(salt);PBEKeySpec spec=new PBEKeySpec(pass,salt,180000,256);byte[] key=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return "180000:"+Base64.getEncoder().encodeToString(salt)+":"+Base64.getEncoder().encodeToString(key);}
+        static boolean verify(char[] pass,String saved)throws Exception{String[] parts=saved.split(":");PBEKeySpec spec=new PBEKeySpec(pass,Base64.getDecoder().decode(parts[1]),Integer.parseInt(parts[0]),256);byte[] candidate=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return java.security.MessageDigest.isEqual(candidate,Base64.getDecoder().decode(parts[2]));}
+        static void seed()throws Exception{if(((Number)scalar("SELECT COUNT(*) FROM USUARIO")).intValue()>0)return;message("Primera ejecución: configure las contraseñas de los tres usuarios. No se muestran ni se guardan en texto plano.");for(String role:new String[]{"ADMINISTRADOR","AGRONOMO","AGRICULTOR"}){String login=role.toLowerCase();JPasswordField f=new JPasswordField(20);require(JOptionPane.showConfirmDialog(null,f,"Contraseña inicial para "+login,JOptionPane.OK_CANCEL_OPTION)==JOptionPane.OK_OPTION,"Inicialización cancelada");char[] pwd=f.getPassword();require(pwd.length>=8,"Contraseña de al menos 8 caracteres");exec("INSERT INTO USUARIO(NOMBRE,NOMBRE_USUARIO,CLAVE_HASH,ROL) VALUES(?,?,?,?)",role,login,hash(pwd),role);}}
+        static boolean login()throws Exception{for(int attempt=0;attempt<5;attempt++){JTextField u=new JTextField(18);JPasswordField p=new JPasswordField(18);JPanel f=new JPanel(new GridLayout(2,2));f.add(new JLabel("Usuario"));f.add(u);f.add(new JLabel("Contraseña"));f.add(p);if(JOptionPane.showConfirmDialog(null,f,"Inicio de sesión",JOptionPane.OK_CANCEL_OPTION)!=JOptionPane.OK_OPTION)return false;List<Object[]> rows=query("SELECT ID_USUARIO,CLAVE_HASH,ROL,INTENTOS_FALLIDOS,BLOQUEO_HASTA,ACTIVO FROM USUARIO WHERE NOMBRE_USUARIO=?",u.getText().trim());if(rows.isEmpty()){message("Credenciales inválidas");continue;}Object[] r=rows.get(0);int id=((Number)r[0]).intValue();if(((Number)r[5]).intValue()!=1){message("Usuario inactivo");continue;}String blocked=str(r[4]);if(!blocked.isEmpty()&&LocalDateTime.parse(blocked).isAfter(LocalDateTime.now())){message("Bloqueado hasta "+blocked);continue;}if(verify(p.getPassword(),str(r[1]))){exec("UPDATE USUARIO SET INTENTOS_FALLIDOS=0,BLOQUEO_HASTA=NULL WHERE ID_USUARIO=?",id);userId=id;role=str(r[2]);userName=u.getText().trim();return true;}int failed=((Number)r[3]).intValue()+1;if(failed>=3){exec("UPDATE USUARIO SET INTENTOS_FALLIDOS=0,BLOQUEO_HASTA=? WHERE ID_USUARIO=?",LocalDateTime.now().plusMinutes(5).toString(),id);message("Tres intentos fallidos. Bloqueado cinco minutos.");}else{exec("UPDATE USUARIO SET INTENTOS_FALLIDOS=? WHERE ID_USUARIO=?",failed,id);message("Credenciales inválidas");}}return false;}
+    }
+}
+
+
+FIN ARCHIVO: src\plantas\Main.java
+
+==================================================
+ARCHIVO: src\plantas\Schema.java
+==================================================
+package plantas;
+import java.sql.*;
+/** Esquema SQLite inicializable en una base nueva, sin borrar datos existentes. */
+public final class Schema {
+ private Schema(){}
+ public static void init()throws SQLException {
+  String[] ddl={
+   "CREATE TABLE IF NOT EXISTS USUARIO(ID_USUARIO INTEGER PRIMARY KEY,NOMBRE TEXT NOT NULL,NOMBRE_USUARIO TEXT NOT NULL UNIQUE,CLAVE_HASH TEXT NOT NULL,ROL TEXT NOT NULL CHECK(ROL IN ('ADMINISTRADOR','AGRONOMO','AGRICULTOR')),ACTIVO INTEGER NOT NULL DEFAULT 1,INTENTOS_FALLIDOS INTEGER NOT NULL DEFAULT 0,BLOQUEO_HASTA TEXT)",
+   "CREATE TABLE IF NOT EXISTS PLANTA_MEDICINAL(ID_PLANTA INTEGER PRIMARY KEY,CODIGO TEXT NOT NULL UNIQUE,NOMBRE_COMUN TEXT NOT NULL,NOMBRE_CIENTIFICO TEXT NOT NULL COLLATE NOCASE UNIQUE,PROPIEDADES_MEDICINALES TEXT NOT NULL,RIEGO TEXT NOT NULL,LUZ_SOLAR TEXT NOT NULL,TIPO_SUELO TEXT NOT NULL,EPOCA_COSECHA TEXT NOT NULL,HORARIO_COSECHA TEXT NOT NULL,TECNICA_CORTE TEXT NOT NULL,FECHA_CREACION TEXT NOT NULL,FECHA_MODIFICACION TEXT,ID_USUARIO_MODIFICACION INTEGER REFERENCES USUARIO(ID_USUARIO))",
+   "CREATE TABLE IF NOT EXISTS PLANTA_PARTE(ID_PLANTA INTEGER NOT NULL REFERENCES PLANTA_MEDICINAL(ID_PLANTA),PARTE TEXT NOT NULL CHECK(PARTE IN ('HOJA','FLOR','RAIZ','TALLO','FRUTO','SEMILLA')),PRIMARY KEY(ID_PLANTA,PARTE))",
+   "CREATE TABLE IF NOT EXISTS PLAGA_ENFERMEDAD(ID_AFECCION INTEGER PRIMARY KEY,CODIGO TEXT NOT NULL UNIQUE,NOMBRE TEXT NOT NULL,TIPO TEXT NOT NULL CHECK(TIPO IN ('PLAGA','ENFERMEDAD')),SINTOMAS TEXT NOT NULL,TRATAMIENTO_SUGERIDO TEXT NOT NULL)",
+   "CREATE TABLE IF NOT EXISTS PLANTA_AFECCION(ID_PLANTA INTEGER NOT NULL REFERENCES PLANTA_MEDICINAL(ID_PLANTA),ID_AFECCION INTEGER NOT NULL REFERENCES PLAGA_ENFERMEDAD(ID_AFECCION),PRIMARY KEY(ID_PLANTA,ID_AFECCION))",
+   "CREATE TABLE IF NOT EXISTS ETAPA_FENOLOGICA(ID_ETAPA INTEGER PRIMARY KEY,CODIGO TEXT NOT NULL UNIQUE,NOMBRE TEXT NOT NULL UNIQUE,DESCRIPCION TEXT,ACTIVO INTEGER NOT NULL DEFAULT 1,ORDEN INTEGER NOT NULL)",
+   "CREATE TABLE IF NOT EXISTS LOTE_SIEMBRA(ID_LOTE INTEGER PRIMARY KEY,CODIGO TEXT NOT NULL UNIQUE,NOMBRE TEXT NOT NULL,ID_AGRICULTOR INTEGER NOT NULL REFERENCES USUARIO(ID_USUARIO),ID_PLANTA INTEGER NOT NULL REFERENCES PLANTA_MEDICINAL(ID_PLANTA),FECHA_SIEMBRA TEXT NOT NULL,ESTADO TEXT NOT NULL DEFAULT 'ACTIVO',ID_ETAPA_ACTUAL INTEGER REFERENCES ETAPA_FENOLOGICA(ID_ETAPA),UNIQUE(ID_AGRICULTOR,NOMBRE))",
+   "CREATE TABLE IF NOT EXISTS AVANCE_CRECIMIENTO(ID_AVANCE INTEGER PRIMARY KEY,ID_LOTE INTEGER NOT NULL REFERENCES LOTE_SIEMBRA(ID_LOTE),FECHA_OBSERVACION TEXT NOT NULL,ALTURA_PROMEDIO REAL NOT NULL CHECK(ALTURA_PROMEDIO BETWEEN 0.1 AND 500),ID_ETAPA INTEGER NOT NULL REFERENCES ETAPA_FENOLOGICA(ID_ETAPA),FECHA_REGISTRO TEXT NOT NULL)",
+   "CREATE TABLE IF NOT EXISTS SOLICITUD_DIAGNOSTICO(ID_SOLICITUD INTEGER PRIMARY KEY,CODIGO TEXT NOT NULL UNIQUE,ID_LOTE INTEGER NOT NULL REFERENCES LOTE_SIEMBRA(ID_LOTE),DESCRIPCION_SINTOMAS TEXT NOT NULL,FECHA_SOLICITUD TEXT NOT NULL,ESTADO TEXT NOT NULL DEFAULT 'PENDIENTE' CHECK(ESTADO IN ('PENDIENTE','REQUIERE_INFORMACION','DIAGNOSTICADA')))",
+   "CREATE TABLE IF NOT EXISTS DIAGNOSTICO(ID_DIAGNOSTICO INTEGER PRIMARY KEY,ID_SOLICITUD INTEGER NOT NULL UNIQUE REFERENCES SOLICITUD_DIAGNOSTICO(ID_SOLICITUD),ID_AGRONOMO INTEGER NOT NULL REFERENCES USUARIO(ID_USUARIO),ID_AFECCION INTEGER NOT NULL REFERENCES PLAGA_ENFERMEDAD(ID_AFECCION),DESCRIPCION_DIAGNOSTICO TEXT NOT NULL,TRATAMIENTO TEXT NOT NULL,FECHA_DIAGNOSTICO TEXT NOT NULL)",
+   "CREATE TABLE IF NOT EXISTS SOLICITUD_EVIDENCIA(ID_SOLICITUD_EVIDENCIA INTEGER PRIMARY KEY,ID_SOLICITUD INTEGER NOT NULL REFERENCES SOLICITUD_DIAGNOSTICO(ID_SOLICITUD),ID_AGRONOMO INTEGER NOT NULL REFERENCES USUARIO(ID_USUARIO),NOTA TEXT NOT NULL,FECHA_SOLICITUD TEXT NOT NULL,FECHA_RESPUESTA TEXT,COMENTARIO_RESPUESTA TEXT)",
+   "CREATE TABLE IF NOT EXISTS FOTOGRAFIA(ID_FOTOGRAFIA INTEGER PRIMARY KEY,NOMBRE_ARCHIVO TEXT NOT NULL,RUTA_RELATIVA TEXT NOT NULL UNIQUE,FORMATO TEXT NOT NULL CHECK(FORMATO IN ('JPG','JPEG','PNG')),TAMANO_BYTES INTEGER NOT NULL CHECK(TAMANO_BYTES>0 AND TAMANO_BYTES<=5242880),FECHA_REGISTRO TEXT NOT NULL,ID_AVANCE INTEGER REFERENCES AVANCE_CRECIMIENTO(ID_AVANCE),ID_SOLICITUD INTEGER REFERENCES SOLICITUD_DIAGNOSTICO(ID_SOLICITUD),ID_SOLICITUD_EVIDENCIA INTEGER REFERENCES SOLICITUD_EVIDENCIA(ID_SOLICITUD_EVIDENCIA),CHECK((ID_AVANCE IS NOT NULL)+(ID_SOLICITUD IS NOT NULL)+(ID_SOLICITUD_EVIDENCIA IS NOT NULL)=1))",
+   "CREATE TABLE IF NOT EXISTS NOTIFICACION(ID_NOTIFICACION INTEGER PRIMARY KEY,ID_USUARIO_DESTINO INTEGER NOT NULL REFERENCES USUARIO(ID_USUARIO),ID_SOLICITUD INTEGER REFERENCES SOLICITUD_DIAGNOSTICO(ID_SOLICITUD),TIPO TEXT NOT NULL,MENSAJE TEXT NOT NULL,FECHA_CREACION TEXT NOT NULL,LEIDA INTEGER NOT NULL DEFAULT 0,FECHA_LECTURA TEXT)",
+   "CREATE UNIQUE INDEX IF NOT EXISTS UX_SOLICITUD_PENDIENTE ON SOLICITUD_DIAGNOSTICO(ID_LOTE) WHERE ESTADO='PENDIENTE'",
+   "CREATE UNIQUE INDEX IF NOT EXISTS UX_FOTOGRAFIA_AVANCE ON FOTOGRAFIA(ID_AVANCE) WHERE ID_AVANCE IS NOT NULL"
+  };
+  for(String s:ddl)Main.sql(s);
+  String[] names={"Germinación","Plántula","Crecimiento vegetativo","Floración","Fructificación","Maduración","Cosecha"};
+  String[] codes={"GERMINACION","PLANTULA","CRECIMIENTO","FLORACION","FRUCTIFICACION","MADURACION","COSECHA"};
+  for(int i=0;i<7;i++)Main.exec("INSERT OR IGNORE INTO ETAPA_FENOLOGICA(ID_ETAPA,CODIGO,NOMBRE,ACTIVO,ORDEN) VALUES(?,?,?,1,?)",i+1,codes[i],names[i],i+1);
+ }
+}
+
+
+FIN ARCHIVO: src\plantas\Schema.java
+
+==================================================
+ARCHIVO: src\servicios\ServicioAfecciones.java
+==================================================
+package servicios;
+public class ServicioAfecciones { /* Coordinador reservado para separar operaciones actualmente en plantas.Main. */ }
+
+
+FIN ARCHIVO: src\servicios\ServicioAfecciones.java
+
+==================================================
+ARCHIVO: src\servicios\ServicioAutenticacion.java
+==================================================
+package servicios;
+public class ServicioAutenticacion { /* Coordinador reservado para separar operaciones actualmente en plantas.Main. */ }
+
+
+FIN ARCHIVO: src\servicios\ServicioAutenticacion.java
+
+==================================================
+ARCHIVO: src\servicios\ServicioCultivos.java
+==================================================
+package servicios;
+public class ServicioCultivos { /* Coordinador reservado para separar operaciones actualmente en plantas.Main. */ }
+
+
+FIN ARCHIVO: src\servicios\ServicioCultivos.java
+
+==================================================
+ARCHIVO: src\servicios\ServicioDiagnosticos.java
+==================================================
+package servicios;
+import dao.SolicitudDiagnosticoDAO;import java.sql.*;
+public class ServicioDiagnosticos {
+ private final SolicitudDiagnosticoDAO dao;
+ public ServicioDiagnosticos(Connection c){dao=new SolicitudDiagnosticoDAO(c);}
+ public boolean existeSolicitudPendiente(int lote)throws SQLException{return !dao.consultar("SELECT ID_SOLICITUD FROM SOLICITUD_DIAGNOSTICO WHERE ID_LOTE=? AND ESTADO='PENDIENTE'",lote).isEmpty();}
+ public boolean evidenciaYaRespondida(int id)throws SQLException{return !dao.consultar("SELECT 1 FROM SOLICITUD_EVIDENCIA WHERE ID_SOLICITUD_EVIDENCIA=? AND FECHA_RESPUESTA IS NOT NULL",id).isEmpty();}
+}
+
+
+FIN ARCHIVO: src\servicios\ServicioDiagnosticos.java
+
+==================================================
+ARCHIVO: src\servicios\ServicioFotografias.java
+==================================================
+package servicios;
+import java.nio.file.*;import java.util.*;
+public class ServicioFotografias {
+ private final Path base;
+ public ServicioFotografias(Path base){this.base=base;}
+ public Path copiar(Path origen,String subdirectorio)throws Exception{
+  String extension=origen.getFileName().toString().replaceAll("^.*\\.","").toLowerCase(Locale.ROOT);
+  if(!List.of("jpg","jpeg","png").contains(extension))throw new IllegalArgumentException("Formato inválido");
+  long size=Files.size(origen);if(size<=0||size>5242880)throw new IllegalArgumentException("Máximo 5 MB");
+  Path destinoDir=base.resolve(subdirectorio).normalize();if(!destinoDir.startsWith(base.normalize()))throw new IllegalArgumentException("Ruta inválida");
+  Files.createDirectories(destinoDir);return Files.copy(origen,destinoDir.resolve(UUID.randomUUID()+"."+extension));
+ }
+}
+
+
+FIN ARCHIVO: src\servicios\ServicioFotografias.java
+
+==================================================
+ARCHIVO: src\servicios\ServicioNotificaciones.java
+==================================================
+package servicios;
+public class ServicioNotificaciones { /* Coordinador reservado para separar operaciones actualmente en plantas.Main. */ }
+
+
+FIN ARCHIVO: src\servicios\ServicioNotificaciones.java
+
+==================================================
+ARCHIVO: src\servicios\ServicioPlantas.java
+==================================================
+package servicios;
+import dao.PlantaDAO;import java.sql.*;import java.util.*;
+public class ServicioPlantas {
+ private final PlantaDAO dao;
+ public ServicioPlantas(Connection c){dao=new PlantaDAO(c);}
+ public boolean existeNombreCientifico(String nombre,int id)throws SQLException{
+  return !dao.consultar("SELECT ID_PLANTA FROM PLANTA_MEDICINAL WHERE NOMBRE_CIENTIFICO=? COLLATE NOCASE AND ID_PLANTA<>?",nombre,id).isEmpty();
+ }
+ public boolean existenCambios(Map<String,Object> antes,Map<String,Object> despues){return !Objects.equals(antes,despues);}
+}
+
+
+FIN ARCHIVO: src\servicios\ServicioPlantas.java
+
+==================================================
+ARCHIVO: src\servicios\ServicioValidacion.java
+==================================================
+package servicios;
+import java.util.*;
+import java.time.*;
+import interfaces.Validable;
+import enums.*;
+import modelo.usuario.*;
+import modelo.catalogo.*;
+import modelo.cultivo.*;
+import modelo.diagnostico.*;
+
+public class ServicioValidacion {public List<String> validarEntidad(Validable entidad){return entidad.validar();}}
+
+
+FIN ARCHIVO: src\servicios\ServicioValidacion.java
+
+==================================================
+ARCHIVO: src\vista\AvancesJFrame.form
+==================================================
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+ <Properties><Property name="defaultCloseOperation" type="int" value="2"/></Properties>
+ <SyntheticProperties><SyntheticProperty name="formSizePolicy" type="int" value="1"/></SyntheticProperties>
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Component class="javax.swing.JLabel" name="titulo">
+   <Properties><Property name="text" type="java.lang.String" value="Avances"/></Properties>
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+  </Component>
+ </SubComponents>
+</Form>
+
+
+FIN ARCHIVO: src\vista\AvancesJFrame.form
+
+==================================================
+ARCHIVO: src\vista\AvancesJFrame.java
+==================================================
+package vista;
+import javax.swing.*;
+/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
+public class AvancesJFrame extends JFrame {
+ private JLabel titulo;
+ public AvancesJFrame(){initComponents();}
+ private void initComponents(){
+  titulo=new JLabel("Avances",SwingConstants.CENTER);
+  setTitle("Avances");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
+  setSize(640,420);setLocationRelativeTo(null);
+ }
+}
+
+
+FIN ARCHIVO: src\vista\AvancesJFrame.java
+
+==================================================
+ARCHIVO: src\vista\DiagnosticosJFrame.form
+==================================================
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+ <Properties><Property name="defaultCloseOperation" type="int" value="2"/></Properties>
+ <SyntheticProperties><SyntheticProperty name="formSizePolicy" type="int" value="1"/></SyntheticProperties>
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Component class="javax.swing.JLabel" name="titulo">
+   <Properties><Property name="text" type="java.lang.String" value="Diagnósticos"/></Properties>
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+  </Component>
+ </SubComponents>
+</Form>
+
+
+FIN ARCHIVO: src\vista\DiagnosticosJFrame.form
+
+==================================================
+ARCHIVO: src\vista\DiagnosticosJFrame.java
+==================================================
+package vista;
+import javax.swing.*;
+/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
+public class DiagnosticosJFrame extends JFrame {
+ private JLabel titulo;
+ public DiagnosticosJFrame(){initComponents();}
+ private void initComponents(){
+  titulo=new JLabel("Diagnósticos",SwingConstants.CENTER);
+  setTitle("Diagnósticos");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
+  setSize(640,420);setLocationRelativeTo(null);
+ }
+}
+
+
+FIN ARCHIVO: src\vista\DiagnosticosJFrame.java
+
+==================================================
+ARCHIVO: src\vista\LoginJFrame.form
+==================================================
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+ <Properties><Property name="defaultCloseOperation" type="int" value="2"/></Properties>
+ <SyntheticProperties><SyntheticProperty name="formSizePolicy" type="int" value="1"/></SyntheticProperties>
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Component class="javax.swing.JLabel" name="titulo">
+   <Properties><Property name="text" type="java.lang.String" value="Inicio de sesión"/></Properties>
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+  </Component>
+ </SubComponents>
+</Form>
+
+
+FIN ARCHIVO: src\vista\LoginJFrame.form
+
+==================================================
+ARCHIVO: src\vista\LoginJFrame.java
+==================================================
+package vista;
+import javax.swing.*;
+/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
+public class LoginJFrame extends JFrame {
+ private JLabel titulo;
+ public LoginJFrame(){initComponents();}
+ private void initComponents(){
+  titulo=new JLabel("Inicio de sesión",SwingConstants.CENTER);
+  setTitle("Inicio de sesión");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
+  setSize(640,420);setLocationRelativeTo(null);
+ }
+}
+
+
+FIN ARCHIVO: src\vista\LoginJFrame.java
+
+==================================================
+ARCHIVO: src\vista\LotesJFrame.form
+==================================================
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+ <Properties><Property name="defaultCloseOperation" type="int" value="2"/></Properties>
+ <SyntheticProperties><SyntheticProperty name="formSizePolicy" type="int" value="1"/></SyntheticProperties>
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Component class="javax.swing.JLabel" name="titulo">
+   <Properties><Property name="text" type="java.lang.String" value="Lotes"/></Properties>
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+  </Component>
+ </SubComponents>
+</Form>
+
+
+FIN ARCHIVO: src\vista\LotesJFrame.form
+
+==================================================
+ARCHIVO: src\vista\LotesJFrame.java
+==================================================
+package vista;
+import javax.swing.*;
+/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
+public class LotesJFrame extends JFrame {
+ private JLabel titulo;
+ public LotesJFrame(){initComponents();}
+ private void initComponents(){
+  titulo=new JLabel("Lotes",SwingConstants.CENTER);
+  setTitle("Lotes");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
+  setSize(640,420);setLocationRelativeTo(null);
+ }
+}
+
+
+FIN ARCHIVO: src\vista\LotesJFrame.java
+
+==================================================
+ARCHIVO: src\vista\NotificacionesJFrame.form
+==================================================
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+ <Properties><Property name="defaultCloseOperation" type="int" value="2"/></Properties>
+ <SyntheticProperties><SyntheticProperty name="formSizePolicy" type="int" value="1"/></SyntheticProperties>
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Component class="javax.swing.JLabel" name="titulo">
+   <Properties><Property name="text" type="java.lang.String" value="Notificaciones"/></Properties>
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+  </Component>
+ </SubComponents>
+</Form>
+
+
+FIN ARCHIVO: src\vista\NotificacionesJFrame.form
+
+==================================================
+ARCHIVO: src\vista\NotificacionesJFrame.java
+==================================================
+package vista;
+import javax.swing.*;
+/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
+public class NotificacionesJFrame extends JFrame {
+ private JLabel titulo;
+ public NotificacionesJFrame(){initComponents();}
+ private void initComponents(){
+  titulo=new JLabel("Notificaciones",SwingConstants.CENTER);
+  setTitle("Notificaciones");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
+  setSize(640,420);setLocationRelativeTo(null);
+ }
+}
+
+
+FIN ARCHIVO: src\vista\NotificacionesJFrame.java
+
+==================================================
+ARCHIVO: src\vista\PlagasJFrame.form
+==================================================
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+ <Properties><Property name="defaultCloseOperation" type="int" value="2"/></Properties>
+ <SyntheticProperties><SyntheticProperty name="formSizePolicy" type="int" value="1"/></SyntheticProperties>
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Component class="javax.swing.JLabel" name="titulo">
+   <Properties><Property name="text" type="java.lang.String" value="Plagas"/></Properties>
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+  </Component>
+ </SubComponents>
+</Form>
+
+
+FIN ARCHIVO: src\vista\PlagasJFrame.form
+
+==================================================
+ARCHIVO: src\vista\PlagasJFrame.java
+==================================================
+package vista;
+import javax.swing.*;
+/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
+public class PlagasJFrame extends JFrame {
+ private JLabel titulo;
+ public PlagasJFrame(){initComponents();}
+ private void initComponents(){
+  titulo=new JLabel("Plagas",SwingConstants.CENTER);
+  setTitle("Plagas");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
+  setSize(640,420);setLocationRelativeTo(null);
+ }
+}
+
+
+FIN ARCHIVO: src\vista\PlagasJFrame.java
+
+==================================================
+ARCHIVO: src\vista\PlantasJFrame.form
+==================================================
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+ <Properties><Property name="defaultCloseOperation" type="int" value="2"/></Properties>
+ <SyntheticProperties><SyntheticProperty name="formSizePolicy" type="int" value="1"/></SyntheticProperties>
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Component class="javax.swing.JLabel" name="titulo">
+   <Properties><Property name="text" type="java.lang.String" value="Plantas"/></Properties>
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+  </Component>
+ </SubComponents>
+</Form>
+
+
+FIN ARCHIVO: src\vista\PlantasJFrame.form
+
+==================================================
+ARCHIVO: src\vista\PlantasJFrame.java
+==================================================
+package vista;
+import javax.swing.*;
+/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
+public class PlantasJFrame extends JFrame {
+ private JLabel titulo;
+ public PlantasJFrame(){initComponents();}
+ private void initComponents(){
+  titulo=new JLabel("Plantas",SwingConstants.CENTER);
+  setTitle("Plantas");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
+  setSize(640,420);setLocationRelativeTo(null);
+ }
+}
+
+
+FIN ARCHIVO: src\vista\PlantasJFrame.java
+
+==================================================
+ARCHIVO: src\vista\PrincipalJFrame.form
+==================================================
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+ <Properties><Property name="defaultCloseOperation" type="int" value="2"/></Properties>
+ <SyntheticProperties><SyntheticProperty name="formSizePolicy" type="int" value="1"/></SyntheticProperties>
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Component class="javax.swing.JLabel" name="titulo">
+   <Properties><Property name="text" type="java.lang.String" value="Principal"/></Properties>
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+  </Component>
+ </SubComponents>
+</Form>
+
+
+FIN ARCHIVO: src\vista\PrincipalJFrame.form
+
+==================================================
+ARCHIVO: src\vista\PrincipalJFrame.java
+==================================================
+package vista;
+import javax.swing.*;
+/** Pantalla base editable; el flujo operativo actual está en plantas.Main. */
+public class PrincipalJFrame extends JFrame {
+ private JLabel titulo;
+ public PrincipalJFrame(){initComponents();}
+ private void initComponents(){
+  titulo=new JLabel("Principal",SwingConstants.CENTER);
+  setTitle("Principal");setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+  getContentPane().setLayout(new java.awt.BorderLayout());getContentPane().add(titulo,java.awt.BorderLayout.CENTER);
+  setSize(640,420);setLocationRelativeTo(null);
+ }
+}
+
+
+FIN ARCHIVO: src\vista\PrincipalJFrame.java
+

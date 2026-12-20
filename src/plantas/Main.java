@@ -28,10 +28,40 @@ public class Main extends JFrame {
         }catch(Exception e){JOptionPane.showMessageDialog(null,"No se pudo iniciar: "+e.getMessage()+"\nInstale sqlite-jdbc y revise README.md","Error",JOptionPane.ERROR_MESSAGE);e.printStackTrace();}
     });}
     Main(){super("Plantas Medicinales | "+userName+" ("+role+")");setDefaultCloseOperation(EXIT_ON_CLOSE);setSize(1120,760);setLocationRelativeTo(null);
+        JMenuBar menuBar = new JMenuBar();
+        JMenu sessionMenu = new JMenu("Sesión");
+        JMenuItem changeUser = new JMenuItem("Cambiar de usuario");
+        changeUser.addActionListener(e -> cambiarUsuario());
+        sessionMenu.add(changeUser);
+        menuBar.add(sessionMenu);
+        setJMenuBar(menuBar);
         add(tabs);if(!role.equals("AGRICULTOR")){tab("Plantas",this::plantas);tab("Plagas",this::plagas);}
         if(role.equals("AGRICULTOR")){tab("Lotes",this::lotes);tab("Avances",this::avances);tab("Cuidados y cosecha",this::guias);tab("Solicitar diagnóstico",this::solicitar);tab("Mis solicitudes",this::misSolicitudes);}
         if(role.equals("AGRONOMO")){tab("Diagnosticar",this::diagnosticar);}
         tab("Notificaciones",this::notificaciones);
+    }
+    private void cambiarUsuario() {
+        int respuesta = JOptionPane.showConfirmDialog(this,
+            "¿Cerrar la sesión actual y volver al inicio de sesión?",
+            "Cambiar de usuario", JOptionPane.YES_NO_OPTION);
+        if (respuesta != JOptionPane.YES_OPTION) return;
+        dispose();
+        userId = 0;
+        role = null;
+        userName = null;
+        try {
+            if (Auth.login()) {
+                new Main().setVisible(true);
+            } else {
+                // La sesión anterior ya está cerrada; terminar sin usuario autenticado.
+                if (cx != null && !cx.isClosed()) cx.close();
+                System.exit(0);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(null, "No se pudo cambiar de usuario: " + ex.getMessage(),
+                "Error", JOptionPane.ERROR_MESSAGE);
+            System.exit(1);
+        }
     }
     interface Screen {JComponent make() throws Exception;}
     void tab(String title,Screen screen){JPanel holder=new JPanel(new BorderLayout());tabs.addTab(title,holder);int i=tabs.getTabCount()-1;tabs.addChangeListener(e->{if(tabs.getSelectedIndex()==i)reload(holder,screen);});reload(holder,screen);}
