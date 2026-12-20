@@ -1,21 +1,40 @@
 package servicios;
 
 import dao.LoteDAO;
+import dao.AvanceDAO;
+import dao.FotografiaDAO;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import modelo.catalogo.PlantaOpcion;
+import modelo.cultivo.AvanceFicha;
+import modelo.cultivo.EtapaOpcion;
 import modelo.cultivo.LoteFicha;
+import modelo.cultivo.RegistroAvance;
 
 public class ServicioCultivos {
     private final Connection connection;
     private final LoteDAO loteDAO;
+    private final AvanceDAO avanceDAO;
+    private final FotografiaDAO fotografiaDAO;
+    private final Path raizImagenes;
+    private final ServicioFotografias servicioFotografias;
 
     public ServicioCultivos(Connection connection) {
         this.connection = connection;
         this.loteDAO = new LoteDAO(connection);
+        this.avanceDAO = new AvanceDAO(connection);
+        this.fotografiaDAO = new FotografiaDAO(connection);
+        this.raizImagenes = Paths.get(System.getProperty("user.dir"))
+            .toAbsolutePath().resolve("imagenes");
+        this.servicioFotografias = new ServicioFotografias(raizImagenes);
     }
 
     public List<LoteFicha> listarLotes(int agricultorId) throws SQLException {
@@ -24,6 +43,105 @@ public class ServicioCultivos {
 
     public List<PlantaOpcion> listarPlantas() throws SQLException {
         return loteDAO.listarPlantas();
+    }
+
+    public List<AvanceFicha> listarAvances(int agricultorId) throws SQLException {
+        return avanceDAO.listarPorAgricultor(agricultorId);
+    }
+
+    public List<LoteFicha> listarLotesParaAvance(int agricultorId)
+            throws SQLException {
+        return loteDAO.listarPorAgricultor(agricultorId);
+    }
+
+    public List<EtapaOpcion> listarEtapasActivas() throws SQLException {
+        return avanceDAO.listarEtapasActivas();
+    }
+
+    public void registrarAvance(RegistroAvance registro, int agricultorId)
+            throws Exception {
+        if (registro.loteId() <= 0) {
+            throw new IllegalArgumentException("Seleccione un lote");
+        }
+        if (registro.etapaId() <= 0) {
+            throw new IllegalArgumentException("Seleccione una etapa");
+        }
+
+        LocalDate fechaObservacion;
+        try {
+            fechaObservacion = LocalDate.parse(limpiar(registro.fechaObservacion()));
+        } catch (DateTimeParseException error) {
+            throw new IllegalArgumentException(
+                "Fecha de observación inválida: use el formato YYYY-MM-DD");
+        }
+
+        double altura;
+        try {
+            altura = Double.parseDouble(limpiar(registro.alturaPromedio()));
+        } catch (NumberFormatException error) {
+            throw new IllegalArgumentException(
+                "Altura promedio: ingrese un número válido");
+        }
+        if (!Double.isFinite(altura) || altura < 0.1 || altura > 500) {
+            throw new IllegalArgumentException(
+                "Altura promedio debe estar entre 0.1 y 500 cm");
+        }
+
+        boolean autoCommit = connection.getAutoCommit();
+        connection.setAutoCommit(false);
+        Path fotografiaCopiada = null;
+        try {
+            String fechaSiembraTexto =
+                avanceDAO.fechaSiembra(registro.loteId(), agricultorId);
+            if (fechaSiembraTexto == null) {
+                throw new IllegalArgumentException(
+                    "El lote seleccionado no pertenece al agricultor");
+            }
+            LocalDate fechaSiembra = LocalDate.parse(fechaSiembraTexto);
+            if (fechaObservacion.isBefore(fechaSiembra)
+                    || fechaObservacion.isAfter(LocalDate.now())) {
+                throw new IllegalArgumentException(
+                    "La fecha debe estar entre la siembra y hoy");
+            }
+            if (!avanceDAO.etapaActiva(registro.etapaId())) {
+                throw new IllegalArgumentException(
+                    "La etapa fenológica seleccionada no está activa");
+            }
+
+            int avanceId = avanceDAO.insertar(
+                registro.loteId(), fechaObservacion.toString(), altura,
+                registro.etapaId(), LocalDateTime.now().toString());
+            if (registro.fotografia() != null) {
+                fotografiaCopiada = servicioFotografias.copiar(
+                    registro.fotografia(), "cultivos/LS-" + registro.loteId());
+                fotografiaDAO.insertarParaAvance(
+                    raizImagenes, fotografiaCopiada, avanceId,
+                    LocalDateTime.now().toString());
+            }
+            Integer etapaMasReciente =
+                avanceDAO.etapaMasReciente(registro.loteId());
+            if (etapaMasReciente != null) {
+                avanceDAO.actualizarEtapaLote(
+                    registro.loteId(), etapaMasReciente);
+            }
+            connection.commit();
+        } catch (Exception error) {
+            try {
+                connection.rollback();
+            } catch (SQLException rollbackError) {
+                error.addSuppressed(rollbackError);
+            }
+            if (fotografiaCopiada != null) {
+                try {
+                    Files.deleteIfExists(fotografiaCopiada);
+                } catch (IOException cleanupError) {
+                    error.addSuppressed(cleanupError);
+                }
+            }
+            throw error;
+        } finally {
+            connection.setAutoCommit(autoCommit);
+        }
     }
 
     public void registrarLote(LoteFicha lote, int agricultorId)
