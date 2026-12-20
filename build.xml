@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="SistemaPlantasMedicinales" default="run" basedir=".">
     <property name="src.dir" value="src"/>
-    <property name="build.dir" value="build/classes"/>
+    <property name="build.dir" value="build/app-classes"/>
     <path id="classpath">
         <fileset dir="lib" includes="*.jar" erroronmissingdir="false"/>
     </path>

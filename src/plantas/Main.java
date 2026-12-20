@@ -92,26 +92,11 @@ public class Main extends JFrame {
     static void notifyAgronomists(int req,String type,String msg)throws SQLException{for(Object[] r:query("SELECT ID_USUARIO FROM USUARIO WHERE ROL='AGRONOMO'"))notice(((Number)r[0]).intValue(),req,type,msg);}
     static String code(String prefix,String table,String col)throws SQLException{return prefix+"-"+String.format("%03d",1+((Number)scalar("SELECT COUNT(*) FROM "+table)).intValue());}
 
-    JComponent plantas()throws Exception{
-        JTable t=table("SELECT ID_PLANTA,CODIGO,NOMBRE_COMUN,NOMBRE_CIENTIFICO FROM PLANTA_MEDICINAL ORDER BY ID_PLANTA","ID","Código","Común","Científico");
-        JButton add=button("Registrar ficha (CU-01)",()->dbAction(()->plantEditor(0)));
-        JButton edit=button("Modificar ficha (CU-02)",()->dbAction(()->plantEditor(selectedId(t))));
-        JButton refresh=button("Actualizar",()->{tabs.setSelectedIndex(0);});return panel(t,add,edit,refresh);
-    }
-    void plantEditor(int id)throws Exception{
-        String[] labels={"Nombre común","Nombre científico","Partes: HOJA,FLOR,RAIZ,TALLO,FRUTO,SEMILLA","Propiedades medicinales","Riego","Luz solar","Tipo suelo","Época cosecha","Horario cosecha","Técnica corte"};
-        JTextField[] f=fields(labels.length);Object[] original=null;
-        if(id>0){original=query("SELECT NOMBRE_COMUN,NOMBRE_CIENTIFICO,PROPIEDADES_MEDICINALES,RIEGO,LUZ_SOLAR,TIPO_SUELO,EPOCA_COSECHA,HORARIO_COSECHA,TECNICA_CORTE FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?",id).get(0);String parts="";for(Object[] row:query("SELECT PARTE FROM PLANTA_PARTE WHERE ID_PLANTA=?",id))parts+=(parts.isEmpty()?"":",")+row[0];f[2].setText(parts);for(int i=0;i<9;i++)f[i<2?i:i+1].setText(str(original[i]));}
-        if(JOptionPane.showConfirmDialog(this,form(labels,f),id==0?"Registrar planta":"Modificar planta",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE)!=JOptionPane.OK_OPTION)return;
-        for(int i=0;i<f.length;i++){if(i==2)continue;len(f[i].getText(),i==0?3:i==1?3:i==3?10:5,i==0?50:i==1?100:i==3?500:200,labels[i]);}
-        require(f[1].getText().trim().matches("(?U)\\p{L}+\\s+\\p{L}+(?:[\\s-]+\\p{L}+)*"),"Nombre científico: formato Género especie");
-        Set<String> parts=new LinkedHashSet<>();for(String x:f[2].getText().toUpperCase().split(",")){String z=x.trim();require(Arrays.asList("HOJA","FLOR","RAIZ","TALLO","FRUTO","SEMILLA").contains(z),"Parte inválida: "+z);parts.add(z);}require(!parts.isEmpty(),"Seleccione una parte");
-        Object duplicate=scalar("SELECT ID_PLANTA FROM PLANTA_MEDICINAL WHERE NOMBRE_CIENTIFICO=? COLLATE NOCASE AND ID_PLANTA<>?",f[1].getText().trim(),id);
-        if(duplicate!=null){if(id==0&&JOptionPane.showConfirmDialog(this,"Planta existente. ¿Modificar ficha existente?","Duplicado",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION)plantEditor(((Number)duplicate).intValue());else throw new IllegalArgumentException("Nombre científico duplicado");return;}
-        Object[] values={f[0].getText().trim(),f[1].getText().trim(),f[3].getText().trim(),f[4].getText().trim(),f[5].getText().trim(),f[6].getText().trim(),f[7].getText().trim(),f[8].getText().trim(),f[9].getText().trim()};
-        if(id>0){boolean changed=!Arrays.equals(original,values);if(!changed){Set<String> old=new HashSet<>();for(Object[] x:query("SELECT PARTE FROM PLANTA_PARTE WHERE ID_PLANTA=?",id))old.add(str(x[0]));changed=!old.equals(parts);}if(!changed){message("No hay cambios para guardar");return;}}
-        final int plantId=id;
-        transaction(()->{int key=plantId;if(key==0){String c=code("PL","PLANTA_MEDICINAL","ID_PLANTA");exec("INSERT INTO PLANTA_MEDICINAL(CODIGO,NOMBRE_COMUN,NOMBRE_CIENTIFICO,PROPIEDADES_MEDICINALES,RIEGO,LUZ_SOLAR,TIPO_SUELO,EPOCA_COSECHA,HORARIO_COSECHA,TECNICA_CORTE,FECHA_CREACION) VALUES(?,?,?,?,?,?,?,?,?,?,?)",c,values[0],values[1],values[2],values[3],values[4],values[5],values[6],values[7],values[8],now());key=((Number)scalar("SELECT last_insert_rowid()")).intValue();}else{exec("UPDATE PLANTA_MEDICINAL SET NOMBRE_COMUN=?,NOMBRE_CIENTIFICO=?,PROPIEDADES_MEDICINALES=?,RIEGO=?,LUZ_SOLAR=?,TIPO_SUELO=?,EPOCA_COSECHA=?,HORARIO_COSECHA=?,TECNICA_CORTE=?,FECHA_MODIFICACION=?,ID_USUARIO_MODIFICACION=? WHERE ID_PLANTA=?",values[0],values[1],values[2],values[3],values[4],values[5],values[6],values[7],values[8],now(),userId,key);exec("DELETE FROM PLANTA_PARTE WHERE ID_PLANTA=?",key);}for(String x:parts)exec("INSERT INTO PLANTA_PARTE VALUES(?,?)",key,x);});
+    JComponent plantas(){
+        vista.PlantasJFrame panel=new vista.PlantasJFrame();
+        new controlador.ControladorPlantas(
+            panel, new servicios.ServicioPlantas(cx), userId);
+        return panel;
     }
     JComponent plagas()throws Exception{
         JTable t=table("SELECT ID_AFECCION,CODIGO,NOMBRE,TIPO FROM PLAGA_ENFERMEDAD","ID","Código","Nombre","Tipo");
