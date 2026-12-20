@@ -98,16 +98,11 @@ public class Main extends JFrame {
             panel, new servicios.ServicioPlantas(cx), userId);
         return panel;
     }
-    JComponent plagas()throws Exception{
-        JTable t=table("SELECT ID_AFECCION,CODIGO,NOMBRE,TIPO FROM PLAGA_ENFERMEDAD","ID","Código","Nombre","Tipo");
-        return panel(t,button("Registrar plaga/enfermedad (CU-03)",()->dbAction(()->{
-            JTextField[] f=fields(4);String[] labels={"Nombre","Tipo: PLAGA o ENFERMEDAD","Síntomas","Tratamiento orgánico"};if(JOptionPane.showConfirmDialog(this,form(labels,f),"Afección",JOptionPane.OK_CANCEL_OPTION)!=JOptionPane.OK_OPTION)return;
-            len(f[0].getText(),3,60,"Nombre");len(f[2].getText(),10,500,"Síntomas");len(f[3].getText(),10,500,"Tratamiento");String type=f[1].getText().trim().toUpperCase();require(type.equals("PLAGA")||type.equals("ENFERMEDAD"),"Tipo inválido");
-            String plants=prompt("IDs de especies afectadas separados por coma (consulte catálogo)");Set<Integer> ids=new LinkedHashSet<>();for(String s:plants.split(","))ids.add(Integer.parseInt(s.trim()));require(!ids.isEmpty(),"Seleccione especies");
-            transaction(()->{for(int pid:ids){require(scalar("SELECT 1 FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?",pid)!=null,"Planta inexistente: "+pid);require(scalar("SELECT 1 FROM PLANTA_AFECCION pa JOIN PLAGA_ENFERMEDAD a ON a.ID_AFECCION=pa.ID_AFECCION WHERE pa.ID_PLANTA=? AND a.NOMBRE=? COLLATE NOCASE",pid,f[0].getText().trim())==null,"Afección duplicada para planta "+pid);}
-                Object existing=scalar("SELECT ID_AFECCION FROM PLAGA_ENFERMEDAD WHERE NOMBRE=? COLLATE NOCASE AND TIPO=?",f[0].getText().trim(),type);int aid;if(existing==null){exec("INSERT INTO PLAGA_ENFERMEDAD(CODIGO,NOMBRE,TIPO,SINTOMAS,TRATAMIENTO_SUGERIDO) VALUES(?,?,?,?,?)",code("PE","PLAGA_ENFERMEDAD","ID_AFECCION"),f[0].getText().trim(),type,f[2].getText().trim(),f[3].getText().trim());aid=((Number)scalar("SELECT last_insert_rowid()")).intValue();}else aid=((Number)existing).intValue();for(int pid:ids)exec("INSERT INTO PLANTA_AFECCION VALUES(?,?)",pid,aid);
-            });
-        })),button("Consultar catálogo (CU-04)",()->act(()->{String filter=prompt("Nombre o parte del nombre");try{List<Object[]> rows=query("SELECT CODIGO,NOMBRE,TIPO,SINTOMAS,TRATAMIENTO_SUGERIDO FROM PLAGA_ENFERMEDAD WHERE NOMBRE LIKE ?", "%"+filter+"%");StringBuilder b=new StringBuilder();for(Object[] r:rows)b.append(Arrays.toString(r)).append("\n");message(b.length()==0?"Sin resultados":b.toString());}catch(Exception ex){throw new RuntimeException(ex);}})));
+    JComponent plagas(){
+        vista.PlagasJFrame panel=new vista.PlagasJFrame();
+        new controlador.ControladorAfecciones(
+            panel, new servicios.ServicioAfecciones(cx));
+        return panel;
     }
     JComponent lotes()throws Exception{
         JTable t=table("SELECT l.ID_LOTE,l.CODIGO,l.NOMBRE,p.NOMBRE_COMUN,l.FECHA_SIEMBRA,l.ESTADO FROM LOTE_SIEMBRA l JOIN PLANTA_MEDICINAL p ON p.ID_PLANTA=l.ID_PLANTA WHERE l.ID_AGRICULTOR="+userId,"ID","Código","Lote","Planta","Siembra","Estado");
