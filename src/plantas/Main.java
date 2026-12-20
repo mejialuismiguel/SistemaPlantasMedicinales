@@ -110,12 +110,11 @@ public class Main extends JFrame {
             panel, new servicios.ServicioCultivos(cx), userId);
         return panel;
     }
-    JComponent avances()throws Exception{
-        JTable t=table("SELECT a.ID_AVANCE,l.NOMBRE,a.FECHA_OBSERVACION,a.ALTURA_PROMEDIO,e.NOMBRE FROM AVANCE_CRECIMIENTO a JOIN LOTE_SIEMBRA l ON l.ID_LOTE=a.ID_LOTE JOIN ETAPA_FENOLOGICA e ON e.ID_ETAPA=a.ID_ETAPA WHERE l.ID_AGRICULTOR="+userId+" ORDER BY a.FECHA_OBSERVACION DESC","ID","Lote","Fecha","Altura cm","Etapa");
-        return panel(t,button("Registrar avance (CU-06)",()->dbAction(()->{
-            int lot=Integer.parseInt(pick("Lote","SELECT ID_LOTE,NOMBRE FROM LOTE_SIEMBRA WHERE ID_AGRICULTOR="+userId));String date=prompt("Fecha observación YYYY-MM-DD");LocalDate d=LocalDate.parse(date);LocalDate sow=LocalDate.parse(str(scalar("SELECT FECHA_SIEMBRA FROM LOTE_SIEMBRA WHERE ID_LOTE=?",lot)));require(!d.isBefore(sow)&&!d.isAfter(LocalDate.now()),"Fecha fuera del período del lote");double h=Double.parseDouble(prompt("Altura promedio (0.1 a 500 cm)"));require(h>=0.1&&h<=500,"Altura inválida");int stage=Integer.parseInt(pick("Etapa","SELECT ID_ETAPA,NOMBRE FROM ETAPA_FENOLOGICA WHERE ACTIVO=1 ORDER BY ORDEN"));Path file=chooseFile(false);if(file==null)require(JOptionPane.showConfirmDialog(this,"¿Guardar sin fotografía?","Confirmación",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION,"Registro cancelado");
-            List<Path> copied=new ArrayList<>();try{transaction(()->{exec("INSERT INTO AVANCE_CRECIMIENTO(ID_LOTE,FECHA_OBSERVACION,ALTURA_PROMEDIO,ID_ETAPA,FECHA_REGISTRO) VALUES(?,?,?,?,?)",lot,date,h,stage,now());int aid=((Number)scalar("SELECT last_insert_rowid()")).intValue();if(file!=null)savePhoto(file,"cultivos/LS-"+lot,aid,null,null,copied);Object latest=scalar("SELECT ID_ETAPA FROM AVANCE_CRECIMIENTO WHERE ID_LOTE=? ORDER BY FECHA_OBSERVACION DESC,FECHA_REGISTRO DESC,ID_AVANCE DESC LIMIT 1",lot);exec("UPDATE LOTE_SIEMBRA SET ID_ETAPA_ACTUAL=? WHERE ID_LOTE=?",latest,lot);});}catch(Exception e){cleanup(copied);throw e;}
-        })));
+    JComponent avances(){
+        vista.AvancesJFrame panel=new vista.AvancesJFrame();
+        new controlador.ControladorAvances(
+            panel, new servicios.ServicioCultivos(cx), userId);
+        return panel;
     }
     JComponent guias()throws Exception{
         JPanel p=new JPanel(new BorderLayout());JTextArea area=new JTextArea();area.setEditable(false);p.add(new JScrollPane(area));JButton b=button("Consultar cuidados y guía (CU-07 / CU-08)",()->act(()->{try{

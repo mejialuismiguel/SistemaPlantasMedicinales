@@ -9,4 +9,8 @@ public record LoteFicha(
     String fechaSiembra,
     String estado
 ) {
+    @Override
+    public String toString() {
+        return codigo + " - " + nombre + " (" + fechaSiembra + ")";
+    }
 }
