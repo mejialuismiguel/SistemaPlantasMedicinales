@@ -1,0 +1,40 @@
+# ============================================
+# Sistema de Gestion de Plantas Medicinales
+# NetBeans 31 + Java Ant + SQLite
+# ============================================
+
+# NetBeans / Apache Ant
+/build/
+/dist/
+/nbproject/private/
+*.class
+*.log
+
+# SQLite: bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Fotografias y archivos generados por usuarios
+/imagenes/
+/datos/
+
+# Dependencias binarias locales
+/lib/*.jar
+
+# Configuracion de otros IDE
+.idea/
+.vscode/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Credenciales y configuracion local
+.env
+.env.*
+*.local.properties
