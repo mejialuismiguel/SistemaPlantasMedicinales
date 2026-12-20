@@ -104,11 +104,11 @@ public class Main extends JFrame {
             panel, new servicios.ServicioAfecciones(cx));
         return panel;
     }
-    JComponent lotes()throws Exception{
-        JTable t=table("SELECT l.ID_LOTE,l.CODIGO,l.NOMBRE,p.NOMBRE_COMUN,l.FECHA_SIEMBRA,l.ESTADO FROM LOTE_SIEMBRA l JOIN PLANTA_MEDICINAL p ON p.ID_PLANTA=l.ID_PLANTA WHERE l.ID_AGRICULTOR="+userId,"ID","Código","Lote","Planta","Siembra","Estado");
-        return panel(t,button("Registrar lote (CU-05)",()->dbAction(()->{
-            String name=prompt("Nombre del lote (3-50)");len(name,3,50,"Lote");int plant=Integer.parseInt(pick("Planta","SELECT ID_PLANTA,NOMBRE_COMUN FROM PLANTA_MEDICINAL"));String date=prompt("Fecha siembra YYYY-MM-DD");require(!LocalDate.parse(date).isAfter(LocalDate.now()),"Fecha futura");exec("INSERT INTO LOTE_SIEMBRA(CODIGO,NOMBRE,ID_AGRICULTOR,ID_PLANTA,FECHA_SIEMBRA) VALUES(?,?,?,?,?)",code("LS","LOTE_SIEMBRA","ID_LOTE"),name,userId,plant,date);
-        })));
+    JComponent lotes(){
+        vista.LotesJFrame panel=new vista.LotesJFrame();
+        new controlador.ControladorLotes(
+            panel, new servicios.ServicioCultivos(cx), userId);
+        return panel;
     }
     JComponent avances()throws Exception{
         JTable t=table("SELECT a.ID_AVANCE,l.NOMBRE,a.FECHA_OBSERVACION,a.ALTURA_PROMEDIO,e.NOMBRE FROM AVANCE_CRECIMIENTO a JOIN LOTE_SIEMBRA l ON l.ID_LOTE=a.ID_LOTE JOIN ETAPA_FENOLOGICA e ON e.ID_ETAPA=a.ID_ETAPA WHERE l.ID_AGRICULTOR="+userId+" ORDER BY a.FECHA_OBSERVACION DESC","ID","Lote","Fecha","Altura cm","Etapa");

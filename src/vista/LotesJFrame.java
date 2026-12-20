@@ -1,29 +1,119 @@
 package vista;
 
-/** Formulario base editable desde NetBeans GUI Builder. */
-public class LotesJFrame extends javax.swing.JFrame {
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+import modelo.catalogo.PlantaOpcion;
+import modelo.cultivo.LoteFicha;
+
+/** Vista para consultar y registrar lotes de siembra. */
+public class LotesJFrame extends JPanel {
+    private final DefaultTableModel modelo = new DefaultTableModel(
+        new Object[]{"ID", "Código", "Lote", "Planta", "Siembra", "Estado"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    private final JTable tabla = new JTable(modelo);
+    private final JLabel titulo = new JLabel("Mis lotes de siembra");
+    private final JScrollPane scrollTabla = new JScrollPane(tabla);
+    private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    private final JButton registrar = new JButton("Registrar lote (CU-05)");
+
     public LotesJFrame() {
         initComponents();
-        setTitle("Lotes");
-        setSize(640, 420);
-        setLocationRelativeTo(null);
     }
 
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    public void setAccionRegistro(Runnable alRegistrar) {
+        registrar.addActionListener(evento -> alRegistrar.run());
+    }
+
+    public void mostrarLotes(List<LoteFicha> lotes) {
+        modelo.setRowCount(0);
+        for (LoteFicha lote : lotes) {
+            modelo.addRow(new Object[]{
+                lote.id(), lote.codigo(), lote.nombre(), lote.nombrePlanta(),
+                lote.fechaSiembra(), lote.estado()
+            });
+        }
+    }
+
+    public Optional<LoteFicha> solicitarRegistro(List<PlantaOpcion> plantas) {
+        JTextField nombre = new JTextField(24);
+        JComboBox<PlantaOpcion> selectorPlanta = new JComboBox<>(
+            plantas.toArray(PlantaOpcion[]::new));
+        JTextField fechaSiembra = new JTextField(LocalDate.now().toString(), 12);
+
+        JPanel formulario = new JPanel(new GridBagLayout());
+        GridBagConstraints restricciones = new GridBagConstraints();
+        restricciones.insets = new Insets(4, 6, 4, 6);
+        restricciones.anchor = GridBagConstraints.WEST;
+        restricciones.fill = GridBagConstraints.HORIZONTAL;
+        agregarCampo(formulario, restricciones, 0, "Nombre del lote", nombre);
+        agregarCampo(formulario, restricciones, 1, "Planta", selectorPlanta);
+        agregarCampo(formulario, restricciones, 2,
+            "Fecha de siembra (YYYY-MM-DD)", fechaSiembra);
+
+        int respuesta = JOptionPane.showConfirmDialog(
+            this, formulario, "Registrar lote", JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE);
+        if (respuesta != JOptionPane.OK_OPTION) {
+            return Optional.empty();
+        }
+
+        PlantaOpcion planta = (PlantaOpcion) selectorPlanta.getSelectedItem();
+        if (planta == null) {
+            return Optional.of(new LoteFicha(
+                0, null, nombre.getText(), 0, null, fechaSiembra.getText(), null));
+        }
+        return Optional.of(new LoteFicha(
+            0, null, nombre.getText(), planta.id(), planta.nombreComun(),
+            fechaSiembra.getText(), "ACTIVO"));
+    }
+
+    public void mostrarMensaje(String mensaje) {
+        JOptionPane.showMessageDialog(this, mensaje);
+    }
+
+    public void mostrarError(String mensaje) {
+        JOptionPane.showMessageDialog(
+            this, mensaje, "Lotes de siembra", JOptionPane.ERROR_MESSAGE);
+    }
+
     private void initComponents() {
-        titulo = new javax.swing.JLabel();
+        setLayout(new BorderLayout(8, 8));
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        tabla.setAutoCreateRowSorter(true);
+        add(titulo, BorderLayout.NORTH);
+        add(scrollTabla, BorderLayout.CENTER);
+        botones.add(registrar);
+        add(botones, BorderLayout.SOUTH);
+    }
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        getContentPane().setLayout(new java.awt.BorderLayout());
-
-        titulo.setText("Lotes");
-        getContentPane().add(titulo, java.awt.BorderLayout.CENTER);
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel titulo;
-    // End of variables declaration//GEN-END:variables
+    private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
+            int fila, String etiqueta, java.awt.Component campo) {
+        restricciones.gridy = fila;
+        restricciones.gridx = 0;
+        restricciones.weightx = 0;
+        panel.add(new JLabel(etiqueta), restricciones);
+        restricciones.gridx = 1;
+        restricciones.weightx = 1;
+        panel.add(campo, restricciones);
+    }
 }
