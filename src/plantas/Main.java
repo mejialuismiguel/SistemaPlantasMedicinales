@@ -116,14 +116,12 @@ public class Main extends JFrame {
             panel, new servicios.ServicioCultivos(cx), userId);
         return panel;
     }
-    JComponent guias()throws Exception{
-        JPanel p=new JPanel(new BorderLayout());JTextArea area=new JTextArea();area.setEditable(false);p.add(new JScrollPane(area));JButton b=button("Consultar cuidados y guía (CU-07 / CU-08)",()->act(()->{try{
-            int plant=Integer.parseInt(pick("Planta","SELECT ID_PLANTA,NOMBRE_COMUN FROM PLANTA_MEDICINAL"));Object[] r=query("SELECT NOMBRE_COMUN,RIEGO,LUZ_SOLAR,TIPO_SUELO,EPOCA_COSECHA,HORARIO_COSECHA,TECNICA_CORTE FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?",plant).get(0);
-            String text="Planta: "+r[0]+"\nRiego: "+r[1]+"\nLuz: "+r[2]+"\nSuelo: "+r[3]+"\nÉpoca: "+r[4]+"\nHorario: "+r[5]+"\nTécnica: "+r[6];
-            List<Object[]> lots=query("SELECT l.NOMBRE,e.CODIGO FROM LOTE_SIEMBRA l LEFT JOIN ETAPA_FENOLOGICA e ON e.ID_ETAPA=l.ID_ETAPA_ACTUAL WHERE l.ID_PLANTA=? AND l.ID_AGRICULTOR=?",plant,userId);
-            if(!lots.isEmpty()&&!"COSECHA".equals(str(lots.get(0)[1])))text+="\n\nEl cultivo está en fase temprana (si se consulta el lote "+lots.get(0)[0]+").";
-            area.setText(text);
-        }catch(Exception ex){throw new RuntimeException(ex);}}));p.add(b,BorderLayout.SOUTH);return p;
+    JComponent guias(){
+        vista.GuiasJFrame panel=new vista.GuiasJFrame();
+        new controlador.ControladorGuias(
+            panel, new servicios.ServicioPlantas(cx),
+            new servicios.ServicioCultivos(cx), userId);
+        return panel;
     }
     JComponent solicitar()throws Exception{
         JTextArea info=new JTextArea("CU-09: seleccione lote, describa síntomas y adjunte 1-5 fotografías.");info.setEditable(false);

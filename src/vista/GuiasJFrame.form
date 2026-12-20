@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Container class="javax.swing.JPanel" name="controles">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout"/>
+   <SubComponents>
+    <Component class="javax.swing.JLabel" name="etiquetaPlanta">
+     <Properties><Property name="text" type="java.lang.String" value="Planta"/></Properties>
+    </Component>
+    <Component class="javax.swing.JComboBox" name="selectorPlanta"/>
+    <Component class="javax.swing.JLabel" name="etiquetaLote">
+     <Properties><Property name="text" type="java.lang.String" value="Lote para revisar cosecha"/></Properties>
+    </Component>
+    <Component class="javax.swing.JComboBox" name="selectorLote"/>
+    <Component class="javax.swing.JButton" name="consultar">
+     <Properties><Property name="text" type="java.lang.String" value="Consultar cuidados y cosecha (CU-07 / CU-08)"/></Properties>
+    </Component>
+   </SubComponents>
+  </Container>
+  <Container class="javax.swing.JScrollPane" name="scrollContenido">
+   <AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues>
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+   <SubComponents>
+    <Component class="javax.swing.JTextArea" name="contenido"/>
+   </SubComponents>
+  </Container>
+ </SubComponents>
+</Form>

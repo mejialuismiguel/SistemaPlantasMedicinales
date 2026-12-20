@@ -17,6 +17,7 @@ import modelo.catalogo.PlantaOpcion;
 import modelo.cultivo.AvanceFicha;
 import modelo.cultivo.EtapaOpcion;
 import modelo.cultivo.LoteFicha;
+import modelo.cultivo.LoteEstadoOpcion;
 import modelo.cultivo.RegistroAvance;
 
 public class ServicioCultivos {
@@ -43,6 +44,11 @@ public class ServicioCultivos {
 
     public List<PlantaOpcion> listarPlantas() throws SQLException {
         return loteDAO.listarPlantas();
+    }
+
+    public List<LoteEstadoOpcion> listarLotesPorPlanta(int plantaId,
+            int agricultorId) throws SQLException {
+        return loteDAO.listarPorPlantaYAgricultor(plantaId, agricultorId);
     }
 
     public List<AvanceFicha> listarAvances(int agricultorId) throws SQLException {

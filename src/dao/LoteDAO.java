@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import modelo.cultivo.LoteFicha;
+import modelo.cultivo.LoteEstadoOpcion;
 import modelo.catalogo.PlantaOpcion;
 
 public class LoteDAO extends BaseDAO {
@@ -53,6 +54,26 @@ public class LoteDAO extends BaseDAO {
             }
         }
         return plantas;
+    }
+
+    public List<LoteEstadoOpcion> listarPorPlantaYAgricultor(int plantaId,
+            int agricultorId) throws SQLException {
+        String sql = "SELECT l.ID_LOTE,l.NOMBRE,e.CODIGO FROM LOTE_SIEMBRA l "
+            + "LEFT JOIN ETAPA_FENOLOGICA e ON e.ID_ETAPA=l.ID_ETAPA_ACTUAL "
+            + "WHERE l.ID_PLANTA=? AND l.ID_AGRICULTOR=? ORDER BY l.ID_LOTE";
+        List<LoteEstadoOpcion> lotes = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, plantaId);
+            statement.setInt(2, agricultorId);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    lotes.add(new LoteEstadoOpcion(
+                        result.getInt("ID_LOTE"), result.getString("NOMBRE"),
+                        result.getString("CODIGO")));
+                }
+            }
+        }
+        return lotes;
     }
 
     public boolean nombreOcupado(int agricultorId, String nombre)
