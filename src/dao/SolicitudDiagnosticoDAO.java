@@ -4,6 +4,11 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import modelo.diagnostico.DetalleSolicitudDiagnostico;
+import modelo.diagnostico.SolicitudDiagnosticoFicha;
 
 public class SolicitudDiagnosticoDAO extends BaseDAO {
     public SolicitudDiagnosticoDAO(Connection connection) {
@@ -45,5 +50,82 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
             }
             return result.getInt(1);
         }
+    }
+
+    public List<SolicitudDiagnosticoFicha> listarParaAgricultor(
+            int agricultorId) throws SQLException {
+        String sql = "SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.ESTADO,"
+            + "s.FECHA_SOLICITUD FROM SOLICITUD_DIAGNOSTICO s "
+            + "JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE "
+            + "WHERE l.ID_AGRICULTOR=? ORDER BY s.FECHA_SOLICITUD DESC";
+        List<SolicitudDiagnosticoFicha> solicitudes = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, agricultorId);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    solicitudes.add(new SolicitudDiagnosticoFicha(
+                        result.getInt("ID_SOLICITUD"),
+                        result.getString("CODIGO"),
+                        result.getString("NOMBRE"),
+                        result.getString("ESTADO"),
+                        result.getString("FECHA_SOLICITUD")));
+                }
+            }
+        }
+        return solicitudes;
+    }
+
+    public Optional<DetalleSolicitudDiagnostico> detalleParaAgricultor(
+            int solicitudId, int agricultorId) throws SQLException {
+        String sql = "SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.ESTADO,"
+            + "s.DESCRIPCION_SINTOMAS,s.FECHA_SOLICITUD,a.NOMBRE AS AFECCION,"
+            + "d.DESCRIPCION_DIAGNOSTICO,d.TRATAMIENTO,d.FECHA_DIAGNOSTICO,"
+            + "e.ID_SOLICITUD_EVIDENCIA,e.NOTA "
+            + "FROM SOLICITUD_DIAGNOSTICO s "
+            + "JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE "
+            + "LEFT JOIN DIAGNOSTICO d ON d.ID_SOLICITUD=s.ID_SOLICITUD "
+            + "LEFT JOIN PLAGA_ENFERMEDAD a ON a.ID_AFECCION=d.ID_AFECCION "
+            + "LEFT JOIN SOLICITUD_EVIDENCIA e ON "
+            + "e.ID_SOLICITUD_EVIDENCIA=(SELECT se.ID_SOLICITUD_EVIDENCIA "
+            + "FROM SOLICITUD_EVIDENCIA se WHERE se.ID_SOLICITUD=s.ID_SOLICITUD "
+            + "AND se.FECHA_RESPUESTA IS NULL "
+            + "ORDER BY se.ID_SOLICITUD_EVIDENCIA DESC LIMIT 1) "
+            + "WHERE s.ID_SOLICITUD=? AND l.ID_AGRICULTOR=?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, solicitudId);
+            statement.setInt(2, agricultorId);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return Optional.empty();
+                }
+                int evidenciaId = result.getInt("ID_SOLICITUD_EVIDENCIA");
+                Integer evidenciaPendienteId = result.wasNull()
+                    ? null : evidenciaId;
+                return Optional.of(new DetalleSolicitudDiagnostico(
+                    result.getInt("ID_SOLICITUD"),
+                    result.getString("CODIGO"),
+                    result.getString("NOMBRE"),
+                    result.getString("ESTADO"),
+                    result.getString("DESCRIPCION_SINTOMAS"),
+                    result.getString("FECHA_SOLICITUD"),
+                    result.getString("AFECCION"),
+                    result.getString("DESCRIPCION_DIAGNOSTICO"),
+                    result.getString("TRATAMIENTO"),
+                    result.getString("FECHA_DIAGNOSTICO"),
+                    evidenciaPendienteId,
+                    result.getString("NOTA")));
+            }
+        }
+    }
+
+    public int actualizarAPendiente(int solicitudId, int agricultorId)
+            throws SQLException {
+        return ejecutar(
+            "UPDATE SOLICITUD_DIAGNOSTICO SET ESTADO='PENDIENTE' "
+            + "WHERE ID_SOLICITUD=? AND ESTADO='REQUIERE_INFORMACION' "
+            + "AND EXISTS (SELECT 1 FROM LOTE_SIEMBRA l "
+            + "WHERE l.ID_LOTE=SOLICITUD_DIAGNOSTICO.ID_LOTE "
+            + "AND l.ID_AGRICULTOR=?)",
+            solicitudId, agricultorId);
     }
 }

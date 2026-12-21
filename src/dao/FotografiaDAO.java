@@ -20,6 +20,11 @@ public class FotografiaDAO extends BaseDAO {
         insertar(raizImagenes, archivo, fechaRegistro, null, solicitudId, null);
     }
 
+    public void insertarParaEvidencia(Path raizImagenes, Path archivo,
+            int evidenciaId, String fechaRegistro) throws SQLException {
+        insertar(raizImagenes, archivo, fechaRegistro, null, null, evidenciaId);
+    }
+
     private void insertar(Path raizImagenes, Path archivo, String fechaRegistro,
             Integer avanceId, Integer solicitudId, Integer evidenciaId)
             throws SQLException {
