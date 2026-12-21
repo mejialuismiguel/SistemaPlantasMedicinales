@@ -17,6 +17,7 @@ public class ControladorAfecciones {
     public ControladorAfecciones(PlagasJFrame vista, ServicioAfecciones servicio) {
         this.vista = vista;
         this.servicio = servicio;
+        // Los métodos del controlador quedan como acciones de los botones.
         vista.setAcciones(this::registrar, this::consultar);
         actualizar();
     }
@@ -26,11 +27,13 @@ public class ControladorAfecciones {
         try {
             List<PlantaOpcion> plantas = servicio.listarPlantas();
             if (plantas.isEmpty()) {
+                // Una afección sin planta relacionada no cumpliría el requisito del catálogo.
                 vista.mostrarError("Registre primero al menos una planta");
                 return;
             }
             Optional<AfeccionFicha> ficha = vista.solicitarRegistro(plantas);
             if (ficha.isEmpty()) {
+                // El usuario cerró el diálogo; no se debe guardar nada.
                 return;
             }
             servicio.registrar(ficha.get());
@@ -45,6 +48,7 @@ public class ControladorAfecciones {
     private void consultar() {
         Optional<String> filtro = vista.solicitarFiltro();
         if (filtro.isEmpty()) {
+            // Cancelar la búsqueda no es un error ni requiere consultar la base.
             return;
         }
         try {

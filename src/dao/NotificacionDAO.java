@@ -34,6 +34,7 @@ public class NotificacionDAO extends BaseDAO {
     public List<NotificacionFicha> listarParaUsuario(int usuarioId)
             throws SQLException {
         List<NotificacionFicha> notificaciones = new ArrayList<>();
+        // El filtro se aplica en SQLite, antes de entregar resultados a la interfaz.
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT ID_NOTIFICACION,TIPO,MENSAJE,FECHA_CREACION,LEIDA "
                 + "FROM NOTIFICACION WHERE ID_USUARIO_DESTINO=? "
@@ -56,6 +57,7 @@ public class NotificacionDAO extends BaseDAO {
     /** Marca como leída una notificación solo si pertenece a esa cuenta. */
     public int marcarLeida(int notificacionId, int usuarioId,
             String fechaLectura) throws SQLException {
+        // La condición evita marcar avisos ajenos o cambiar uno ya leído.
         return ejecutar(
             "UPDATE NOTIFICACION SET LEIDA=1,FECHA_LECTURA=? "
             + "WHERE ID_NOTIFICACION=? AND ID_USUARIO_DESTINO=? AND LEIDA=0",

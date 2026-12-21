@@ -20,6 +20,7 @@ public class ControladorSolicitudDiagnostico {
         this.vista = vista;
         this.servicio = servicio;
         this.agricultorId = agricultorId;
+        // La vista solo inicia el flujo; la propiedad del lote se determina aquí.
         vista.setAccionEnviar(this::enviar);
     }
 
@@ -28,12 +29,14 @@ public class ControladorSolicitudDiagnostico {
         try {
             List<LoteFicha> lotes = servicio.listarLotesAgricultor(agricultorId);
             if (lotes.isEmpty()) {
+                // No se puede crear una solicitud sin un lote propio al cual asociarla.
                 vista.mostrarError("Registre primero un lote de siembra");
                 return;
             }
             Optional<RegistroSolicitudDiagnostico> solicitud =
                 vista.solicitar(lotes);
             if (solicitud.isEmpty()) {
+                // Cancelar cualquiera de los diálogos no crea una solicitud parcial.
                 return;
             }
             servicio.registrarSolicitud(solicitud.get(), agricultorId);

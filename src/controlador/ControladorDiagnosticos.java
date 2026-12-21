@@ -23,6 +23,7 @@ public class ControladorDiagnosticos {
         this.vista = vista;
         this.servicio = servicio;
         this.agronomoId = agronomoId;
+        // Las referencias a métodos conectan los dos botones con sus flujos separados.
         vista.setAcciones(this::evaluar, this::solicitarEvidencia);
         actualizar();
     }
@@ -34,6 +35,7 @@ public class ControladorDiagnosticos {
             return;
         }
         try {
+            // Se vuelve a leer la solicitud desde el servicio para comprobar su estado actual.
             int solicitudId = seleccion.getAsInt();
             SolicitudDiagnosticoPendiente solicitud =
                 servicio.obtenerPendiente(solicitudId);
@@ -42,6 +44,7 @@ public class ControladorDiagnosticos {
             Optional<RegistroDiagnostico> registro =
                 vista.solicitarDiagnostico(solicitud, afecciones);
             if (registro.isEmpty()) {
+                // No se cambia el estado si el agrónomo cancela el formulario.
                 return;
             }
             servicio.emitirDiagnostico(
@@ -60,6 +63,7 @@ public class ControladorDiagnosticos {
             return;
         }
         try {
+            // El servicio vuelve a comprobar que la solicitud siga pendiente.
             int solicitudId = seleccion.getAsInt();
             SolicitudDiagnosticoPendiente solicitud =
                 servicio.obtenerPendiente(solicitudId);
@@ -81,6 +85,7 @@ public class ControladorDiagnosticos {
         try {
             List<SolicitudDiagnosticoFicha> solicitudes =
                 servicio.listarPendientes();
+            // La tabla refleja el estado actualizado después de diagnosticar o pedir evidencia.
             vista.mostrarSolicitudes(solicitudes);
         } catch (SQLException error) {
             mostrarError(error);

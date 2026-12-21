@@ -20,6 +20,7 @@ public class ControladorLotes {
         this.vista = vista;
         this.servicio = servicio;
         this.agricultorId = agricultorId;
+        // El evento solo delega la operación; este controlador conserva el ID del dueño.
         vista.setAccionRegistro(this::registrar);
         actualizar();
     }
@@ -29,6 +30,7 @@ public class ControladorLotes {
         try {
             List<PlantaOpcion> plantas = servicio.listarPlantas();
             if (plantas.isEmpty()) {
+                // El lote necesita una planta existente para crear la asociación.
                 vista.mostrarError("Registre primero al menos una planta");
                 return;
             }
@@ -36,6 +38,7 @@ public class ControladorLotes {
             if (lote.isEmpty()) {
                 return;
             }
+            // El servicio recibe el ID autenticado, no uno tomado del formulario.
             servicio.registrarLote(lote.get(), agricultorId);
             actualizar();
             vista.mostrarMensaje("Lote registrado correctamente");

@@ -20,6 +20,7 @@ public class ControladorMisSolicitudes {
         this.vista = vista;
         this.servicio = servicio;
         this.agricultorId = agricultorId;
+        // Ambas acciones usan el mismo ID autenticado para mantener el filtro de propiedad.
         vista.setAcciones(this::verEstado, this::responderEvidencia);
         actualizar();
     }
@@ -49,6 +50,7 @@ public class ControladorMisSolicitudes {
             DetalleSolicitudDiagnostico detalle =
                 servicio.obtenerDetalleSolicitud(seleccion.getAsInt(), agricultorId);
             if (!"REQUIERE_INFORMACION".equals(detalle.estado())) {
+                // Evita adjuntar respuestas a solicitudes que no pidieron evidencia.
                 vista.mostrarError(
                     "La solicitud seleccionada no requiere evidencia adicional");
                 return;
@@ -58,6 +60,7 @@ public class ControladorMisSolicitudes {
             if (respuesta.isEmpty()) {
                 return;
             }
+            // El servicio vuelve a comprobar dueño y estado antes de guardar.
             servicio.responderEvidencia(
                 detalle.id(), respuesta.get(), agricultorId);
             actualizar();

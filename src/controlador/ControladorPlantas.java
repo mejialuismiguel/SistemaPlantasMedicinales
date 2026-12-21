@@ -19,6 +19,7 @@ public class ControladorPlantas {
         this.vista = vista;
         this.servicio = servicio;
         this.usuarioId = usuarioId;
+        // Los botones llaman a registrar/modificar y no acceden directamente al DAO.
         vista.setAcciones(this::registrar, this::modificar);
         actualizar();
     }
@@ -34,6 +35,7 @@ public class ControladorPlantas {
             actualizar();
             vista.mostrarMensaje("Ficha de planta registrada correctamente");
         } catch (ServicioPlantas.NombreCientificoDuplicadoException duplicada) {
+            // Ofrece reutilizar la ficha existente en lugar de crear un duplicado.
             if (vista.confirmarEdicionDuplicada()) {
                 modificar(duplicada.getPlantaExistenteId());
             } else {
@@ -49,6 +51,7 @@ public class ControladorPlantas {
         try {
             PlantaFicha actual = servicio.buscarPorId(id);
             if (actual == null) {
+                // La fila pudo quedar obsoleta si el registro cambió desde otra acción.
                 vista.mostrarError("La planta seleccionada ya no existe");
                 actualizar();
                 return;

@@ -29,9 +29,11 @@ public class ControladorGuias {
                 .map(planta -> new PlantaOpcion(planta.id(), planta.nombreComun()))
                 .toList();
             vista.mostrarPlantas(plantas);
+            // Cambiar la planta carga sus lotes; el botón consulta la guía actual.
             vista.setAcciones(this::seleccionarPlanta, this::consultar);
             PlantaOpcion seleccionada = vista.plantaSeleccionada();
             if (seleccionada != null) {
+                // Carga también los lotes iniciales, sin exigir otro clic.
                 seleccionarPlanta(seleccionada.id());
             }
         } catch (SQLException error) {

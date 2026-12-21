@@ -11,6 +11,7 @@ import modelo.catalogo.PlantaFicha;
 
 /** Ejecuta operaciones de persistencia para plantas y sus partes aprovechables. */
 public class PlantaDAO extends BaseDAO {
+    // La subconsulta reúne las partes relacionadas para reconstruir una ficha completa.
     private static final String SELECT_PLANTAS =
         "SELECT p.ID_PLANTA,p.CODIGO,p.NOMBRE_COMUN,p.NOMBRE_CIENTIFICO,"
         + "p.PROPIEDADES_MEDICINALES,p.RIEGO,p.LUZ_SOLAR,p.TIPO_SUELO,"
@@ -87,6 +88,7 @@ public class PlantaDAO extends BaseDAO {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT last_insert_rowid()");
              ResultSet result = statement.executeQuery()) {
+            // Se necesita el ID nuevo para guardar las partes en PLANTA_PARTE.
             if (!result.next()) {
                 throw new SQLException("No se pudo obtener el ID de la planta creada");
             }
@@ -110,6 +112,7 @@ public class PlantaDAO extends BaseDAO {
 
     /** Reemplaza el conjunto de partes aprovechables de la planta. */
     public void reemplazarPartes(int plantaId, List<String> partes) throws SQLException {
+        // ServicioPlantas envuelve el borrado y las nuevas filas en una transacción.
         ejecutar("DELETE FROM PLANTA_PARTE WHERE ID_PLANTA=?", plantaId);
         for (String parte : partes) {
             ejecutar("INSERT INTO PLANTA_PARTE(ID_PLANTA,PARTE) VALUES(?,?)",

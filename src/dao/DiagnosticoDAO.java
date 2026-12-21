@@ -14,6 +14,7 @@ public class DiagnosticoDAO extends BaseDAO {
 
     /** Comprueba que la solicitud no tenga ya un diagnóstico asociado. */
     public boolean existeParaSolicitud(int solicitudId) throws SQLException {
+        // Esta consulta respalda la regla de un diagnóstico por solicitud.
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT 1 FROM DIAGNOSTICO WHERE ID_SOLICITUD=?")) {
             statement.setInt(1, solicitudId);

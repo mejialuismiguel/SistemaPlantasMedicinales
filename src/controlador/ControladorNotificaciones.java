@@ -19,6 +19,7 @@ public class ControladorNotificaciones {
         this.servicio = servicio;
         this.usuarioId = usuarioId;
         vista.configurarRol(rol);
+        // La acción y la consulta se limitan a la cuenta recibida al crear el controlador.
         vista.setAccionMarcarLeida(this::marcarLeida);
         actualizar();
     }
@@ -34,6 +35,7 @@ public class ControladorNotificaciones {
             actualizar();
             vista.mostrarMensaje("Notificación marcada como leída");
         } catch (Exception error) {
+            // Recargar asegura que el estado visual coincida con lo que quedó en la base.
             actualizar();
             mostrarError(error);
         }

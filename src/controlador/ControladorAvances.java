@@ -21,6 +21,7 @@ public class ControladorAvances {
         this.vista = vista;
         this.servicio = servicio;
         this.agricultorId = agricultorId;
+        // El controlador se registra como reacción al botón, sin acoplar la vista al servicio.
         vista.setAccionRegistro(this::registrar);
         actualizar();
     }
@@ -30,6 +31,7 @@ public class ControladorAvances {
         try {
             List<LoteFicha> lotes = servicio.listarLotesParaAvance(agricultorId);
             if (lotes.isEmpty()) {
+                // Un avance siempre debe pertenecer a un lote del agricultor actual.
                 vista.mostrarError("Registre primero un lote de siembra");
                 return;
             }
@@ -41,6 +43,7 @@ public class ControladorAvances {
             Optional<RegistroAvance> registro =
                 vista.solicitarRegistro(lotes, etapas);
             if (registro.isEmpty()) {
+                // El formulario fue cancelado; se conserva la tabla sin cambios.
                 return;
             }
             servicio.registrarAvance(registro.get(), agricultorId);

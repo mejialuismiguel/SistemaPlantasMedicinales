@@ -19,6 +19,7 @@ public class AvanceDAO extends BaseDAO {
     /** Lista los avances de los lotes que pertenecen a un agricultor. */
     public List<AvanceFicha> listarPorAgricultor(int agricultorId)
             throws SQLException {
+        // El filtro por propietario evita mezclar avances entre agricultores.
         String sql = "SELECT a.ID_AVANCE,l.NOMBRE AS NOMBRE_LOTE,"
             + "a.FECHA_OBSERVACION,a.ALTURA_PROMEDIO,"
             + "e.NOMBRE AS NOMBRE_ETAPA FROM AVANCE_CRECIMIENTO a "
@@ -94,6 +95,7 @@ public class AvanceDAO extends BaseDAO {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT last_insert_rowid()");
              ResultSet result = statement.executeQuery()) {
+            // SQLite conserva el ID generado por la última inserción de esta conexión.
             if (!result.next()) {
                 throw new SQLException("No se pudo obtener el ID del avance");
             }
@@ -103,6 +105,7 @@ public class AvanceDAO extends BaseDAO {
 
     /** Busca la etapa del avance más reciente para actualizar el estado del lote. */
     public Integer etapaMasReciente(int loteId) throws SQLException {
+        // Las fechas y el ID desempatan avances registrados en el mismo día.
         String sql = "SELECT ID_ETAPA FROM AVANCE_CRECIMIENTO "
             + "WHERE ID_LOTE=? ORDER BY FECHA_OBSERVACION DESC,"
             + "FECHA_REGISTRO DESC,ID_AVANCE DESC LIMIT 1";

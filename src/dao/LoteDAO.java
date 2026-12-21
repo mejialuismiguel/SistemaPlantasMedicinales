@@ -20,6 +20,7 @@ public class LoteDAO extends BaseDAO {
     /** Lista los lotes de una cuenta sin exponer los de otros agricultores. */
     public List<LoteFicha> listarPorAgricultor(int agricultorId)
             throws SQLException {
+        // El propietario forma parte del WHERE para no revelar lotes de otras cuentas.
         String sql = "SELECT l.ID_LOTE,l.CODIGO,l.NOMBRE,l.ID_PLANTA,"
             + "p.NOMBRE_COMUN,l.FECHA_SIEMBRA,l.ESTADO "
             + "FROM LOTE_SIEMBRA l JOIN PLANTA_MEDICINAL p "
@@ -63,6 +64,7 @@ public class LoteDAO extends BaseDAO {
     /** Busca los lotes propios de una planta y agrega su etapa actual. */
     public List<LoteEstadoOpcion> listarPorPlantaYAgricultor(int plantaId,
             int agricultorId) throws SQLException {
+        // LEFT JOIN conserva lotes que aún no tienen una etapa registrada.
         String sql = "SELECT l.ID_LOTE,l.NOMBRE,e.CODIGO FROM LOTE_SIEMBRA l "
             + "LEFT JOIN ETAPA_FENOLOGICA e ON e.ID_ETAPA=l.ID_ETAPA_ACTUAL "
             + "WHERE l.ID_PLANTA=? AND l.ID_AGRICULTOR=? ORDER BY l.ID_LOTE";
@@ -98,6 +100,7 @@ public class LoteDAO extends BaseDAO {
     /** Verifica tanto la existencia del lote como su propietario. */
     public boolean existeParaAgricultor(int loteId, int agricultorId)
             throws SQLException {
+        // Validar ID y dueño en la misma consulta impide confiar solo en la vista.
         String sql = "SELECT 1 FROM LOTE_SIEMBRA "
             + "WHERE ID_LOTE=? AND ID_AGRICULTOR=?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {

@@ -41,6 +41,7 @@ public class FotografiaDAO extends BaseDAO {
         }
         String formato = nombreArchivo.substring(extensionInicio + 1)
             .toUpperCase(Locale.ROOT);
+        // Una ruta relativa permite encontrar la imagen aunque cambie la carpeta raíz del proyecto.
         String rutaRelativa = raizImagenes.relativize(archivo).toString()
             .replace('\\', '/');
         long tamano;
@@ -50,6 +51,7 @@ public class FotografiaDAO extends BaseDAO {
             throw new SQLException("No se pudo leer la fotografía copiada", error);
         }
         ejecutar(
+            // La tabla exige que exactamente uno de estos tres IDs tenga valor.
             "INSERT INTO FOTOGRAFIA(NOMBRE_ARCHIVO,RUTA_RELATIVA,FORMATO,"
             + "TAMANO_BYTES,FECHA_REGISTRO,ID_AVANCE,ID_SOLICITUD,"
             + "ID_SOLICITUD_EVIDENCIA) VALUES(?,?,?,?,?,?,?,?)",

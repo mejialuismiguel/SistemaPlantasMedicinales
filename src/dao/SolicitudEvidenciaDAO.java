@@ -37,6 +37,7 @@ public class SolicitudEvidenciaDAO extends BaseDAO {
     /** Guarda la respuesta una sola vez y devuelve filas modificadas. */
     public int registrarRespuesta(int evidenciaId, String fechaRespuesta,
             String comentario) throws SQLException {
+        // Solo una fila aún abierta puede cambiar; una segunda respuesta no sobrescribe la primera.
         return ejecutar(
             "UPDATE SOLICITUD_EVIDENCIA SET FECHA_RESPUESTA=?,"
             + "COMENTARIO_RESPUESTA=? WHERE ID_SOLICITUD_EVIDENCIA=? "
