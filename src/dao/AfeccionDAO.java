@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import modelo.catalogo.AfeccionOpcion;
 import modelo.catalogo.AfeccionFicha;
 import modelo.catalogo.PlantaOpcion;
 
@@ -25,6 +26,40 @@ public class AfeccionDAO extends BaseDAO {
             }
         }
         return afecciones;
+    }
+
+    public List<AfeccionOpcion> listarPorPlanta(int plantaId)
+            throws SQLException {
+        String sql = "SELECT a.ID_AFECCION,a.NOMBRE,a.TIPO "
+            + "FROM PLAGA_ENFERMEDAD a JOIN PLANTA_AFECCION pa "
+            + "ON pa.ID_AFECCION=a.ID_AFECCION WHERE pa.ID_PLANTA=? "
+            + "ORDER BY a.NOMBRE,a.ID_AFECCION";
+        List<AfeccionOpcion> opciones = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, plantaId);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    opciones.add(new AfeccionOpcion(
+                        result.getInt("ID_AFECCION"),
+                        result.getString("NOMBRE"),
+                        result.getString("TIPO")));
+                }
+            }
+        }
+        return opciones;
+    }
+
+    public boolean estaAsociada(int plantaId, int afeccionId)
+            throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT 1 FROM PLANTA_AFECCION "
+                + "WHERE ID_PLANTA=? AND ID_AFECCION=?")) {
+            statement.setInt(1, plantaId);
+            statement.setInt(2, afeccionId);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next();
+            }
+        }
     }
 
     public List<AfeccionFicha> buscarPorNombre(String filtro) throws SQLException {

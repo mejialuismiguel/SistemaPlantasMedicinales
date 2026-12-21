@@ -22,6 +22,14 @@ public class SolicitudEvidenciaDAO extends BaseDAO {
         }
     }
 
+    public void insertarSolicitud(int solicitudId, int agronomoId, String nota,
+            String fechaSolicitud) throws SQLException {
+        ejecutar(
+            "INSERT INTO SOLICITUD_EVIDENCIA(ID_SOLICITUD,ID_AGRONOMO,NOTA,"
+            + "FECHA_SOLICITUD) VALUES(?,?,?,?)",
+            solicitudId, agronomoId, nota, fechaSolicitud);
+    }
+
     public int registrarRespuesta(int evidenciaId, String fechaRespuesta,
             String comentario) throws SQLException {
         return ejecutar(

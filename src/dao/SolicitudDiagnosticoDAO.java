@@ -7,7 +7,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import modelo.diagnostico.DetalleSolicitudDiagnostico;
+import modelo.diagnostico.SolicitudDiagnosticoPendiente;
 import modelo.diagnostico.SolicitudDiagnosticoFicha;
 
 public class SolicitudDiagnosticoDAO extends BaseDAO {
@@ -127,5 +129,83 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
             + "WHERE l.ID_LOTE=SOLICITUD_DIAGNOSTICO.ID_LOTE "
             + "AND l.ID_AGRICULTOR=?)",
             solicitudId, agricultorId);
+    }
+
+    public List<SolicitudDiagnosticoFicha> listarPendientes()
+            throws SQLException {
+        String sql = "SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.ESTADO,"
+            + "s.FECHA_SOLICITUD FROM SOLICITUD_DIAGNOSTICO s "
+            + "JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE "
+            + "WHERE s.ESTADO='PENDIENTE' ORDER BY s.FECHA_SOLICITUD";
+        List<SolicitudDiagnosticoFicha> solicitudes = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+                solicitudes.add(new SolicitudDiagnosticoFicha(
+                    result.getInt("ID_SOLICITUD"),
+                    result.getString("CODIGO"),
+                    result.getString("NOMBRE"),
+                    result.getString("ESTADO"),
+                    result.getString("FECHA_SOLICITUD")));
+            }
+        }
+        return solicitudes;
+    }
+
+    public Optional<SolicitudDiagnosticoPendiente> obtenerPendiente(
+            int solicitudId) throws SQLException {
+        String sql = "SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,l.ID_PLANTA,"
+            + "s.DESCRIPCION_SINTOMAS,s.FECHA_SOLICITUD,"
+            + "(SELECT COUNT(*) FROM FOTOGRAFIA f "
+            + "WHERE f.ID_SOLICITUD=s.ID_SOLICITUD) AS CANTIDAD_FOTOGRAFIAS "
+            + "FROM SOLICITUD_DIAGNOSTICO s "
+            + "JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE "
+            + "WHERE s.ID_SOLICITUD=? AND s.ESTADO='PENDIENTE'";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, solicitudId);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(new SolicitudDiagnosticoPendiente(
+                    result.getInt("ID_SOLICITUD"),
+                    result.getString("CODIGO"),
+                    result.getString("NOMBRE"),
+                    result.getInt("ID_PLANTA"),
+                    result.getString("DESCRIPCION_SINTOMAS"),
+                    result.getString("FECHA_SOLICITUD"),
+                    result.getInt("CANTIDAD_FOTOGRAFIAS")));
+            }
+        }
+    }
+
+    public OptionalInt agricultorDeSolicitud(int solicitudId)
+            throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT l.ID_AGRICULTOR FROM SOLICITUD_DIAGNOSTICO s "
+                + "JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE "
+                + "WHERE s.ID_SOLICITUD=?")) {
+            statement.setInt(1, solicitudId);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next()
+                    ? OptionalInt.of(result.getInt(1)) : OptionalInt.empty();
+            }
+        }
+    }
+
+    public int marcarDiagnosticada(int solicitudId) throws SQLException {
+        return cambiarEstadoPendiente(solicitudId, "DIAGNOSTICADA");
+    }
+
+    public int marcarRequiereInformacion(int solicitudId) throws SQLException {
+        return cambiarEstadoPendiente(solicitudId, "REQUIERE_INFORMACION");
+    }
+
+    private int cambiarEstadoPendiente(int solicitudId, String estado)
+            throws SQLException {
+        return ejecutar(
+            "UPDATE SOLICITUD_DIAGNOSTICO SET ESTADO=? "
+            + "WHERE ID_SOLICITUD=? AND ESTADO='PENDIENTE'",
+            estado, solicitudId);
     }
 }
