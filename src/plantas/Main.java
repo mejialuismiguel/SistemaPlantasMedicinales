@@ -133,9 +133,11 @@ public class Main extends JFrame {
             panel, new servicios.ServicioDiagnosticos(cx), userId);
         return panel;
     }
-    JComponent notificaciones()throws Exception{
-        JTable t=table("SELECT ID_NOTIFICACION,TIPO,MENSAJE,FECHA_CREACION,LEIDA FROM NOTIFICACION WHERE ID_USUARIO_DESTINO="+userId+" ORDER BY FECHA_CREACION DESC","ID","Tipo","Mensaje","Fecha","Leída");
-        return panel(t,button("Marcar como leída",()->dbAction(()->exec("UPDATE NOTIFICACION SET LEIDA=1,FECHA_LECTURA=? WHERE ID_NOTIFICACION=? AND ID_USUARIO_DESTINO=?",now(),selectedId(t),userId))));
+    JComponent notificaciones(){
+        vista.NotificacionesJFrame panel=new vista.NotificacionesJFrame();
+        new controlador.ControladorNotificaciones(
+            panel, new servicios.ServicioNotificaciones(cx), userId, role);
+        return panel;
     }
     static class Auth{
         static String hash(char[] pass)throws Exception{byte[] salt=new byte[16];new SecureRandom().nextBytes(salt);PBEKeySpec spec=new PBEKeySpec(pass,salt,180000,256);byte[] key=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return "180000:"+Base64.getEncoder().encodeToString(salt)+":"+Base64.getEncoder().encodeToString(key);}
