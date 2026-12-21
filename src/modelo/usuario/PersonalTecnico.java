@@ -8,9 +8,17 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-/** Base común para los roles técnicos que trabajan con el catálogo. */
+// Aplicación de herencia
+// Aplicación de clases abstractas
+/**
+ * Clase abstracta intermedia para agrónomos y administradores.
+ * Separa capacidades compartidas del comportamiento específico de cada rol.
+ */
 public abstract class PersonalTecnico extends Usuario {
-    /** Agrupa la capacidad común de gestión de catálogo de los roles técnicos. */
+    /**
+     * Expresa la capacidad común de gestión de catálogo.
+     * Esta ayuda de modelo no está conectada actualmente a la navegación de Main.
+     */
     public boolean puedeGestionarCatalogo() {
         return true;
     }

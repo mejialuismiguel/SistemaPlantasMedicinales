@@ -8,7 +8,11 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-/** Entidad de dominio de un lote y su fecha de siembra, que debe ser válida. */
+/**
+ * Entidad de dominio de un lote.
+ * {@code idAgricultor} e {@code idPlanta} enlazan el lote con su propietario y
+ * cultivo; en SQLite esas relaciones se protegen con claves foráneas.
+ */
 public class LoteSiembra implements Validable {
     int idLote;
     int idAgricultor;

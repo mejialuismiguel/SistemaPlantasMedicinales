@@ -8,15 +8,23 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-/** Usuario técnico con permisos para gestionar el catálogo. */
+// Aplicación de herencia
+// Aplicación de polimorfismo
+/**
+ * Especialización de usuario técnico para administrar el catálogo.
+ * Sus métodos sobrescriben el contrato de Usuario con el comportamiento del rol.
+ */
 public class Administrador extends PersonalTecnico {
-    /** Identifica el rol que se utiliza en la sesión y la base de datos. */
+    /** Devuelve el nombre propio del rol administrador. */
     @Override
     public String getRol() {
         return "ADMINISTRADOR";
     }
 
-    /** Restringe al administrador a la gestión del catálogo. */
+    /**
+     * Determina los permisos de esta subclase; una llamada por tipo Usuario
+     * ejecutaría esta versión mediante despacho dinámico.
+     */
     @Override
     public boolean tienePermiso(Permiso permiso) {
         return permiso == Permiso.GESTIONAR_CATALOGO;

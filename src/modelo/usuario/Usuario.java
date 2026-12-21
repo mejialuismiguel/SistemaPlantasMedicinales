@@ -8,7 +8,14 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-/** Base de los usuarios; define los datos de cuenta y el contrato de permisos. */
+// Aplicación de herencia
+// Aplicación de clases abstractas
+/**
+ * Abstracción común de las cuentas: evita crear un usuario sin rol concreto y
+ * obliga a cada especialización a definir rol y permisos. Sus subclases son
+ * {@link Agricultor} y {@link PersonalTecnico}; la autenticación activa aún
+ * conserva el rol como texto en {@code plantas.Main}, sin crear estas instancias.
+ */
 public abstract class Usuario {
     int idUsuario;
     String nombre;
@@ -18,10 +25,18 @@ public abstract class Usuario {
     int intentosFallidos;
     LocalDateTime bloqueoHasta;
 
-    /** Cada rol concreto devuelve su identificador de rol. */
+    // Aplicación de polimorfismo
+    /**
+     * Cada rol concreto devuelve su identificador.
+     * Si se llama mediante una referencia {@code Usuario}, Java selecciona aquí
+     * la implementación de la subclase concreta.
+     */
     public abstract String getRol();
 
-    /** Cada rol define qué acciones puede realizar. */
+    /**
+     * Cada subclase define sus acciones permitidas; es el contrato polimórfico
+     * para consultar permisos sin preguntar primero qué clase tiene el usuario.
+     */
     public abstract boolean tienePermiso(Permiso permiso);
 
     /** Comprueba si el plazo de bloqueo de la cuenta todavía está vigente. */

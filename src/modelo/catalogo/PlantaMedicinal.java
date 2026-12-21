@@ -8,6 +8,7 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
+// Aplicación interfaces
 /** Entidad de dominio que reúne y valida los datos de una planta medicinal. */
 public class PlantaMedicinal implements Validable {
     int idPlanta;

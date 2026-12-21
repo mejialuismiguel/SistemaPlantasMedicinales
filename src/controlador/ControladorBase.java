@@ -2,8 +2,9 @@ package controlador;
 import javax.swing.*;
 
 /**
- * Base con utilidades para mostrar mensajes desde controladores.
- * Los controladores activos actualmente muestran sus mensajes desde cada vista.
+ * Clase abstracta con utilidades comunes para mostrar mensajes.
+ * Actualmente ningún controlador activo la extiende: cada vista gestiona sus
+ * propios avisos, por lo que no se presenta como una abstracción integrada.
  */
 public abstract class ControladorBase {
  /** Informa al usuario de un resultado sin indicar un error. */

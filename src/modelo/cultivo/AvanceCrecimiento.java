@@ -8,7 +8,11 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-/** Entidad que registra una observación de crecimiento y valida su altura. */
+/**
+ * Entidad que registra una observación de crecimiento.
+ * {@code idLote} y {@code idEtapa} identifican el lote y la etapa relacionados;
+ * la base de datos comprueba que ambos registros existan.
+ */
 public class AvanceCrecimiento implements Validable {
     int idAvance;
     int idLote;

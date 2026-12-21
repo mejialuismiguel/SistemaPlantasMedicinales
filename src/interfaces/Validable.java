@@ -8,7 +8,12 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-/** Contrato para objetos que pueden revisar sus datos y reportar errores. */
+// Aplicación interfaces
+/**
+ * Contrato común de validación que implementan algunas entidades de dominio.
+ * Permite pedir validación sin que el llamador dependa de la clase concreta;
+ * los servicios principales aún realizan sus propias validaciones directamente.
+ */
 public interface Validable {
     /**
      * Comprueba los datos del objeto y devuelve los problemas encontrados.

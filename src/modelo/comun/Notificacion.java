@@ -8,5 +8,8 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-/** Entidad de dominio de una notificación dirigida a una cuenta de usuario. */
+/**
+ * Notificación dirigida a un usuario mediante {@code idUsuarioDestino}.
+ * La base de datos usa esa asociación para consultar avisos de la cuenta correcta.
+ */
 public class Notificacion {int idNotificacion,idUsuarioDestino;String tipo,mensaje;boolean leida;}

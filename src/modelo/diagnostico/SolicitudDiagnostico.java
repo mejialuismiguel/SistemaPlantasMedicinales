@@ -8,7 +8,11 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-/** Solicitud de diagnóstico asociada a un lote y con estados permitidos. */
+/**
+ * Solicitud asociada a un lote mediante {@code idLote}.
+ * El lote se representa aquí por su ID; la clave foránea correspondiente está
+ * definida en SQLite y el estado controla qué cambios son válidos.
+ */
 public class SolicitudDiagnostico implements Validable {
     int idSolicitud;
     int idLote;

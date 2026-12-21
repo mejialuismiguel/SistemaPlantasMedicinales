@@ -8,15 +8,23 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-/** Usuario que administra sus cultivos y consulta sus diagnósticos. */
+// Aplicación de herencia
+// Aplicación de polimorfismo
+/**
+ * Especialización de Usuario para el manejo de cultivos y diagnósticos propios.
+ * Sus sobrescrituras ilustran el comportamiento específico de este rol.
+ */
 public class Agricultor extends Usuario {
-    /** Identifica el rol que se utiliza en la sesión y la base de datos. */
+    /** Devuelve el nombre propio del rol agricultor. */
     @Override
     public String getRol() {
         return "AGRICULTOR";
     }
 
-    /** Permite al agricultor gestionar cultivos y sus diagnósticos. */
+    /**
+     * Define los permisos de esta subclase; Java elige esta versión al invocarla
+     * mediante una referencia Usuario que contiene un Agricultor.
+     */
     @Override
     public boolean tienePermiso(Permiso permiso) {
         return permiso == Permiso.GESTIONAR_CULTIVOS

@@ -32,7 +32,11 @@ public class Main extends JFrame {
             Schema.init();Auth.seed();if(Auth.login())new Main().setVisible(true);else System.exit(0);
         }catch(Exception e){JOptionPane.showMessageDialog(null,"No se pudo iniciar: "+e.getMessage()+"\nInstale sqlite-jdbc y revise README.md","Error",JOptionPane.ERROR_MESSAGE);e.printStackTrace();}
     });}
-    /** Construye la navegación y agrega solo las pestañas permitidas al rol. */
+    /**
+     * Construye la navegación y agrega pestañas según el texto del rol guardado.
+     * Aunque existen subclases de Usuario, esta ventana aún no usa esos objetos
+     * para decidir permisos; la jerarquía se describe en el modelo del dominio.
+     */
     Main(){super("Plantas Medicinales | "+userName+" ("+role+")");setDefaultCloseOperation(EXIT_ON_CLOSE);setSize(1120,760);setLocationRelativeTo(null);
         JMenuBar menuBar = new JMenuBar();
         JMenu sessionMenu = new JMenu("Sesión");
