@@ -1,42 +1,94 @@
-# Sistema de Gestión de Plantas Medicinales y Cultivos
+# Sistema de gestión de plantas medicinales y cultivos
 
-## Entrega de integración: prototipo funcional, NO versión final validada
+Aplicación de escritorio Java Swing para administrar plantas medicinales,
+afecciones, cultivos y solicitudes de diagnóstico. Esta entrega es un prototipo
+funcional en evolución; consulta [REQUISITOS.md](./REQUISITOS.md) para los
+requisitos descritos y [MODELO.md](./MODELO.md) para las capas y relaciones
+principales.
 
-Proyecto Java Swing/Ant para NetBeans 31 y OpenJDK 26.0.2. Incluye una interfaz operativa básica para CU-01 a CU-12, estructura SQLite y entidades POO en archivos independientes. Se incluyen ocho pares `.java`/`.form` como esqueletos visuales editables, pero NO son los formularios operativos: la UI activa y la mayoría de consultas SQL permanecen en `plantas/Main.java`. Los DAO y servicios se encuentran iniciados, no completamente integrados. Se requiere refactorización y pruebas de aceptación antes de presentar como proyecto definitivo.
+## Requisitos para ejecutar
 
-## Dependencia obligatoria NO incluida
+- JDK 17 o posterior.
+- Apache Ant disponible en la terminal (`ant -version`).
+- Controlador JDBC de SQLite Xerial en `lib/`. El proyecto local usa
+  `sqlite-jdbc-3.55.0.0.jar`, pero los archivos JAR de `lib/` no se incluyen en
+  Git. Si falta, descarga `org.xerial:sqlite-jdbc:3.55.0.0` desde Maven Central
+  y coloca el JAR en esa carpeta.
 
-Descargue **Xerial sqlite-jdbc** desde el repositorio oficial de Maven Central o GitHub xerial/sqlite-jdbc, coloque el JAR en `lib/`. La dependencia no está empaquetada porque no está disponible en este entorno. Si la versión elegida requiere SLF4J, incorpore sus JAR también. El proyecto NO se ejecutará sin el controlador.
+El objetivo de Ant compila con `--release 17` y añade los JAR de `lib/` al
+classpath.
 
-## Ejecución
+## Compilar y ejecutar
 
-1. Abra la carpeta `SistemaPlantasMedicinales` como proyecto en NetBeans 31 (proyecto Ant freeform) o ejecute `ant run` desde esa carpeta con JDK 26.
-2. Copie `sqlite-jdbc-*.jar` a `lib/`.
-3. El programa creará `datos/plantas_medicinales.db` y sus 13 tablas en la primera ejecución. Si ya tiene su propia BD, cierre el programa y copie la BD creada con DB Browser for SQLite a `datos/plantas_medicinales.db` antes de ejecutar.
-4. En el primer arranque establezca contraseñas de al menos 8 caracteres para `administrador`, `agronomo`, `agricultor`. Se guardan hashes PBKDF2-SHA256 con sal aleatoria.
-5. Inicie sesión, registre plantas, afecciones y luego lotes y solicitudes.
-6. Se crean automáticamente las carpetas `imagenes/cultivos` e `imagenes/diagnosticos`.
+1. Abre la carpeta del proyecto en VS Code.
+2. Abre una terminal integrada en la raíz del proyecto.
+3. Compila con `ant compile`.
+4. Ejecuta con `ant run`. Este objetivo compila antes de iniciar la aplicación.
 
-## Funciones cubiertas en el prototipo
+También puedes ejecutar `ant run` desde PowerShell o desde una terminal de
+NetBeans, siempre desde la raíz del proyecto. No se requiere una configuración
+`launch.json` de VS Code.
 
-CU-01/02: registrar y editar fichas, validar nombres y partes; CU-03/04: afecciones y catálogo; CU-05/06: lotes y avances; CU-07/08: cuidados y cosecha; CU-09: solicitud con fotografías; CU-10/11: emitir diagnóstico o pedir evidencia; CU-12: consultar resultado y responder. Notificaciones internas, estado y bloqueo de autenticación.
+## Primer inicio y datos locales
 
-## Limitaciones conocidas que requieren revisión
+La aplicación crea `datos/plantas_medicinales.db` y las carpetas
+`imagenes/cultivos` e `imagenes/diagnosticos` si no existen. En una base nueva
+solicita establecer contraseñas de al menos 8 caracteres para estas cuentas:
 
-- Los formularios activos son Swing construidos por código; los ocho `.form` incluidos son esqueletos y no implementan todavía los flujos de negocio.
-- La visualización de imágenes en el diagnóstico muestra el número y ruta, no miniaturas ampliables.
-- La navegación CU-10→CU-03 para crear una afección nueva no conserva el formulario de diagnóstico; debe completarse.
-- La selección de plantas para una afección es mediante IDs separados por comas, no un selector visual multiselección.
-- El patrón MVC + DAO está parcialmente estructurado, pero aún debe refactorizarse para que Main delegue los flujos en servicios/DAO y formularios visuales.
-- Los datos de las pantallas se actualizan al cambiar de pestaña; no todas las operaciones refrescan inmediatamente.
-- CU-08 toma el primer lote de una especie al mostrar la advertencia, en lugar de permitir elegir explícitamente el lote.
-- El arranque no fue probado con el JAR SQLite JDBC ni con NetBeans 31; solo se comprobó compilación Java 17 (compatible a nivel de sintaxis con 26).
-- `Schema.java` crea un esquema compatible pero simplificado; para máxima integridad debe contrastarse con el SQL relacional aprobado.
-- El código `code()` basado en conteos debe reemplazarse por un generador de códigos basado en ID para evitar colisiones tras borrados.
+| Usuario | Rol |
+|---|---|
+| `administrador` | Administrador |
+| `agronomo` | Agrónomo |
+| `agricultor` | Agricultor |
 
-## Recomendación
+Las contraseñas se almacenan como hashes PBKDF2-HMAC-SHA256 con sal aleatoria.
+No hay contraseñas predeterminadas. Después, inicia sesión con el nombre de
+usuario y la contraseña que configuraste.
 
-Usar esta entrega como base de integración, ejecutar las pruebas de CU-01 a CU-12 y completar los puntos pendientes antes de evaluarla con la rúbrica.
+La base de datos y las imágenes son datos locales y están excluidos de Git.
+Conserva una copia de `datos/` e `imagenes/` si necesitas respaldar la
+información; no los reemplaces si ya contienen datos que quieras conservar.
 
-## Estado real de la entrega revisada
-Se han separado las clases de dominio en paquetes, incorporado DAO base y específicos, conexión SQLite, servicios iniciales, controlador base y formularios `.form` de esqueleto. Compila con JDK 17 (código fuente compatible con 26) y el esquema se ha probado con SQLite 3. No se ha probado la ejecución con JDBC ni NetBeans 31. No debe presentarse como versión final completamente validada.
+## Funciones por rol
+
+| Rol | Funciones disponibles |
+|---|---|
+| Administrador | Catálogo de plantas y catálogo de plagas y enfermedades. |
+| Agrónomo | Catálogos, atención de solicitudes de diagnóstico y notificaciones. |
+| Agricultor | Lotes, avances, cuidados y cosecha, solicitudes de diagnóstico, mis solicitudes y notificaciones. |
+
+Los flujos principales cubren el registro y edición de plantas, la gestión y
+consulta de afecciones, los lotes y avances, las recomendaciones de cultivo,
+las solicitudes de diagnóstico, la emisión de diagnósticos, las solicitudes
+de evidencia y las notificaciones. Las fotografías de diagnóstico admiten
+JPG/JPEG/PNG, con un máximo de 5 MB por archivo y de 1 a 5 imágenes donde el
+flujo las requiere.
+
+## Estructura del código
+
+- `src/vista`: paneles Swing y presentación de formularios.
+- `src/controlador`: conexión de acciones de vista con los servicios.
+- `src/servicios`: reglas de aplicación y validaciones.
+- `src/dao`: acceso a datos SQLite.
+- `src/modelo`: entidades y tipos de transferencia de datos.
+- `src/conexion`: conexión JDBC.
+- `src/plantas/Main.java`: inicio, autenticación, navegación por rol y montaje
+  de los paneles; algunas responsabilidades siguen concentradas en esta clase.
+- `src/plantas/Schema.java`: creación del esquema SQLite.
+
+La aplicación refresca los datos de las vistas al entrar en sus pestañas.
+Consulta los documentos de requisitos y modelo antes de ampliar estos flujos.
+
+## Limitaciones conocidas
+
+- El inicio de sesión y la creación inicial de cuentas todavía usan diálogos
+  gestionados desde `Main`; `LoginJFrame` y `PrincipalJFrame` son plantillas no
+  utilizadas por la navegación activa.
+- En las solicitudes se registra la ubicación y cantidad de fotografías, pero
+  no se muestran miniaturas dentro de la aplicación.
+- El repositorio no incluye una suite integral de pruebas de aceptación
+  automatizadas; la compilación no sustituye la verificación manual de cada
+  flujo y rol.
+- La especificación de [REQUISITOS.md](./REQUISITOS.md) refleja el
+  comportamiento observado y debe contrastarse con la consigna original del
+  curso.
