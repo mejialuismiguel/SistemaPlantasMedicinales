@@ -38,7 +38,9 @@ public class Main extends JFrame {
         add(tabs);if(!role.equals("AGRICULTOR")){tab("Plantas",this::plantas);tab("Plagas",this::plagas);}
         if(role.equals("AGRICULTOR")){tab("Lotes",this::lotes);tab("Avances",this::avances);tab("Cuidados y cosecha",this::guias);tab("Solicitar diagnóstico",this::solicitar);tab("Mis solicitudes",this::misSolicitudes);}
         if(role.equals("AGRONOMO")){tab("Diagnosticar",this::diagnosticar);}
-        tab("Notificaciones",this::notificaciones);
+        if(role.equals("AGRONOMO")||role.equals("AGRICULTOR")){
+            tab("Notificaciones",this::notificaciones);
+        }
     }
     private void cambiarUsuario() {
         int respuesta = JOptionPane.showConfirmDialog(this,
