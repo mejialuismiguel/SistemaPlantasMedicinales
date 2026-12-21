@@ -17,6 +17,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import modelo.cultivo.LoteFicha;
 import modelo.diagnostico.RegistroSolicitudDiagnostico;
 
@@ -39,6 +40,12 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
 
     public Optional<RegistroSolicitudDiagnostico> solicitar(
             List<LoteFicha> lotes) {
+        if (lotes.isEmpty()) {
+            mostrarError("No hay lotes disponibles. Registre un lote antes "
+                + "de solicitar un diagnóstico.");
+            return Optional.empty();
+        }
+
         JComboBox<LoteFicha> selectorLote = new JComboBox<>(
             lotes.toArray(LoteFicha[]::new));
         JTextArea sintomas = new JTextArea(6, 32);
@@ -60,6 +67,16 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
         restricciones.weighty = 1;
         restricciones.fill = GridBagConstraints.BOTH;
         formulario.add(new JScrollPane(sintomas), restricciones);
+        restricciones.gridy = 2;
+        restricciones.gridx = 1;
+        restricciones.weighty = 0;
+        restricciones.fill = GridBagConstraints.HORIZONTAL;
+        formulario.add(new JLabel("Ingrese entre 10 y 500 caracteres."),
+            restricciones);
+        restricciones.gridy = 3;
+        formulario.add(new JLabel(
+            "En el siguiente paso adjunte de 1 a 5 imágenes JPG, JPEG o PNG "
+            + "de hasta 5 MB cada una."), restricciones);
 
         int respuesta = JOptionPane.showConfirmDialog(
             this, formulario, "Nueva solicitud de diagnóstico",
@@ -69,16 +86,24 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
         }
 
         JFileChooser selectorFotografias = new JFileChooser();
+        selectorFotografias.setDialogTitle(
+            "Seleccione de 1 a 5 fotografías");
+        selectorFotografias.setAcceptAllFileFilterUsed(false);
+        selectorFotografias.setFileFilter(new FileNameExtensionFilter(
+            "Imágenes JPG, JPEG y PNG", "jpg", "jpeg", "png"));
         selectorFotografias.setMultiSelectionEnabled(true);
         if (selectorFotografias.showOpenDialog(this)
                 != JFileChooser.APPROVE_OPTION) {
-            mostrarError("Debe seleccionar entre 1 y 5 fotografías");
             return Optional.empty();
         }
         List<Path> fotografias = Arrays.stream(
                 selectorFotografias.getSelectedFiles())
             .map(archivo -> archivo.toPath())
             .toList();
+        if (fotografias.isEmpty() || fotografias.size() > 5) {
+            mostrarError("Seleccione entre 1 y 5 fotografías");
+            return Optional.empty();
+        }
         LoteFicha lote = (LoteFicha) selectorLote.getSelectedItem();
         return Optional.of(new RegistroSolicitudDiagnostico(
             lote == null ? 0 : lote.id(),
