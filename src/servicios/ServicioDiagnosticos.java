@@ -26,6 +26,7 @@ import modelo.diagnostico.RegistroSolicitudDiagnostico;
 import modelo.diagnostico.SolicitudDiagnosticoFicha;
 import modelo.diagnostico.SolicitudDiagnosticoPendiente;
 
+/** Coordina solicitudes, diagnósticos, evidencias, fotografías y notificaciones. */
 public class ServicioDiagnosticos {
     private final Connection connection;
     private final SolicitudDiagnosticoDAO solicitudDAO;
@@ -38,6 +39,7 @@ public class ServicioDiagnosticos {
     private final Path raizImagenes;
     private final ServicioFotografias servicioFotografias;
 
+    /** Prepara las operaciones de diagnóstico y la ubicación de las imágenes. */
     public ServicioDiagnosticos(Connection connection) {
         this.connection = connection;
         this.solicitudDAO = new SolicitudDiagnosticoDAO(connection);
@@ -52,20 +54,24 @@ public class ServicioDiagnosticos {
         this.servicioFotografias = new ServicioFotografias(raizImagenes);
     }
 
+    /** Devuelve únicamente los lotes que pertenecen al agricultor indicado. */
     public List<LoteFicha> listarLotesAgricultor(int agricultorId)
             throws SQLException {
         return loteDAO.listarPorAgricultor(agricultorId);
     }
 
+    /** Comprueba si el lote ya tiene una solicitud pendiente. */
     public boolean existeSolicitudPendiente(int lote) throws SQLException {
         return solicitudDAO.existePendiente(lote);
     }
 
+    /** Lista las solicitudes pendientes que deben atender los agrónomos. */
     public List<SolicitudDiagnosticoFicha> listarPendientes()
             throws SQLException {
         return solicitudDAO.listarPendientes();
     }
 
+    /** Recupera una solicitud solo si aún está pendiente de atención. */
     public SolicitudDiagnosticoPendiente obtenerPendiente(int solicitudId)
             throws SQLException {
         return solicitudDAO.obtenerPendiente(solicitudId)
@@ -73,12 +79,14 @@ public class ServicioDiagnosticos {
                 "La solicitud ya no está pendiente o no existe"));
     }
 
+    /** Limita las afecciones disponibles a las asociadas a la planta del lote. */
     public List<AfeccionOpcion> listarAfeccionesParaSolicitud(
             int solicitudId) throws SQLException {
         SolicitudDiagnosticoPendiente solicitud = obtenerPendiente(solicitudId);
         return afeccionDAO.listarPorPlanta(solicitud.plantaId());
     }
 
+    /** Guarda el diagnóstico, cambia el estado y notifica al agricultor juntos. */
     public void emitirDiagnostico(int solicitudId, int agronomoId,
             RegistroDiagnostico registro) throws Exception {
         if (solicitudId <= 0 || agronomoId <= 0 || registro.afeccionId() <= 0) {
@@ -129,6 +137,7 @@ public class ServicioDiagnosticos {
         }
     }
 
+    /** Registra la petición de evidencia, cambia el estado y avisa al agricultor. */
     public void solicitarMasEvidencia(int solicitudId, int agronomoId,
             String nota) throws Exception {
         if (solicitudId <= 0 || agronomoId <= 0) {
@@ -163,15 +172,18 @@ public class ServicioDiagnosticos {
         }
     }
 
+    /** Indica si el agricultor ya respondió a una petición de evidencia. */
     public boolean evidenciaYaRespondida(int id) throws SQLException {
         return evidenciaDAO.estaRespondida(id);
     }
 
+    /** Lista las solicitudes del agricultor para mantener sus datos privados. */
     public List<SolicitudDiagnosticoFicha> listarSolicitudes(
             int agricultorId) throws SQLException {
         return solicitudDAO.listarParaAgricultor(agricultorId);
     }
 
+    /** Recupera el detalle solo si la solicitud pertenece a ese agricultor. */
     public DetalleSolicitudDiagnostico obtenerDetalleSolicitud(
             int solicitudId, int agricultorId) throws SQLException {
         return solicitudDAO.detalleParaAgricultor(solicitudId, agricultorId)
@@ -179,6 +191,7 @@ public class ServicioDiagnosticos {
                 "La solicitud no existe o no pertenece al agricultor"));
     }
 
+    /** Guarda fotos y comentario, devuelve la solicitud a pendiente y notifica. */
     public void responderEvidencia(int solicitudId,
             RegistroRespuestaEvidencia respuesta, int agricultorId)
             throws Exception {
@@ -254,6 +267,7 @@ public class ServicioDiagnosticos {
         }
     }
 
+    /** Valida y registra una solicitud y sus fotos/notificaciones de forma atómica. */
     public void registrarSolicitud(RegistroSolicitudDiagnostico solicitud,
             int agricultorId) throws Exception {
         String sintomas = limpiar(solicitud.sintomas());
@@ -324,6 +338,7 @@ public class ServicioDiagnosticos {
         }
     }
 
+    /** Comprueba que el texto exista antes de usarlo como síntoma. */
     private String limpiar(String valor) {
         if (valor == null) {
             throw new IllegalArgumentException("Describa los síntomas");
@@ -331,6 +346,7 @@ public class ServicioDiagnosticos {
         return valor.trim();
     }
 
+    /** Normaliza un campo obligatorio y da un mensaje específico si falta. */
     private String limpiarCampo(String valor, String nombreCampo) {
         if (valor == null) {
             throw new IllegalArgumentException("Complete " + nombreCampo);
@@ -338,6 +354,7 @@ public class ServicioDiagnosticos {
         return valor.trim();
     }
 
+    /** Aplica límites de longitud a textos que se guardarán en la base. */
     private void validarLongitud(String valor, int minimo, int maximo,
             String campo) {
         if (valor.length() < minimo || valor.length() > maximo) {
@@ -346,6 +363,7 @@ public class ServicioDiagnosticos {
         }
     }
 
+    /** Deshace los cambios SQL sin ocultar el error que inició el rollback. */
     private void revertir(Exception error) {
         try {
             connection.rollback();

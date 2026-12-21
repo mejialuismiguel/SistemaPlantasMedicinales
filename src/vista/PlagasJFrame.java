@@ -39,15 +39,18 @@ public class PlagasJFrame extends JPanel {
         new JButton("Registrar plaga/enfermedad (CU-03)");
     private final JButton consultar = new JButton("Consultar catálogo (CU-04)");
 
+    /** Prepara la pantalla del catálogo de plagas y enfermedades. */
     public PlagasJFrame() {
         initComponents();
     }
 
+    /** Entrega al controlador las acciones que inicia el usuario. */
     public void setAcciones(Runnable alRegistrar, Runnable alConsultar) {
         registrar.addActionListener(evento -> alRegistrar.run());
         consultar.addActionListener(evento -> alConsultar.run());
     }
 
+    /** Reemplaza la lista visible con las afecciones del catálogo. */
     public void mostrarAfecciones(List<AfeccionFicha> afecciones) {
         modelo.setRowCount(0);
         for (AfeccionFicha afeccion : afecciones) {
@@ -57,6 +60,7 @@ public class PlagasJFrame extends JPanel {
         }
     }
 
+    /** Recoge datos y plantas asociadas para registrar una afección. */
     public Optional<AfeccionFicha> solicitarRegistro(List<PlantaOpcion> plantas) {
         JTextField nombre = new JTextField(24);
         JComboBox<String> tipo = new JComboBox<>(
@@ -105,12 +109,14 @@ public class PlagasJFrame extends JPanel {
             sintomas.getText(), tratamiento.getText(), idsPlantas));
     }
 
+    /** Solicita el texto con el que el servicio buscará afecciones. */
     public Optional<String> solicitarFiltro() {
         String filtro = JOptionPane.showInputDialog(
             this, "Nombre o parte del nombre de la afección");
         return filtro == null ? Optional.empty() : Optional.of(filtro.trim());
     }
 
+    /** Presenta en una tabla las coincidencias de la búsqueda. */
     public void mostrarResultados(List<AfeccionFicha> afecciones) {
         if (afecciones.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Sin resultados");
@@ -137,15 +143,18 @@ public class PlagasJFrame extends JPanel {
             JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /** Confirma una operación terminada correctamente. */
     public void mostrarMensaje(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    /** Muestra un error dentro del contexto del catálogo de afecciones. */
     public void mostrarError(String mensaje) {
         JOptionPane.showMessageDialog(
             this, mensaje, "Catálogo de afecciones", JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Distribuye el título, la tabla y los botones de catálogo. */
     private void initComponents() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -157,6 +166,7 @@ public class PlagasJFrame extends JPanel {
         add(botones, BorderLayout.SOUTH);
     }
 
+    /** Alinea etiquetas y controles en los formularios de este panel. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
             int fila, String etiqueta, java.awt.Component campo) {
         restricciones.gridy = fila;

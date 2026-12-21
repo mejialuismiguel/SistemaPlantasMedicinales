@@ -1,5 +1,6 @@
 package modelo.diagnostico;
 
+/** Datos de una solicitud pendiente que el agrónomo necesita para atenderla. */
 public record SolicitudDiagnosticoPendiente(
     int id,
     String codigo,

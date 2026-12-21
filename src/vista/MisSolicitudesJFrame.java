@@ -42,15 +42,18 @@ public class MisSolicitudesJFrame extends JPanel {
     private final JButton responder =
         new JButton("Responder evidencia (CU-12)");
 
+    /** Construye la bandeja privada de solicitudes del agricultor. */
     public MisSolicitudesJFrame() {
         initComponents();
     }
 
+    /** Enlaza la consulta del estado y la respuesta a evidencia. */
     public void setAcciones(Runnable alVerEstado, Runnable alResponder) {
         verEstado.addActionListener(evento -> alVerEstado.run());
         responder.addActionListener(evento -> alResponder.run());
     }
 
+    /** Muestra únicamente las solicitudes entregadas por el controlador. */
     public void mostrarSolicitudes(List<SolicitudDiagnosticoFicha> solicitudes) {
         modelo.setRowCount(0);
         for (SolicitudDiagnosticoFicha solicitud : solicitudes) {
@@ -61,6 +64,7 @@ public class MisSolicitudesJFrame extends JPanel {
         }
     }
 
+    /** Devuelve el identificador de la fila seleccionada o avisa si falta. */
     public OptionalInt solicitudSeleccionada() {
         int filaVista = tabla.getSelectedRow();
         if (filaVista < 0) {
@@ -71,6 +75,7 @@ public class MisSolicitudesJFrame extends JPanel {
         return OptionalInt.of((Integer) modelo.getValueAt(filaModelo, 0));
     }
 
+    /** Explica el resultado o el estado actual de una solicitud al agricultor. */
     public void mostrarDetalle(DetalleSolicitudDiagnostico detalle) {
         String mensaje;
         if ("DIAGNOSTICADA".equals(detalle.estado())) {
@@ -94,6 +99,7 @@ public class MisSolicitudesJFrame extends JPanel {
             JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /** Recoge el comentario opcional y las fotos requeridas para responder. */
     public Optional<RegistroRespuestaEvidencia> solicitarRespuesta(
             DetalleSolicitudDiagnostico detalle) {
         if (detalle.notaEvidencia() == null) {
@@ -140,15 +146,18 @@ public class MisSolicitudesJFrame extends JPanel {
             comentario.getText(), fotografias));
     }
 
+    /** Confirma que la operación solicitada terminó correctamente. */
     public void mostrarMensaje(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    /** Muestra errores relacionados con las solicitudes del usuario. */
     public void mostrarError(String mensaje) {
         JOptionPane.showMessageDialog(
             this, mensaje, "Mis solicitudes", JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Configura la tabla y las acciones para consultar y responder solicitudes. */
     private void initComponents() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -160,6 +169,7 @@ public class MisSolicitudesJFrame extends JPanel {
         add(botones, BorderLayout.SOUTH);
     }
 
+    /** Alinea el nombre del dato con su control en el formulario. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
             int fila, String etiqueta, java.awt.Component campo) {
         restricciones.gridy = fila;

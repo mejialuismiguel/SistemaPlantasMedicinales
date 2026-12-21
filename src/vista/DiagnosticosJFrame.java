@@ -40,16 +40,19 @@ public class DiagnosticosJFrame extends JPanel {
     private final JButton solicitarEvidencia =
         new JButton("Solicitar más evidencia (CU-11)");
 
+    /** Construye la pantalla de atención de solicitudes pendientes. */
     public DiagnosticosJFrame() {
         initComponents();
     }
 
+    /** Conecta las acciones de la pantalla con las operaciones del controlador. */
     public void setAcciones(Runnable alEvaluar, Runnable alSolicitarEvidencia) {
         evaluar.addActionListener(evento -> alEvaluar.run());
         solicitarEvidencia.addActionListener(
             evento -> alSolicitarEvidencia.run());
     }
 
+    /** Presenta las solicitudes que un agrónomo puede atender. */
     public void mostrarSolicitudes(List<SolicitudDiagnosticoFicha> solicitudes) {
         modelo.setRowCount(0);
         for (SolicitudDiagnosticoFicha solicitud : solicitudes) {
@@ -60,6 +63,7 @@ public class DiagnosticosJFrame extends JPanel {
         }
     }
 
+    /** Devuelve el ID seleccionado; las tablas pueden ordenarse visualmente. */
     public OptionalInt solicitudSeleccionada() {
         int filaVista = tabla.getSelectedRow();
         if (filaVista < 0) {
@@ -70,6 +74,7 @@ public class DiagnosticosJFrame extends JPanel {
         return OptionalInt.of((Integer) modelo.getValueAt(filaModelo, 0));
     }
 
+    /** Recoge la afección, el diagnóstico y el tratamiento del formulario. */
     public Optional<RegistroDiagnostico> solicitarDiagnostico(
             SolicitudDiagnosticoPendiente solicitud,
             List<AfeccionOpcion> afecciones) {
@@ -123,6 +128,7 @@ public class DiagnosticosJFrame extends JPanel {
             afeccion.id(), descripcion.getText(), tratamiento.getText()));
     }
 
+    /** Recoge la nota que explica qué información debe aportar el agricultor. */
     public Optional<String> solicitarNotaEvidencia(
             SolicitudDiagnosticoPendiente solicitud) {
         JTextArea resumen = new JTextArea(
@@ -154,15 +160,18 @@ public class DiagnosticosJFrame extends JPanel {
         return Optional.of(nota.getText());
     }
 
+    /** Confirma una operación completada. */
     public void mostrarMensaje(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    /** Explica errores relacionados con la atención de diagnósticos. */
     public void mostrarError(String mensaje) {
         JOptionPane.showMessageDialog(
             this, mensaje, "Diagnósticos", JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Configura la tabla y los botones disponibles para el agrónomo. */
     private void initComponents() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -174,6 +183,7 @@ public class DiagnosticosJFrame extends JPanel {
         add(botones, BorderLayout.SOUTH);
     }
 
+    /** Coloca cada etiqueta junto al campo correspondiente del diálogo. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
             int fila, String etiqueta, java.awt.Component campo) {
         restricciones.gridy = fila;

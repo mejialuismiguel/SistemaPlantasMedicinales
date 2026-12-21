@@ -10,27 +10,33 @@ import java.util.Set;
 import modelo.catalogo.AfeccionFicha;
 import modelo.catalogo.PlantaOpcion;
 
+/** Aplica las reglas de negocio al catálogo y sus asociaciones con plantas. */
 public class ServicioAfecciones {
     private final Connection connection;
     private final AfeccionDAO dao;
 
+    /** Prepara el DAO que realizará las consultas de afecciones. */
     public ServicioAfecciones(Connection connection) {
         this.connection = connection;
         this.dao = new AfeccionDAO(connection);
     }
 
+    /** Obtiene el catálogo para que el controlador lo muestre. */
     public List<AfeccionFicha> listar() throws SQLException {
         return dao.listar();
     }
 
+    /** Busca por nombre después de quitar espacios sobrantes al filtro. */
     public List<AfeccionFicha> buscarPorNombre(String filtro) throws SQLException {
         return dao.buscarPorNombre(filtro.trim());
     }
 
+    /** Devuelve las plantas disponibles para relacionarlas con una afección. */
     public List<PlantaOpcion> listarPlantas() throws SQLException {
         return dao.listarPlantas();
     }
 
+    /** Valida y guarda la afección y sus relaciones en una sola transacción. */
     public void registrar(AfeccionFicha ficha) throws SQLException {
         AfeccionFicha normalizada = normalizarYValidar(ficha);
         boolean autoCommit = connection.getAutoCommit();
@@ -67,6 +73,7 @@ public class ServicioAfecciones {
         }
     }
 
+    /** Normaliza los textos y comprueba reglas antes de escribir en la base. */
     private AfeccionFicha normalizarYValidar(AfeccionFicha ficha) {
         String nombre = limpiar(ficha.nombre());
         String tipo = limpiar(ficha.tipo()).toUpperCase(Locale.ROOT);

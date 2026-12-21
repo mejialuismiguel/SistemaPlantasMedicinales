@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Set;
 import modelo.catalogo.PlantaFicha;
 
+/** Valida fichas y coordina el guardado transaccional del catálogo de plantas. */
 public class ServicioPlantas {
     private static final Set<String> PARTES_VALIDAS =
         Set.of("HOJA", "FLOR", "RAIZ", "TALLO", "FRUTO", "SEMILLA");
@@ -17,19 +18,23 @@ public class ServicioPlantas {
     private final Connection connection;
     private final PlantaDAO dao;
 
+    /** Prepara el DAO con la conexión compartida por la aplicación. */
     public ServicioPlantas(Connection connection) {
         this.connection = connection;
         this.dao = new PlantaDAO(connection);
     }
 
+    /** Obtiene las fichas para presentar el catálogo. */
     public List<PlantaFicha> listar() throws SQLException {
         return dao.listar();
     }
 
+    /** Busca una ficha para mostrarla o editarla. */
     public PlantaFicha buscarPorId(int id) throws SQLException {
         return dao.buscarPorId(id);
     }
 
+    /** Valida una ficha y guarda la planta junto con sus partes aprovechables. */
     public void guardar(PlantaFicha ficha, int usuarioId)
             throws SQLException, NombreCientificoDuplicadoException {
         PlantaFicha normalizada = normalizarYValidar(ficha);
@@ -70,6 +75,7 @@ public class ServicioPlantas {
         }
     }
 
+    /** Limpia textos y comprueba las reglas antes de guardar una ficha. */
     private PlantaFicha normalizarYValidar(PlantaFicha ficha) {
         String nombreComun = limpiar(ficha.nombreComun());
         String nombreCientifico = limpiar(ficha.nombreCientifico());
@@ -114,6 +120,7 @@ public class ServicioPlantas {
                 .stream().filter(partes::contains).toList());
     }
 
+    /** Evita escribir cambios cuando todos los datos coinciden con la ficha actual. */
     private boolean sinCambios(PlantaFicha anterior, PlantaFicha nueva) {
         return anterior.nombreComun().equals(nueva.nombreComun())
             && anterior.nombreCientifico().equals(nueva.nombreCientifico())
@@ -127,6 +134,7 @@ public class ServicioPlantas {
             && new HashSet<>(anterior.partes()).equals(new HashSet<>(nueva.partes()));
     }
 
+    /** Rechaza valores nulos y recorta espacios innecesarios. */
     private String limpiar(String valor) {
         if (valor == null) {
             throw new IllegalArgumentException("Complete todos los campos");
@@ -134,6 +142,7 @@ public class ServicioPlantas {
         return valor.trim();
     }
 
+    /** Comprueba que la longitud del campo respete el rango requerido. */
     private void longitud(String valor, int minimo, int maximo, String campo) {
         if (valor.length() < minimo || valor.length() > maximo) {
             throw new IllegalArgumentException(
@@ -141,20 +150,25 @@ public class ServicioPlantas {
         }
     }
 
+    /** Error específico que permite ofrecer editar la planta duplicada. */
     public static final class NombreCientificoDuplicadoException extends Exception {
         private final int plantaExistenteId;
 
+        /** Conserva el ID de la planta que ya usa el nombre científico. */
         public NombreCientificoDuplicadoException(int plantaExistenteId) {
             super("Nombre científico duplicado");
             this.plantaExistenteId = plantaExistenteId;
         }
 
+        /** Devuelve la ficha existente para que el controlador pueda abrirla. */
         public int getPlantaExistenteId() {
             return plantaExistenteId;
         }
     }
 
+    /** Señala que se intentó guardar una ficha idéntica a la existente. */
     public static final class SinCambiosException extends RuntimeException {
+        /** Construye el mensaje que la vista mostrará al usuario. */
         public SinCambiosException() {
             super("No hay cambios para guardar");
         }

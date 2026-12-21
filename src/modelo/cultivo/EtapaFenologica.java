@@ -8,4 +8,11 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-public class EtapaFenologica {int idEtapa,orden;String codigo,nombre;boolean activo=true;}
+/** Etapa del ciclo de crecimiento que puede asignarse a un lote. */
+public class EtapaFenologica {
+    int idEtapa;
+    int orden;
+    String codigo;
+    String nombre;
+    boolean activo = true;
+}

@@ -4,7 +4,8 @@ Aplicación de escritorio Java Swing para administrar plantas medicinales,
 afecciones, cultivos y solicitudes de diagnóstico. Esta entrega es un prototipo
 funcional en evolución; consulta [REQUISITOS.md](./REQUISITOS.md) para los
 requisitos descritos y [MODELO.md](./MODELO.md) para las capas y relaciones
-principales.
+principales. Para preparar la exposición de los conceptos POO de la rúbrica,
+consulta también [DEFENSA_RUBRICA_POO.md](./DEFENSA_RUBRICA_POO.md).
 
 ## Requisitos para ejecutar
 

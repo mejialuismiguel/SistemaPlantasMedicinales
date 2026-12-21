@@ -9,12 +9,14 @@ import servicios.ServicioCultivos;
 import servicios.ServicioPlantas;
 import vista.GuiasJFrame;
 
+/** Coordina la consulta de guías y la advertencia de cosecha por lote. */
 public class ControladorGuias {
     private final GuiasJFrame vista;
     private final ServicioPlantas servicioPlantas;
     private final ServicioCultivos servicioCultivos;
     private final int agricultorId;
 
+    /** Carga las plantas del catálogo y conecta sus acciones de consulta. */
     public ControladorGuias(GuiasJFrame vista, ServicioPlantas servicioPlantas,
             ServicioCultivos servicioCultivos, int agricultorId) {
         this.vista = vista;
@@ -27,9 +29,11 @@ public class ControladorGuias {
                 .map(planta -> new PlantaOpcion(planta.id(), planta.nombreComun()))
                 .toList();
             vista.mostrarPlantas(plantas);
+            // Cambiar la planta carga sus lotes; el botón consulta la guía actual.
             vista.setAcciones(this::seleccionarPlanta, this::consultar);
             PlantaOpcion seleccionada = vista.plantaSeleccionada();
             if (seleccionada != null) {
+                // Carga también los lotes iniciales, sin exigir otro clic.
                 seleccionarPlanta(seleccionada.id());
             }
         } catch (SQLException error) {
@@ -37,6 +41,7 @@ public class ControladorGuias {
         }
     }
 
+    /** Muestra únicamente los lotes del agricultor para la planta elegida. */
     private void seleccionarPlanta(int plantaId) {
         try {
             vista.mostrarLotes(
@@ -46,6 +51,7 @@ public class ControladorGuias {
         }
     }
 
+    /** Prepara la guía y avisa si el lote aún no llegó a cosecha. */
     private void consultar() {
         try {
             PlantaOpcion seleccionada = vista.plantaSeleccionada();

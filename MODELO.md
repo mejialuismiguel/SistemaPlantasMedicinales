@@ -87,3 +87,18 @@ classDiagram
 Esta jerarquía existe en `modelo/usuario/`. Actualmente, la autenticación
 mantiene el rol como texto en `Main`; la instanciación y el uso polimórfico de
 estas clases quedan pendientes de integrar.
+
+## Conceptos de POO relacionados con la rúbrica
+
+| Concepto | Evidencia en el código | Alcance real |
+|---|---|---|
+| Aplicación de asociaciones | `Schema.java` define claves foráneas y la tabla puente `PLANTA_AFECCION`; `PlantaAfeccion`, `LoteSiembra` y `SolicitudDiagnostico` representan relaciones mediante IDs. | Las relaciones persistidas están protegidas en SQLite. Varias entidades Java guardan IDs en vez de referencias directas a otros objetos. |
+| Aplicación de herencia | `Agricultor` hereda de `Usuario`; `Administrador` y `Agronomo` heredan de `PersonalTecnico`, que a su vez hereda de `Usuario`. | Las subclases representan datos y permisos específicos de cada rol. |
+| Aplicación de clases abstractas | `Usuario` define el contrato de rol y permisos; `PersonalTecnico` comparte una capacidad entre los dos roles técnicos. `ControladorBase` también es abstracta. | La jerarquía `Usuario` está declarada, pero todavía no se instancia en el inicio de sesión. `ControladorBase` no tiene subclases activas. |
+| Aplicación interfaces | `Validable` define `validar()` y varias entidades la implementan; `ServicioValidacion` acepta cualquier `Validable`. | El servicio genérico no está conectado a los flujos principales, que validan sus datos desde los servicios de negocio. |
+| Aplicación de polimorfismo | `Agricultor`, `Agronomo` y `Administrador` sobrescriben `getRol()` y `tienePermiso()`. `ServicioValidacion` llama a `validar()` usando el tipo interfaz. | Las sobrescrituras ilustran el despacho dinámico, pero `Main` actualmente decide las pestañas usando el rol como texto. No se debe afirmar que esa jerarquía controla la sesión hasta integrarla. |
+
+Los comentarios de las clases relacionadas explican estas decisiones junto al
+código. Para la exposición, conviene diferenciar entre una estructura ya
+declarada y su uso efectivo en los flujos activos; los comentarios documentan
+la implementación, pero por sí solos no sustituyen esa integración.

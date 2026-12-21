@@ -42,10 +42,12 @@ public class PlantasJFrame extends JPanel {
     private final JButton registrar = new JButton("Registrar ficha (CU-01)");
     private final JButton modificar = new JButton("Modificar ficha (CU-02)");
 
+    /** Prepara la tabla y las acciones del catálogo de plantas. */
     public PlantasJFrame() {
         initComponents();
     }
 
+    /** Conecta registrar y modificar con las operaciones del controlador. */
     public void setAcciones(Runnable alRegistrar, IntConsumer alModificar) {
         registrar.addActionListener(evento -> alRegistrar.run());
         modificar.addActionListener(evento -> {
@@ -58,6 +60,7 @@ public class PlantasJFrame extends JPanel {
         });
     }
 
+    /** Devuelve el ID seleccionado aunque el usuario haya ordenado la tabla. */
     public Integer idSeleccionado() {
         int filaVista = tabla.getSelectedRow();
         if (filaVista < 0) {
@@ -67,6 +70,7 @@ public class PlantasJFrame extends JPanel {
         return ((Number) modelo.getValueAt(filaModelo, 0)).intValue();
     }
 
+    /** Actualiza las filas del catálogo sin permitir editarlas directamente. */
     public void mostrarPlantas(List<PlantaFicha> plantas) {
         modelo.setRowCount(0);
         for (PlantaFicha planta : plantas) {
@@ -77,6 +81,7 @@ public class PlantasJFrame extends JPanel {
         }
     }
 
+    /** Recoge una ficha nueva o modificada y deja la validación al servicio. */
     public Optional<PlantaFicha> solicitarFicha(PlantaFicha actual) {
         String[] etiquetas = {
             "Nombre común", "Nombre científico", "Propiedades medicinales",
@@ -146,6 +151,7 @@ public class PlantasJFrame extends JPanel {
         ));
     }
 
+    /** Confirma si se debe abrir una ficha existente con nombre repetido. */
     public boolean confirmarEdicionDuplicada() {
         return JOptionPane.showConfirmDialog(
             this,
@@ -155,15 +161,18 @@ public class PlantasJFrame extends JPanel {
         ) == JOptionPane.YES_OPTION;
     }
 
+    /** Confirma una operación completada correctamente. */
     public void mostrarMensaje(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    /** Muestra errores del catálogo con un título reconocible. */
     public void mostrarError(String mensaje) {
         JOptionPane.showMessageDialog(
             this, mensaje, "Catálogo de plantas", JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Distribuye la tabla y los botones principales del catálogo. */
     private void initComponents() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -175,6 +184,7 @@ public class PlantasJFrame extends JPanel {
         add(botones, BorderLayout.SOUTH);
     }
 
+    /** Prepara los valores del formulario vacío o de una ficha existente. */
     private String[] valores(PlantaFicha planta) {
         if (planta == null) {
             String[] vacios = new String[9];
@@ -194,6 +204,7 @@ public class PlantasJFrame extends JPanel {
         };
     }
 
+    /** Traduce el nombre de una parte al índice que usa la lista visual. */
     private int indiceParte(String parte) {
         for (int i = 0; i < PARTES.length; i++) {
             if (PARTES[i].equals(parte)) {

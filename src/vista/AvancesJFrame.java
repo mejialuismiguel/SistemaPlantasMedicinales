@@ -40,14 +40,17 @@ public class AvancesJFrame extends JPanel {
     private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
     private final JButton registrar = new JButton("Registrar avance (CU-06)");
 
+    /** Prepara la tabla, etiquetas y controles del formulario. */
     public AvancesJFrame() {
         initComponents();
     }
 
+    /** Permite que el controlador procese el clic sin poner reglas aquí. */
     public void setAccionRegistro(Runnable alRegistrar) {
         registrar.addActionListener(evento -> alRegistrar.run());
     }
 
+    /** Reemplaza el contenido de la tabla con los avances recibidos. */
     public void mostrarAvances(List<AvanceFicha> avances) {
         modelo.setRowCount(0);
         for (AvanceFicha avance : avances) {
@@ -58,6 +61,7 @@ public class AvancesJFrame extends JPanel {
         }
     }
 
+    /** Recoge los datos del avance y los devuelve al controlador para validarlos. */
     public Optional<RegistroAvance> solicitarRegistro(List<LoteFicha> lotes,
             List<EtapaOpcion> etapas) {
         JTextField fecha = new JTextField(LocalDate.now().toString(), 12);
@@ -102,15 +106,18 @@ public class AvancesJFrame extends JPanel {
             lote.id(), fecha.getText(), altura.getText(), etapa.id(), fotografia));
     }
 
+    /** Muestra una confirmación después de una operación correcta. */
     public void mostrarMensaje(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    /** Presenta errores de registro con el contexto de esta pantalla. */
     public void mostrarError(String mensaje) {
         JOptionPane.showMessageDialog(
             this, mensaje, "Avances de crecimiento", JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Organiza la pantalla principal y desactiva la edición directa de la tabla. */
     private void initComponents() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -121,6 +128,7 @@ public class AvancesJFrame extends JPanel {
         add(botones, BorderLayout.SOUTH);
     }
 
+    /** Abre el selector de archivos para adjuntar una foto opcional al avance. */
     private Path elegirFotografia() {
         JFileChooser selector = new JFileChooser();
         if (selector.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
@@ -129,6 +137,7 @@ public class AvancesJFrame extends JPanel {
         return selector.getSelectedFile().toPath();
     }
 
+    /** Alinea una etiqueta y su control para mantener el formulario legible. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
             int fila, String etiqueta, java.awt.Component campo) {
         restricciones.gridy = fila;

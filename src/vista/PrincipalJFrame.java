@@ -1,7 +1,11 @@
 package vista;
 
-/** Formulario base editable desde NetBeans GUI Builder. */
+/**
+ * Plantilla gráfica generada por NetBeans; la navegación principal activa se
+ * construye en {@code plantas.Main}, por lo que esta ventana no se utiliza.
+ */
 public class PrincipalJFrame extends javax.swing.JFrame {
+    /** Crea la plantilla vacía de la ventana principal. */
     public PrincipalJFrame() {
         initComponents();
         setTitle("Principal");
@@ -9,6 +13,7 @@ public class PrincipalJFrame extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
+    /** Construye los componentes definidos por el diseñador de NetBeans. */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

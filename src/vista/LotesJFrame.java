@@ -36,14 +36,17 @@ public class LotesJFrame extends JPanel {
     private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
     private final JButton registrar = new JButton("Registrar lote (CU-05)");
 
+    /** Prepara la tabla y el botón de registro de lotes. */
     public LotesJFrame() {
         initComponents();
     }
 
+    /** Conecta el botón al controlador para separar vista y reglas de negocio. */
     public void setAccionRegistro(Runnable alRegistrar) {
         registrar.addActionListener(evento -> alRegistrar.run());
     }
 
+    /** Refresca la tabla con los lotes recibidos del controlador. */
     public void mostrarLotes(List<LoteFicha> lotes) {
         modelo.setRowCount(0);
         for (LoteFicha lote : lotes) {
@@ -54,6 +57,7 @@ public class LotesJFrame extends JPanel {
         }
     }
 
+    /** Recoge nombre, planta y fecha para solicitar el alta de un lote. */
     public Optional<LoteFicha> solicitarRegistro(List<PlantaOpcion> plantas) {
         JTextField nombre = new JTextField(24);
         JComboBox<PlantaOpcion> selectorPlanta = new JComboBox<>(
@@ -87,15 +91,18 @@ public class LotesJFrame extends JPanel {
             fechaSiembra.getText(), "ACTIVO"));
     }
 
+    /** Muestra el resultado de una operación de lotes. */
     public void mostrarMensaje(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    /** Informa errores en el contexto de los lotes de siembra. */
     public void mostrarError(String mensaje) {
         JOptionPane.showMessageDialog(
             this, mensaje, "Lotes de siembra", JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Distribuye los elementos visuales de la pantalla. */
     private void initComponents() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -106,6 +113,7 @@ public class LotesJFrame extends JPanel {
         add(botones, BorderLayout.SOUTH);
     }
 
+    /** Mantiene alineados los nombres de campo y sus controles. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
             int fila, String etiqueta, java.awt.Component campo) {
         restricciones.gridy = fila;

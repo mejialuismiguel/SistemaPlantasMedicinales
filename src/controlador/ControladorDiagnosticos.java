@@ -11,26 +11,31 @@ import modelo.diagnostico.SolicitudDiagnosticoPendiente;
 import servicios.ServicioDiagnosticos;
 import vista.DiagnosticosJFrame;
 
+/** Coordina la revisión de solicitudes y las acciones disponibles al agrónomo. */
 public class ControladorDiagnosticos {
     private final DiagnosticosJFrame vista;
     private final ServicioDiagnosticos servicio;
     private final int agronomoId;
 
+    /** Enlaza las acciones de la pantalla y presenta las solicitudes pendientes. */
     public ControladorDiagnosticos(DiagnosticosJFrame vista,
             ServicioDiagnosticos servicio, int agronomoId) {
         this.vista = vista;
         this.servicio = servicio;
         this.agronomoId = agronomoId;
+        // Las referencias a métodos conectan los dos botones con sus flujos separados.
         vista.setAcciones(this::evaluar, this::solicitarEvidencia);
         actualizar();
     }
 
+    /** Solicita los datos del diagnóstico y delega su registro al servicio. */
     private void evaluar() {
         OptionalInt seleccion = vista.solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
         }
         try {
+            // Se vuelve a leer la solicitud desde el servicio para comprobar su estado actual.
             int solicitudId = seleccion.getAsInt();
             SolicitudDiagnosticoPendiente solicitud =
                 servicio.obtenerPendiente(solicitudId);
@@ -39,6 +44,7 @@ public class ControladorDiagnosticos {
             Optional<RegistroDiagnostico> registro =
                 vista.solicitarDiagnostico(solicitud, afecciones);
             if (registro.isEmpty()) {
+                // No se cambia el estado si el agrónomo cancela el formulario.
                 return;
             }
             servicio.emitirDiagnostico(
@@ -50,12 +56,14 @@ public class ControladorDiagnosticos {
         }
     }
 
+    /** Registra una petición de evidencia y actualiza la bandeja del agrónomo. */
     private void solicitarEvidencia() {
         OptionalInt seleccion = vista.solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
         }
         try {
+            // El servicio vuelve a comprobar que la solicitud siga pendiente.
             int solicitudId = seleccion.getAsInt();
             SolicitudDiagnosticoPendiente solicitud =
                 servicio.obtenerPendiente(solicitudId);
@@ -72,10 +80,12 @@ public class ControladorDiagnosticos {
         }
     }
 
+    /** Recarga la lista para retirar solicitudes ya atendidas. */
     private void actualizar() {
         try {
             List<SolicitudDiagnosticoFicha> solicitudes =
                 servicio.listarPendientes();
+            // La tabla refleja el estado actualizado después de diagnosticar o pedir evidencia.
             vista.mostrarSolicitudes(solicitudes);
         } catch (SQLException error) {
             mostrarError(error);

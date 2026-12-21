@@ -10,13 +10,17 @@ import modelo.cultivo.LoteFicha;
 import modelo.cultivo.LoteEstadoOpcion;
 import modelo.catalogo.PlantaOpcion;
 
+/** Consulta y registra lotes, aplicando filtros por el dueño agricultor. */
 public class LoteDAO extends BaseDAO {
+    /** Comparte la conexión activa con el servicio de cultivos. */
     public LoteDAO(Connection connection) {
         super(connection);
     }
 
+    /** Lista los lotes de una cuenta sin exponer los de otros agricultores. */
     public List<LoteFicha> listarPorAgricultor(int agricultorId)
             throws SQLException {
+        // El propietario forma parte del WHERE para no revelar lotes de otras cuentas.
         String sql = "SELECT l.ID_LOTE,l.CODIGO,l.NOMBRE,l.ID_PLANTA,"
             + "p.NOMBRE_COMUN,l.FECHA_SIEMBRA,l.ESTADO "
             + "FROM LOTE_SIEMBRA l JOIN PLANTA_MEDICINAL p "
@@ -42,6 +46,7 @@ public class LoteDAO extends BaseDAO {
         return lotes;
     }
 
+    /** Devuelve plantas para vincularlas con un nuevo lote. */
     public List<PlantaOpcion> listarPlantas() throws SQLException {
         String sql = "SELECT ID_PLANTA,NOMBRE_COMUN FROM PLANTA_MEDICINAL "
             + "ORDER BY NOMBRE_COMUN,ID_PLANTA";
@@ -56,8 +61,10 @@ public class LoteDAO extends BaseDAO {
         return plantas;
     }
 
+    /** Busca los lotes propios de una planta y agrega su etapa actual. */
     public List<LoteEstadoOpcion> listarPorPlantaYAgricultor(int plantaId,
             int agricultorId) throws SQLException {
+        // LEFT JOIN conserva lotes que aún no tienen una etapa registrada.
         String sql = "SELECT l.ID_LOTE,l.NOMBRE,e.CODIGO FROM LOTE_SIEMBRA l "
             + "LEFT JOIN ETAPA_FENOLOGICA e ON e.ID_ETAPA=l.ID_ETAPA_ACTUAL "
             + "WHERE l.ID_PLANTA=? AND l.ID_AGRICULTOR=? ORDER BY l.ID_LOTE";
@@ -76,6 +83,7 @@ public class LoteDAO extends BaseDAO {
         return lotes;
     }
 
+    /** Comprueba si el agricultor ya usa ese nombre para otro lote. */
     public boolean nombreOcupado(int agricultorId, String nombre)
             throws SQLException {
         String sql = "SELECT 1 FROM LOTE_SIEMBRA "
@@ -89,8 +97,10 @@ public class LoteDAO extends BaseDAO {
         }
     }
 
+    /** Verifica tanto la existencia del lote como su propietario. */
     public boolean existeParaAgricultor(int loteId, int agricultorId)
             throws SQLException {
+        // Validar ID y dueño en la misma consulta impide confiar solo en la vista.
         String sql = "SELECT 1 FROM LOTE_SIEMBRA "
             + "WHERE ID_LOTE=? AND ID_AGRICULTOR=?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -102,6 +112,7 @@ public class LoteDAO extends BaseDAO {
         }
     }
 
+    /** Confirma que la planta seleccionada siga existiendo. */
     public boolean existePlanta(int plantaId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT 1 FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?")) {
@@ -112,6 +123,7 @@ public class LoteDAO extends BaseDAO {
         }
     }
 
+    /** Calcula el siguiente código legible del lote. */
     public int siguienteCodigo() throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT COUNT(*) + 1 FROM LOTE_SIEMBRA");
@@ -121,6 +133,7 @@ public class LoteDAO extends BaseDAO {
         }
     }
 
+    /** Inserta el lote con el agricultor autenticado como propietario. */
     public void insertar(LoteFicha lote, String codigo, int agricultorId)
             throws SQLException {
         ejecutar(

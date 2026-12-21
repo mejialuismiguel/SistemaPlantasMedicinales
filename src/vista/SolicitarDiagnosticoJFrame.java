@@ -30,14 +30,17 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
         new JScrollPane(instrucciones);
     private final JButton enviar = new JButton("Enviar solicitud (CU-09)");
 
+    /** Prepara las instrucciones y el botón para iniciar una solicitud. */
     public SolicitarDiagnosticoJFrame() {
         initComponents();
     }
 
+    /** Deja que el controlador procese el envío sin poner reglas de negocio aquí. */
     public void setAccionEnviar(Runnable accion) {
         enviar.addActionListener(evento -> accion.run());
     }
 
+    /** Recoge lote, síntomas e imágenes y devuelve los datos al controlador. */
     public Optional<RegistroSolicitudDiagnostico> solicitar(
             List<LoteFicha> lotes) {
         if (lotes.isEmpty()) {
@@ -111,15 +114,18 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
             fotografias));
     }
 
+    /** Informa que la solicitud se completó correctamente. */
     public void mostrarMensaje(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    /** Muestra errores del flujo de solicitud en su contexto. */
     public void mostrarError(String mensaje) {
         JOptionPane.showMessageDialog(
             this, mensaje, "Solicitar diagnóstico", JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Acomoda instrucciones y acción de envío en la pantalla. */
     private void initComponents() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -133,6 +139,7 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
         add(botones, BorderLayout.SOUTH);
     }
 
+    /** Alinea la etiqueta de un campo con su selector o área de texto. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
             int fila, String etiqueta, java.awt.Component campo) {
         restricciones.gridy = fila;

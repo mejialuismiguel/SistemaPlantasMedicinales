@@ -34,10 +34,12 @@ public class NotificacionesJFrame extends JPanel {
     private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
     private final JButton marcarLeida = new JButton("Marcar como leída");
 
+    /** Prepara la bandeja de avisos y sus controles. */
     public NotificacionesJFrame() {
         initComponents();
     }
 
+    /** Ajusta el texto de ayuda para que coincida con el rol autenticado. */
     public void configurarRol(String rol) {
         if ("AGRONOMO".equals(rol)) {
             titulo.setText("Bandeja de notificaciones del agrónomo");
@@ -53,10 +55,12 @@ public class NotificacionesJFrame extends JPanel {
         }
     }
 
+    /** Conecta la acción del botón con el controlador. */
     public void setAccionMarcarLeida(Runnable accion) {
         marcarLeida.addActionListener(evento -> accion.run());
     }
 
+    /** Actualiza la tabla y el contador de avisos sin leer. */
     public void mostrarNotificaciones(List<NotificacionFicha> notificaciones) {
         modelo.setRowCount(0);
         int sinLeer = 0;
@@ -77,6 +81,7 @@ public class NotificacionesJFrame extends JPanel {
         actualizarAccion();
     }
 
+    /** Devuelve solo una fila no leída para evitar repetir la acción. */
     public OptionalInt notificacionSeleccionada() {
         int filaVista = tabla.getSelectedRow();
         if (filaVista < 0) {
@@ -91,15 +96,18 @@ public class NotificacionesJFrame extends JPanel {
         return OptionalInt.of((Integer) modelo.getValueAt(filaModelo, 0));
     }
 
+    /** Confirma una operación completada. */
     public void mostrarMensaje(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    /** Muestra un error de la bandeja de notificaciones. */
     public void mostrarError(String mensaje) {
         JOptionPane.showMessageDialog(
             this, mensaje, "Notificaciones", JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Organiza la cabecera, tabla y acción de marcar como leída. */
     private void initComponents() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
@@ -117,12 +125,14 @@ public class NotificacionesJFrame extends JPanel {
         add(botones, BorderLayout.SOUTH);
     }
 
+    /** Actualiza la disponibilidad del botón cuando cambia la selección. */
     private void seleccionCambiada(ListSelectionEvent evento) {
         if (!evento.getValueIsAdjusting()) {
             actualizarAccion();
         }
     }
 
+    /** Activa el botón únicamente para una notificación aún no leída. */
     private void actualizarAccion() {
         int filaVista = tabla.getSelectedRow();
         if (filaVista < 0) {
