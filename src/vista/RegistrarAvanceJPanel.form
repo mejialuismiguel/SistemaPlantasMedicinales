@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Container class="javax.swing.JPanel" name="datos">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
+    <Property name="columns" type="int" value="2"/>
+    <Property name="horizontalGap" type="int" value="8"/>
+    <Property name="rows" type="int" value="4"/>
+    <Property name="verticalGap" type="int" value="4"/>
+   </Layout>
+   <SubComponents>
+    <Component class="javax.swing.JLabel" name="etiquetaLote">
+     <Properties><Property name="text" type="java.lang.String" value="Lote"/></Properties>
+    </Component>
+    <Component class="javax.swing.JComboBox" name="selectorLote"/>
+    <Component class="javax.swing.JLabel" name="etiquetaFecha">
+     <Properties><Property name="text" type="java.lang.String" value="Fecha de observación (YYYY-MM-DD)"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoFecha">
+     <Properties><Property name="columns" type="int" value="12"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaAltura">
+     <Properties><Property name="text" type="java.lang.String" value="Altura promedio (cm)"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoAltura">
+     <Properties><Property name="columns" type="int" value="12"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaEtapa">
+     <Properties><Property name="text" type="java.lang.String" value="Etapa fenológica"/></Properties>
+    </Component>
+    <Component class="javax.swing.JComboBox" name="selectorEtapa"/>
+   </SubComponents>
+  </Container>
+ </SubComponents>
+</Form>

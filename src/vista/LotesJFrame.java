@@ -1,17 +1,10 @@
 package vista;
 
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.BorderFactory;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.PlantaOpcion;
 import modelo.cultivo.LoteFicha;
@@ -49,22 +42,13 @@ public class LotesJFrame extends JPanel {
         }
     }
 
-    /** Recoge nombre, planta y fecha para solicitar el alta de un lote. */
+    /**
+     * Abre el panel de captura como modal, carga las plantas y transforma
+     * los datos aceptados en una ficha. Si se cancela, devuelve empty.
+     */
     public Optional<LoteFicha> solicitarRegistro(List<PlantaOpcion> plantas) {
-        JTextField nombre = new JTextField(24);
-        JComboBox<PlantaOpcion> selectorPlanta = new JComboBox<>(
-            plantas.toArray(PlantaOpcion[]::new));
-        JTextField fechaSiembra = new JTextField(LocalDate.now().toString(), 12);
-
-        JPanel formulario = new JPanel(new GridBagLayout());
-        GridBagConstraints restricciones = new GridBagConstraints();
-        restricciones.insets = new Insets(4, 6, 4, 6);
-        restricciones.anchor = GridBagConstraints.WEST;
-        restricciones.fill = GridBagConstraints.HORIZONTAL;
-        agregarCampo(formulario, restricciones, 0, "Nombre del lote", nombre);
-        agregarCampo(formulario, restricciones, 1, "Planta", selectorPlanta);
-        agregarCampo(formulario, restricciones, 2,
-            "Fecha de siembra (YYYY-MM-DD)", fechaSiembra);
+        RegistrarLoteJPanel formulario = new RegistrarLoteJPanel();
+        formulario.cargarPlantas(plantas);
 
         int respuesta = JOptionPane.showConfirmDialog(
             this, formulario, "Registrar lote", JOptionPane.OK_CANCEL_OPTION,
@@ -73,14 +57,15 @@ public class LotesJFrame extends JPanel {
             return Optional.empty();
         }
 
-        PlantaOpcion planta = (PlantaOpcion) selectorPlanta.getSelectedItem();
+        PlantaOpcion planta = formulario.plantaSeleccionada();
         if (planta == null) {
             return Optional.of(new LoteFicha(
-                0, null, nombre.getText(), 0, null, fechaSiembra.getText(), null));
+                0, null, formulario.nombreIngresado(), 0, null,
+                formulario.fechaIngresada(), null));
         }
         return Optional.of(new LoteFicha(
-            0, null, nombre.getText(), planta.id(), planta.nombreComun(),
-            fechaSiembra.getText(), "ACTIVO"));
+            0, null, formulario.nombreIngresado(), planta.id(),
+            planta.nombreComun(), formulario.fechaIngresada(), "ACTIVO"));
     }
 
     /** Muestra el resultado de una operación de lotes. */
@@ -117,18 +102,6 @@ public class LotesJFrame extends JPanel {
         botones.add(registrar);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
-
-    /** Mantiene alineados los nombres de campo y sus controles. */
-    private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
-            int fila, String etiqueta, java.awt.Component campo) {
-        restricciones.gridy = fila;
-        restricciones.gridx = 0;
-        restricciones.weightx = 0;
-        panel.add(new JLabel(etiqueta), restricciones);
-        restricciones.gridx = 1;
-        restricciones.weightx = 1;
-        panel.add(campo, restricciones);
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel botones;

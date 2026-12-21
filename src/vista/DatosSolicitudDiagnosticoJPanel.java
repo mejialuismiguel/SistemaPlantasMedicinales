@@ -1,0 +1,91 @@
+package vista;
+
+import java.util.List;
+import javax.swing.JPanel;
+import modelo.cultivo.LoteFicha;
+
+/**
+ * Panel para el primer paso de una solicitud de diagnóstico: lote y síntomas.
+ * El selector de fotografías se abre después, desde SolicitarDiagnosticoJFrame.
+ */
+public class DatosSolicitudDiagnosticoJPanel extends JPanel {
+    /** Crea el formulario e inicia el área de síntomas con ajuste de línea. */
+    public DatosSolicitudDiagnosticoJPanel() {
+        initComponents();
+        areaSintomas.setLineWrap(true);
+        areaSintomas.setWrapStyleWord(true);
+    }
+
+    /** Limita el selector a los lotes disponibles del agricultor actual. */
+    public void cargarLotes(List<LoteFicha> lotes) {
+        selectorLote.removeAllItems();
+        for (LoteFicha lote : lotes) {
+            selectorLote.addItem(lote);
+        }
+    }
+
+    /** Devuelve el lote para asociar la solicitud o null si no hay selección. */
+    public LoteFicha loteSeleccionado() {
+        return (LoteFicha) selectorLote.getSelectedItem();
+    }
+
+    /** Devuelve los síntomas sin validarlos; el servicio aplica las reglas. */
+    public String sintomasIngresados() {
+        return areaSintomas.getText();
+    }
+
+    /** Inicializa los componentes administrados por el diseñador de NetBeans. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        panelLote = new javax.swing.JPanel();
+        etiquetaLote = new javax.swing.JLabel();
+        selectorLote = new javax.swing.JComboBox<>();
+        panelSintomas = new javax.swing.JPanel();
+        etiquetaSintomas = new javax.swing.JLabel();
+        scrollSintomas = new javax.swing.JScrollPane();
+        areaSintomas = new javax.swing.JTextArea();
+        panelAyuda = new javax.swing.JPanel();
+        etiquetaLimite = new javax.swing.JLabel();
+        etiquetaFotografias = new javax.swing.JLabel();
+
+        setLayout(new java.awt.BorderLayout());
+
+        panelLote.setLayout(new java.awt.BorderLayout());
+        etiquetaLote.setText("Lote");
+        panelLote.add(etiquetaLote, java.awt.BorderLayout.WEST);
+        panelLote.add(selectorLote, java.awt.BorderLayout.CENTER);
+        add(panelLote, java.awt.BorderLayout.NORTH);
+
+        panelSintomas.setLayout(new java.awt.BorderLayout());
+        etiquetaSintomas.setText("Síntomas observados");
+        panelSintomas.add(etiquetaSintomas, java.awt.BorderLayout.NORTH);
+        areaSintomas.setColumns(32);
+        areaSintomas.setRows(6);
+        scrollSintomas.setViewportView(areaSintomas);
+        panelSintomas.add(scrollSintomas, java.awt.BorderLayout.CENTER);
+        add(panelSintomas, java.awt.BorderLayout.CENTER);
+
+        panelAyuda.setLayout(new java.awt.GridLayout(2, 1));
+        etiquetaLimite.setText("Ingrese entre 10 y 500 caracteres.");
+        panelAyuda.add(etiquetaLimite);
+        etiquetaFotografias.setText(
+            "En el siguiente paso adjunte de 1 a 5 imágenes JPG, JPEG o PNG "
+            + "de hasta 5 MB cada una.");
+        panelAyuda.add(etiquetaFotografias);
+        add(panelAyuda, java.awt.BorderLayout.SOUTH);
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTextArea areaSintomas;
+    private javax.swing.JLabel etiquetaFotografias;
+    private javax.swing.JLabel etiquetaLimite;
+    private javax.swing.JLabel etiquetaLote;
+    private javax.swing.JLabel etiquetaSintomas;
+    private javax.swing.JPanel panelAyuda;
+    private javax.swing.JPanel panelLote;
+    private javax.swing.JPanel panelSintomas;
+    private javax.swing.JScrollPane scrollSintomas;
+    private javax.swing.JComboBox<LoteFicha> selectorLote;
+    // End of variables declaration//GEN-END:variables
+}

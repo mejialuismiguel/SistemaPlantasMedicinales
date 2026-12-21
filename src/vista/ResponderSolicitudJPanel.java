@@ -1,0 +1,75 @@
+package vista;
+
+import javax.swing.JPanel;
+import modelo.diagnostico.DetalleSolicitudDiagnostico;
+
+/**
+ * Contenido del modal de respuesta del agricultor. La nota del agrónomo es
+ * solo lectura y el comentario es opcional; las fotos se eligen fuera del panel.
+ */
+public class ResponderSolicitudJPanel extends JPanel {
+    /** Crea el formulario e inicializa el ajuste de texto. */
+    public ResponderSolicitudJPanel() {
+        initComponents();
+        areaNota.setEditable(false);
+        areaNota.setLineWrap(true);
+        areaNota.setWrapStyleWord(true);
+        areaComentario.setLineWrap(true);
+        areaComentario.setWrapStyleWord(true);
+    }
+
+    /** Carga la nota pendiente para que el agricultor la consulte al responder. */
+    public void configurar(DetalleSolicitudDiagnostico detalle) {
+        areaNota.setText(detalle.notaEvidencia());
+    }
+
+    /** Devuelve el comentario opcional que acompañará a las fotografías. */
+    public String comentarioIngresado() {
+        return areaComentario.getText();
+    }
+
+    /** Inicializa los componentes administrados por el diseñador de NetBeans. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        panelNota = new javax.swing.JPanel();
+        etiquetaNota = new javax.swing.JLabel();
+        scrollNota = new javax.swing.JScrollPane();
+        areaNota = new javax.swing.JTextArea();
+        panelComentario = new javax.swing.JPanel();
+        etiquetaComentario = new javax.swing.JLabel();
+        scrollComentario = new javax.swing.JScrollPane();
+        areaComentario = new javax.swing.JTextArea();
+
+        setLayout(new java.awt.BorderLayout());
+
+        panelNota.setLayout(new java.awt.BorderLayout());
+        etiquetaNota.setText("Nota del agrónomo");
+        panelNota.add(etiquetaNota, java.awt.BorderLayout.NORTH);
+        areaNota.setColumns(36);
+        areaNota.setRows(4);
+        scrollNota.setViewportView(areaNota);
+        panelNota.add(scrollNota, java.awt.BorderLayout.CENTER);
+        add(panelNota, java.awt.BorderLayout.NORTH);
+
+        panelComentario.setLayout(new java.awt.BorderLayout());
+        etiquetaComentario.setText("Comentario opcional");
+        panelComentario.add(etiquetaComentario, java.awt.BorderLayout.NORTH);
+        areaComentario.setColumns(36);
+        areaComentario.setRows(4);
+        scrollComentario.setViewportView(areaComentario);
+        panelComentario.add(scrollComentario, java.awt.BorderLayout.CENTER);
+        add(panelComentario, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTextArea areaComentario;
+    private javax.swing.JTextArea areaNota;
+    private javax.swing.JLabel etiquetaComentario;
+    private javax.swing.JLabel etiquetaNota;
+    private javax.swing.JPanel panelComentario;
+    private javax.swing.JPanel panelNota;
+    private javax.swing.JScrollPane scrollComentario;
+    private javax.swing.JScrollPane scrollNota;
+    // End of variables declaration//GEN-END:variables
+}

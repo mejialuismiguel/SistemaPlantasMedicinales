@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Container class="javax.swing.JPanel" name="panelLote">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+   <SubComponents>
+    <Component class="javax.swing.JLabel" name="etiquetaLote">
+     <Properties><Property name="text" type="java.lang.String" value="Lote"/></Properties>
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="West"/></Constraint></Constraints>
+    </Component>
+    <Component class="javax.swing.JComboBox" name="selectorLote">
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+    </Component>
+   </SubComponents>
+  </Container>
+  <Container class="javax.swing.JPanel" name="panelSintomas">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+   <SubComponents>
+    <Component class="javax.swing.JLabel" name="etiquetaSintomas">
+     <Properties><Property name="text" type="java.lang.String" value="Síntomas observados"/></Properties>
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+    </Component>
+    <Container class="javax.swing.JScrollPane" name="scrollSintomas">
+     <AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues>
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+     <SubComponents>
+      <Component class="javax.swing.JTextArea" name="areaSintomas">
+       <Properties>
+        <Property name="columns" type="int" value="32"/>
+        <Property name="rows" type="int" value="6"/>
+       </Properties>
+      </Component>
+     </SubComponents>
+    </Container>
+   </SubComponents>
+  </Container>
+  <Container class="javax.swing.JPanel" name="panelAyuda">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="South"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
+    <Property name="columns" type="int" value="1"/>
+    <Property name="rows" type="int" value="2"/>
+   </Layout>
+   <SubComponents>
+    <Component class="javax.swing.JLabel" name="etiquetaLimite">
+     <Properties><Property name="text" type="java.lang.String" value="Ingrese entre 10 y 500 caracteres."/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaFotografias">
+     <Properties><Property name="text" type="java.lang.String" value="En el siguiente paso adjunte de 1 a 5 imágenes JPG, JPEG o PNG de hasta 5 MB cada una."/></Properties>
+    </Component>
+   </SubComponents>
+  </Container>
+ </SubComponents>
+</Form>

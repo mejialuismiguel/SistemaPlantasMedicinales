@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
+  <Property name="columns" type="int" value="2"/>
+  <Property name="rows" type="int" value="2"/>
+ </Layout>
+ <SubComponents>
+  <Component class="javax.swing.JLabel" name="etiquetaUsuario">
+   <Properties><Property name="text" type="java.lang.String" value="Usuario"/></Properties>
+  </Component>
+  <Component class="javax.swing.JTextField" name="campoUsuario">
+   <Properties><Property name="columns" type="int" value="18"/></Properties>
+  </Component>
+  <Component class="javax.swing.JLabel" name="etiquetaContrasena">
+   <Properties><Property name="text" type="java.lang.String" value="Contraseña"/></Properties>
+  </Component>
+  <Component class="javax.swing.JPasswordField" name="campoContrasena">
+   <Properties><Property name="columns" type="int" value="18"/></Properties>
+  </Component>
+ </SubComponents>
+</Form>

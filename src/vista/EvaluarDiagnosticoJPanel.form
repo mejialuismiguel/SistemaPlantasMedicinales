@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Container class="javax.swing.JPanel" name="panelResumen">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+   <SubComponents>
+    <Component class="javax.swing.JLabel" name="etiquetaResumen">
+     <Properties><Property name="text" type="java.lang.String" value="Datos de solicitud"/></Properties>
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+    </Component>
+    <Container class="javax.swing.JScrollPane" name="scrollResumen">
+     <AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues>
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+     <SubComponents>
+      <Component class="javax.swing.JTextArea" name="areaResumen">
+       <Properties>
+        <Property name="columns" type="int" value="42"/>
+        <Property name="rows" type="int" value="4"/>
+       </Properties>
+      </Component>
+     </SubComponents>
+    </Container>
+   </SubComponents>
+  </Container>
+  <Container class="javax.swing.JPanel" name="panelEvaluacion">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+   <SubComponents>
+    <Container class="javax.swing.JPanel" name="filaAfeccion">
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+     <SubComponents>
+      <Component class="javax.swing.JLabel" name="etiquetaAfeccion">
+       <Properties><Property name="text" type="java.lang.String" value="Afección"/></Properties>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="West"/></Constraint></Constraints>
+      </Component>
+      <Component class="javax.swing.JComboBox" name="selectorAfeccion">
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+      </Component>
+     </SubComponents>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelDescripcion">
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+     <SubComponents>
+      <Component class="javax.swing.JLabel" name="etiquetaDescripcion">
+       <Properties><Property name="text" type="java.lang.String" value="Diagnóstico"/></Properties>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+      </Component>
+      <Container class="javax.swing.JScrollPane" name="scrollDescripcion">
+       <AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+       <SubComponents>
+        <Component class="javax.swing.JTextArea" name="areaDescripcion">
+         <Properties>
+          <Property name="columns" type="int" value="42"/>
+          <Property name="rows" type="int" value="5"/>
+         </Properties>
+        </Component>
+       </SubComponents>
+      </Container>
+     </SubComponents>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelTratamiento">
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="South"/></Constraint></Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+     <SubComponents>
+      <Component class="javax.swing.JLabel" name="etiquetaTratamiento">
+       <Properties><Property name="text" type="java.lang.String" value="Tratamiento"/></Properties>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+      </Component>
+      <Container class="javax.swing.JScrollPane" name="scrollTratamiento">
+       <AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+       <SubComponents>
+        <Component class="javax.swing.JTextArea" name="areaTratamiento">
+         <Properties>
+          <Property name="columns" type="int" value="42"/>
+          <Property name="rows" type="int" value="5"/>
+         </Properties>
+        </Component>
+       </SubComponents>
+      </Container>
+     </SubComponents>
+    </Container>
+   </SubComponents>
+  </Container>
+ </SubComponents>
+</Form>

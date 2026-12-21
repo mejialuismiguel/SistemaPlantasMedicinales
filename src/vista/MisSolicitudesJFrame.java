@@ -1,8 +1,5 @@
 package vista;
 
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -10,11 +7,8 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import javax.swing.BorderFactory;
 import javax.swing.JFileChooser;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
 import javax.swing.table.DefaultTableModel;
 import modelo.diagnostico.DetalleSolicitudDiagnostico;
 import modelo.diagnostico.RegistroRespuestaEvidencia;
@@ -89,7 +83,11 @@ public class MisSolicitudesJFrame extends JPanel {
             JOptionPane.INFORMATION_MESSAGE);
     }
 
-    /** Recoge el comentario opcional y las fotos requeridas para responder. */
+    /**
+     * Muestra la nota del agrónomo, recoge un comentario opcional y abre el
+     * selector de fotografías. Cancelar cualquiera de los pasos no responde
+     * la solicitud.
+     */
     public Optional<RegistroRespuestaEvidencia> solicitarRespuesta(
             DetalleSolicitudDiagnostico detalle) {
         if (detalle.notaEvidencia() == null) {
@@ -97,23 +95,8 @@ public class MisSolicitudesJFrame extends JPanel {
             return Optional.empty();
         }
 
-        JTextArea nota = new JTextArea(detalle.notaEvidencia(), 4, 36);
-        nota.setEditable(false);
-        nota.setLineWrap(true);
-        nota.setWrapStyleWord(true);
-        JTextArea comentario = new JTextArea(4, 36);
-        comentario.setLineWrap(true);
-        comentario.setWrapStyleWord(true);
-
-        JPanel formulario = new JPanel(new GridBagLayout());
-        GridBagConstraints restricciones = new GridBagConstraints();
-        restricciones.insets = new Insets(5, 6, 5, 6);
-        restricciones.anchor = GridBagConstraints.WEST;
-        restricciones.fill = GridBagConstraints.HORIZONTAL;
-        agregarCampo(formulario, restricciones, 0, "Nota del agrónomo",
-            new JScrollPane(nota));
-        agregarCampo(formulario, restricciones, 1, "Comentario opcional",
-            new JScrollPane(comentario));
+        ResponderSolicitudJPanel formulario = new ResponderSolicitudJPanel();
+        formulario.configurar(detalle);
 
         int confirmacion = JOptionPane.showConfirmDialog(
             this, formulario, "Responder solicitud " + detalle.codigo(),
@@ -133,7 +116,7 @@ public class MisSolicitudesJFrame extends JPanel {
             .map(archivo -> archivo.toPath())
             .toList();
         return Optional.of(new RegistroRespuestaEvidencia(
-            comentario.getText(), fotografias));
+            formulario.comentarioIngresado(), fotografias));
     }
 
     /** Confirma que la operación solicitada terminó correctamente. */
@@ -173,22 +156,6 @@ public class MisSolicitudesJFrame extends JPanel {
         botones.add(responder);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
-
-    /** Alinea el nombre del dato con su control en el formulario. */
-    private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
-            int fila, String etiqueta, java.awt.Component campo) {
-        restricciones.gridy = fila;
-        restricciones.gridx = 0;
-        restricciones.weightx = 0;
-        restricciones.weighty = 0;
-        restricciones.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(new JLabel(etiqueta), restricciones);
-        restricciones.gridx = 1;
-        restricciones.weightx = 1;
-        restricciones.weighty = 1;
-        restricciones.fill = GridBagConstraints.BOTH;
-        panel.add(campo, restricciones);
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel botones;

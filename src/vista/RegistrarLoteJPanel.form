@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Container class="javax.swing.JPanel" name="datos">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+   <SubComponents>
+    <Container class="javax.swing.JPanel" name="filaNombre">
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+     <SubComponents>
+      <Component class="javax.swing.JLabel" name="etiquetaNombre">
+       <Properties><Property name="text" type="java.lang.String" value="Nombre del lote"/></Properties>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="West"/></Constraint></Constraints>
+      </Component>
+      <Component class="javax.swing.JTextField" name="campoNombre">
+       <Properties><Property name="columns" type="int" value="24"/></Properties>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+      </Component>
+     </SubComponents>
+    </Container>
+    <Container class="javax.swing.JPanel" name="filaPlanta">
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+     <SubComponents>
+      <Component class="javax.swing.JLabel" name="etiquetaPlanta">
+       <Properties><Property name="text" type="java.lang.String" value="Planta"/></Properties>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="West"/></Constraint></Constraints>
+      </Component>
+      <Component class="javax.swing.JComboBox" name="selectorPlanta">
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+      </Component>
+     </SubComponents>
+    </Container>
+    <Container class="javax.swing.JPanel" name="filaFecha">
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="South"/></Constraint></Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+     <SubComponents>
+      <Component class="javax.swing.JLabel" name="etiquetaFecha">
+       <Properties><Property name="text" type="java.lang.String" value="Fecha de siembra (YYYY-MM-DD)"/></Properties>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="West"/></Constraint></Constraints>
+      </Component>
+      <Component class="javax.swing.JTextField" name="campoFechaSiembra">
+       <Properties><Property name="columns" type="int" value="12"/></Properties>
+       <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+      </Component>
+     </SubComponents>
+    </Container>
+   </SubComponents>
+  </Container>
+ </SubComponents>
+</Form>

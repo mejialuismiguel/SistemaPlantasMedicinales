@@ -1,20 +1,11 @@
 package vista;
 
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextArea;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.AfeccionOpcion;
 import modelo.diagnostico.RegistroDiagnostico;
@@ -67,7 +58,10 @@ public class DiagnosticosJFrame extends JPanel {
         return OptionalInt.of((Integer) modelo.getValueAt(filaModelo, 0));
     }
 
-    /** Recoge la afección, el diagnóstico y el tratamiento del formulario. */
+    /**
+     * Muestra el contexto de la solicitud, recoge afección, diagnóstico y
+     * tratamiento, y devuelve los datos al controlador solo al confirmar.
+     */
     public Optional<RegistroDiagnostico> solicitarDiagnostico(
             SolicitudDiagnosticoPendiente solicitud,
             List<AfeccionOpcion> afecciones) {
@@ -75,35 +69,8 @@ public class DiagnosticosJFrame extends JPanel {
             mostrarError("La planta de este lote no tiene afecciones asociadas");
             return Optional.empty();
         }
-        JTextArea resumen = new JTextArea(
-            "Lote: " + solicitud.nombreLote()
-            + "\nSíntomas: " + solicitud.sintomas()
-            + "\nFotografías: " + solicitud.cantidadFotografias()
-            + " (archivos en la carpeta imagenes)",
-            4, 42);
-        resumen.setEditable(false);
-        resumen.setLineWrap(true);
-        resumen.setWrapStyleWord(true);
-        JComboBox<AfeccionOpcion> selectorAfeccion = new JComboBox<>(
-            afecciones.toArray(AfeccionOpcion[]::new));
-        JTextArea descripcion = new JTextArea(5, 42);
-        descripcion.setLineWrap(true);
-        descripcion.setWrapStyleWord(true);
-        JTextArea tratamiento = new JTextArea(5, 42);
-        tratamiento.setLineWrap(true);
-        tratamiento.setWrapStyleWord(true);
-
-        JPanel formulario = new JPanel(new GridBagLayout());
-        GridBagConstraints restricciones = new GridBagConstraints();
-        restricciones.insets = new Insets(4, 6, 4, 6);
-        restricciones.anchor = GridBagConstraints.WEST;
-        agregarCampo(formulario, restricciones, 0, "Datos de solicitud",
-            new JScrollPane(resumen));
-        agregarCampo(formulario, restricciones, 1, "Afección", selectorAfeccion);
-        agregarCampo(formulario, restricciones, 2, "Diagnóstico",
-            new JScrollPane(descripcion));
-        agregarCampo(formulario, restricciones, 3, "Tratamiento",
-            new JScrollPane(tratamiento));
+        EvaluarDiagnosticoJPanel formulario = new EvaluarDiagnosticoJPanel();
+        formulario.configurar(solicitud, afecciones);
 
         int confirmacion = JOptionPane.showConfirmDialog(
             this, formulario, "Evaluar " + solicitud.codigo(),
@@ -111,38 +78,24 @@ public class DiagnosticosJFrame extends JPanel {
         if (confirmacion != JOptionPane.OK_OPTION) {
             return Optional.empty();
         }
-        AfeccionOpcion afeccion =
-            (AfeccionOpcion) selectorAfeccion.getSelectedItem();
+        AfeccionOpcion afeccion = formulario.afeccionSeleccionada();
         if (afeccion == null) {
             mostrarError("Seleccione una afección");
             return Optional.empty();
         }
         return Optional.of(new RegistroDiagnostico(
-            afeccion.id(), descripcion.getText(), tratamiento.getText()));
+            afeccion.id(), formulario.descripcionIngresada(),
+            formulario.tratamientoIngresado()));
     }
 
-    /** Recoge la nota que explica qué información debe aportar el agricultor. */
+    /**
+     * Abre el panel con los datos de la solicitud y captura la nota para el
+     * agricultor. Una cancelación no envía la petición.
+     */
     public Optional<String> solicitarNotaEvidencia(
             SolicitudDiagnosticoPendiente solicitud) {
-        JTextArea resumen = new JTextArea(
-            "Solicitud: " + solicitud.codigo()
-            + "\nLote: " + solicitud.nombreLote()
-            + "\nSíntomas: " + solicitud.sintomas(),
-            4, 38);
-        resumen.setEditable(false);
-        resumen.setLineWrap(true);
-        resumen.setWrapStyleWord(true);
-        JTextArea nota = new JTextArea(6, 38);
-        nota.setLineWrap(true);
-        nota.setWrapStyleWord(true);
-
-        JPanel formulario = new JPanel(new GridBagLayout());
-        GridBagConstraints restricciones = new GridBagConstraints();
-        restricciones.insets = new Insets(4, 6, 4, 6);
-        restricciones.anchor = GridBagConstraints.WEST;
-        agregarCampo(formulario, restricciones, 0, "Solicitud", new JScrollPane(resumen));
-        agregarCampo(formulario, restricciones, 1, "Información requerida",
-            new JScrollPane(nota));
+        SolicitarEvidenciaJPanel formulario = new SolicitarEvidenciaJPanel();
+        formulario.configurar(solicitud);
 
         int confirmacion = JOptionPane.showConfirmDialog(
             this, formulario, "Solicitar evidencia adicional",
@@ -150,7 +103,7 @@ public class DiagnosticosJFrame extends JPanel {
         if (confirmacion != JOptionPane.OK_OPTION) {
             return Optional.empty();
         }
-        return Optional.of(nota.getText());
+        return Optional.of(formulario.notaIngresada());
     }
 
     /** Confirma una operación completada. */
@@ -190,22 +143,6 @@ public class DiagnosticosJFrame extends JPanel {
         botones.add(solicitarEvidencia);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
-
-    /** Coloca cada etiqueta junto al campo correspondiente del diálogo. */
-    private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
-            int fila, String etiqueta, java.awt.Component campo) {
-        restricciones.gridy = fila;
-        restricciones.gridx = 0;
-        restricciones.weightx = 0;
-        restricciones.weighty = 0;
-        restricciones.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(new JLabel(etiqueta), restricciones);
-        restricciones.gridx = 1;
-        restricciones.weightx = 1;
-        restricciones.weighty = 1;
-        restricciones.fill = GridBagConstraints.BOTH;
-        panel.add(campo, restricciones);
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel botones;

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+ <AuxValues><AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/></AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Container class="javax.swing.JPanel" name="datos">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
+    <Property name="columns" type="int" value="2"/>
+    <Property name="horizontalGap" type="int" value="8"/>
+    <Property name="rows" type="int" value="9"/>
+    <Property name="verticalGap" type="int" value="4"/>
+   </Layout>
+   <SubComponents>
+    <Component class="javax.swing.JLabel" name="etiquetaNombreComun">
+     <Properties><Property name="text" type="java.lang.String" value="Nombre común"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoNombreComun">
+     <Properties><Property name="columns" type="int" value="28"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaNombreCientifico">
+     <Properties><Property name="text" type="java.lang.String" value="Nombre científico"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoNombreCientifico">
+     <Properties><Property name="columns" type="int" value="28"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaPropiedades">
+     <Properties><Property name="text" type="java.lang.String" value="Propiedades medicinales"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoPropiedades">
+     <Properties><Property name="columns" type="int" value="28"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaRiego">
+     <Properties><Property name="text" type="java.lang.String" value="Riego"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoRiego">
+     <Properties><Property name="columns" type="int" value="28"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaLuzSolar">
+     <Properties><Property name="text" type="java.lang.String" value="Luz solar"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoLuzSolar">
+     <Properties><Property name="columns" type="int" value="28"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaTipoSuelo">
+     <Properties><Property name="text" type="java.lang.String" value="Tipo suelo"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoTipoSuelo">
+     <Properties><Property name="columns" type="int" value="28"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaEpocaCosecha">
+     <Properties><Property name="text" type="java.lang.String" value="Época cosecha"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoEpocaCosecha">
+     <Properties><Property name="columns" type="int" value="28"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaHorarioCosecha">
+     <Properties><Property name="text" type="java.lang.String" value="Horario cosecha"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoHorarioCosecha">
+     <Properties><Property name="columns" type="int" value="28"/></Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="etiquetaTecnicaCorte">
+     <Properties><Property name="text" type="java.lang.String" value="Técnica corte"/></Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="campoTecnicaCorte">
+     <Properties><Property name="columns" type="int" value="28"/></Properties>
+    </Component>
+   </SubComponents>
+  </Container>
+  <Container class="javax.swing.JPanel" name="panelPartes">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+   <SubComponents>
+    <Component class="javax.swing.JLabel" name="etiquetaPartes">
+     <Properties><Property name="text" type="java.lang.String" value="Partes aprovechables"/></Properties>
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+    </Component>
+    <Container class="javax.swing.JScrollPane" name="scrollPartes">
+     <AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues>
+     <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+     <SubComponents>
+      <Component class="javax.swing.JList" name="listaPartes"/>
+     </SubComponents>
+    </Container>
+   </SubComponents>
+  </Container>
+ </SubComponents>
+</Form>

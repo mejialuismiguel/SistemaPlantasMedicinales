@@ -13,6 +13,8 @@ import javax.crypto.*;
 import javax.crypto.spec.PBEKeySpec;
 import java.security.SecureRandom;
 import java.util.Base64;
+import vista.ContrasenaInicialJPanel;
+import vista.InicioSesionJPanel;
 
 /**
  * Punto de entrada y ventana principal de la aplicación.
@@ -187,9 +189,103 @@ public class Main extends JFrame {
         static String hash(char[] pass)throws Exception{byte[] salt=new byte[16];new SecureRandom().nextBytes(salt);PBEKeySpec spec=new PBEKeySpec(pass,salt,180000,256);byte[] key=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return "180000:"+Base64.getEncoder().encodeToString(salt)+":"+Base64.getEncoder().encodeToString(key);}
         /** Compara de forma segura la contraseña ingresada con el hash guardado. */
         static boolean verify(char[] pass,String saved)throws Exception{String[] parts=saved.split(":");PBEKeySpec spec=new PBEKeySpec(pass,Base64.getDecoder().decode(parts[1]),Integer.parseInt(parts[0]),256);byte[] candidate=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return java.security.MessageDigest.isEqual(candidate,Base64.getDecoder().decode(parts[2]));}
-        /** Crea las cuentas iniciales una sola vez cuando la base está vacía. */
-        static void seed()throws Exception{if(((Number)scalar("SELECT COUNT(*) FROM USUARIO")).intValue()>0)return;message("Primera ejecución: configure las contraseñas de los tres usuarios. No se muestran ni se guardan en texto plano.");for(String role:new String[]{"ADMINISTRADOR","AGRONOMO","AGRICULTOR"}){String login=role.toLowerCase();JPasswordField f=new JPasswordField(20);require(JOptionPane.showConfirmDialog(null,f,"Contraseña inicial para "+login,JOptionPane.OK_CANCEL_OPTION)==JOptionPane.OK_OPTION,"Inicialización cancelada");char[] pwd=f.getPassword();require(pwd.length>=8,"Contraseña de al menos 8 caracteres");exec("INSERT INTO USUARIO(NOMBRE,NOMBRE_USUARIO,CLAVE_HASH,ROL) VALUES(?,?,?,?)",role,login,hash(pwd),role);}}
-        /** Valida credenciales, aplica bloqueos y define el rol de la sesión. */
-        static boolean login()throws Exception{for(int attempt=0;attempt<5;attempt++){JTextField u=new JTextField(18);JPasswordField p=new JPasswordField(18);JPanel f=new JPanel(new GridLayout(2,2));f.add(new JLabel("Usuario"));f.add(u);f.add(new JLabel("Contraseña"));f.add(p);if(JOptionPane.showConfirmDialog(null,f,"Inicio de sesión",JOptionPane.OK_CANCEL_OPTION)!=JOptionPane.OK_OPTION)return false;List<Object[]> rows=query("SELECT ID_USUARIO,CLAVE_HASH,ROL,INTENTOS_FALLIDOS,BLOQUEO_HASTA,ACTIVO FROM USUARIO WHERE NOMBRE_USUARIO=?",u.getText().trim());if(rows.isEmpty()){message("Credenciales inválidas");continue;}Object[] r=rows.get(0);int id=((Number)r[0]).intValue();if(((Number)r[5]).intValue()!=1){message("Usuario inactivo");continue;}String blocked=str(r[4]);if(!blocked.isEmpty()&&LocalDateTime.parse(blocked).isAfter(LocalDateTime.now())){message("Bloqueado hasta "+blocked);continue;}if(verify(p.getPassword(),str(r[1]))){exec("UPDATE USUARIO SET INTENTOS_FALLIDOS=0,BLOQUEO_HASTA=NULL WHERE ID_USUARIO=?",id);userId=id;role=str(r[2]);userName=u.getText().trim();return true;}int failed=((Number)r[3]).intValue()+1;if(failed>=3){exec("UPDATE USUARIO SET INTENTOS_FALLIDOS=0,BLOQUEO_HASTA=? WHERE ID_USUARIO=?",LocalDateTime.now().plusMinutes(5).toString(),id);message("Tres intentos fallidos. Bloqueado cinco minutos.");}else{exec("UPDATE USUARIO SET INTENTOS_FALLIDOS=? WHERE ID_USUARIO=?",failed,id);message("Credenciales inválidas");}}return false;}
+        /**
+         * Si no hay usuarios, solicita una contraseña para cada rol mediante
+         * el panel visual; verifica la longitud y guarda únicamente el hash.
+         */
+        static void seed() throws Exception {
+            if (((Number) scalar(
+                    "SELECT COUNT(*) FROM USUARIO")).intValue() > 0) {
+                return;
+            }
+            message("Primera ejecución: configure las contraseñas de los tres "
+                + "usuarios. No se muestran ni se guardan en texto plano.");
+            for (String role : new String[]{
+                    "ADMINISTRADOR", "AGRONOMO", "AGRICULTOR"}) {
+                String login = role.toLowerCase();
+                ContrasenaInicialJPanel formulario =
+                    new ContrasenaInicialJPanel();
+                require(JOptionPane.showConfirmDialog(
+                        null, formulario, "Contraseña inicial para " + login,
+                        JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION,
+                    "Inicialización cancelada");
+                char[] password = formulario.contrasenaIngresada();
+                require(password.length >= 8,
+                    "Contraseña de al menos 8 caracteres");
+                exec(
+                    "INSERT INTO USUARIO(NOMBRE,NOMBRE_USUARIO,CLAVE_HASH,ROL) "
+                    + "VALUES(?,?,?,?)",
+                    role, login, hash(password), role);
+            }
+        }
+        /**
+         * Presenta el panel de credenciales en cada intento y valida contra la
+         * base. También mantiene el máximo de intentos, los bloqueos y el rol
+         * asignado a la sesión.
+         */
+        static boolean login() throws Exception {
+            for (int attempt = 0; attempt < 5; attempt++) {
+                InicioSesionJPanel formulario = new InicioSesionJPanel();
+                if (JOptionPane.showConfirmDialog(
+                        null, formulario, "Inicio de sesión",
+                        JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
+                    return false;
+                }
+
+                String nombreUsuario = formulario.usuarioIngresado().trim();
+                List<Object[]> rows = query(
+                    "SELECT ID_USUARIO,CLAVE_HASH,ROL,INTENTOS_FALLIDOS,"
+                    + "BLOQUEO_HASTA,ACTIVO FROM USUARIO "
+                    + "WHERE NOMBRE_USUARIO=?",
+                    nombreUsuario);
+                if (rows.isEmpty()) {
+                    message("Credenciales inválidas");
+                    continue;
+                }
+
+                Object[] usuario = rows.get(0);
+                int id = ((Number) usuario[0]).intValue();
+                if (((Number) usuario[5]).intValue() != 1) {
+                    message("Usuario inactivo");
+                    continue;
+                }
+
+                String blocked = str(usuario[4]);
+                if (!blocked.isEmpty()
+                        && LocalDateTime.parse(blocked).isAfter(
+                            LocalDateTime.now())) {
+                    message("Bloqueado hasta " + blocked);
+                    continue;
+                }
+
+                if (verify(
+                        formulario.contrasenaIngresada(), str(usuario[1]))) {
+                    exec(
+                        "UPDATE USUARIO SET INTENTOS_FALLIDOS=0,"
+                        + "BLOQUEO_HASTA=NULL WHERE ID_USUARIO=?",
+                        id);
+                    userId = id;
+                    role = str(usuario[2]);
+                    userName = nombreUsuario;
+                    return true;
+                }
+
+                int failed = ((Number) usuario[3]).intValue() + 1;
+                if (failed >= 3) {
+                    exec(
+                        "UPDATE USUARIO SET INTENTOS_FALLIDOS=0,"
+                        + "BLOQUEO_HASTA=? WHERE ID_USUARIO=?",
+                        LocalDateTime.now().plusMinutes(5).toString(), id);
+                    message("Tres intentos fallidos. Bloqueado cinco minutos.");
+                } else {
+                    exec(
+                        "UPDATE USUARIO SET INTENTOS_FALLIDOS=? "
+                        + "WHERE ID_USUARIO=?",
+                        failed, id);
+                    message("Credenciales inválidas");
+                }
+            }
+            return false;
+        }
     }
 }

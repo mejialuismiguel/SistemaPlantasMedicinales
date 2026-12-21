@@ -1,19 +1,12 @@
 package vista;
 
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.BorderFactory;
-import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import modelo.cultivo.AvanceFicha;
 import modelo.cultivo.EtapaOpcion;
@@ -53,26 +46,15 @@ public class AvancesJFrame extends JPanel {
         }
     }
 
-    /** Recoge los datos del avance y los devuelve al controlador para validarlos. */
+    /**
+     * Primero captura lote, fecha, altura y etapa; después ofrece adjuntar
+     * una fotografía. Si se cancela el selector, todavía se puede confirmar
+     * que el avance se guarde sin imagen.
+     */
     public Optional<RegistroAvance> solicitarRegistro(List<LoteFicha> lotes,
             List<EtapaOpcion> etapas) {
-        JTextField fecha = new JTextField(LocalDate.now().toString(), 12);
-        JTextField altura = new JTextField(12);
-        JComboBox<LoteFicha> selectorLote = new JComboBox<>(
-            lotes.toArray(LoteFicha[]::new));
-        JComboBox<EtapaOpcion> selectorEtapa = new JComboBox<>(
-            etapas.toArray(EtapaOpcion[]::new));
-
-        JPanel formulario = new JPanel(new GridBagLayout());
-        GridBagConstraints restricciones = new GridBagConstraints();
-        restricciones.insets = new Insets(4, 6, 4, 6);
-        restricciones.anchor = GridBagConstraints.WEST;
-        restricciones.fill = GridBagConstraints.HORIZONTAL;
-        agregarCampo(formulario, restricciones, 0, "Lote", selectorLote);
-        agregarCampo(formulario, restricciones, 1,
-            "Fecha de observación (YYYY-MM-DD)", fecha);
-        agregarCampo(formulario, restricciones, 2, "Altura promedio (cm)", altura);
-        agregarCampo(formulario, restricciones, 3, "Etapa fenológica", selectorEtapa);
+        RegistrarAvanceJPanel formulario = new RegistrarAvanceJPanel();
+        formulario.cargarOpciones(lotes, etapas);
 
         int respuesta = JOptionPane.showConfirmDialog(
             this, formulario, "Registrar avance", JOptionPane.OK_CANCEL_OPTION,
@@ -88,14 +70,16 @@ public class AvancesJFrame extends JPanel {
             return Optional.empty();
         }
 
-        LoteFicha lote = (LoteFicha) selectorLote.getSelectedItem();
-        EtapaOpcion etapa = (EtapaOpcion) selectorEtapa.getSelectedItem();
+        LoteFicha lote = formulario.loteSeleccionado();
+        EtapaOpcion etapa = formulario.etapaSeleccionada();
         if (lote == null || etapa == null) {
             return Optional.of(new RegistroAvance(
-                0, fecha.getText(), altura.getText(), 0, fotografia));
+                    0, formulario.fechaIngresada(), formulario.alturaIngresada(),
+                    0, fotografia));
         }
         return Optional.of(new RegistroAvance(
-            lote.id(), fecha.getText(), altura.getText(), etapa.id(), fotografia));
+                lote.id(), formulario.fechaIngresada(), formulario.alturaIngresada(),
+                etapa.id(), fotografia));
     }
 
     /** Muestra una confirmación después de una operación correcta. */
@@ -140,18 +124,6 @@ public class AvancesJFrame extends JPanel {
             return null;
         }
         return selector.getSelectedFile().toPath();
-    }
-
-    /** Alinea una etiqueta y su control para mantener el formulario legible. */
-    private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
-            int fila, String etiqueta, java.awt.Component campo) {
-        restricciones.gridy = fila;
-        restricciones.gridx = 0;
-        restricciones.weightx = 0;
-        panel.add(new JLabel(etiqueta), restricciones);
-        restricciones.gridx = 1;
-        restricciones.weightx = 1;
-        panel.add(campo, restricciones);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

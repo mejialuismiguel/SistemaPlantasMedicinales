@@ -1,0 +1,78 @@
+package vista;
+
+import javax.swing.JPanel;
+import modelo.diagnostico.SolicitudDiagnosticoPendiente;
+
+/**
+ * Contenido del modal con el contexto de una solicitud y el campo donde el
+ * agrónomo explica qué evidencia adicional necesita.
+ */
+public class SolicitarEvidenciaJPanel extends JPanel {
+    /** Crea el formulario y configura el ajuste de texto de sus áreas. */
+    public SolicitarEvidenciaJPanel() {
+        initComponents();
+        areaResumen.setEditable(false);
+        areaResumen.setLineWrap(true);
+        areaResumen.setWrapStyleWord(true);
+        areaNota.setLineWrap(true);
+        areaNota.setWrapStyleWord(true);
+    }
+
+    /** Carga el resumen de solo lectura para evitar confundir solicitudes. */
+    public void configurar(SolicitudDiagnosticoPendiente solicitud) {
+        areaResumen.setText(
+            "Solicitud: " + solicitud.codigo()
+            + "\nLote: " + solicitud.nombreLote()
+            + "\nSíntomas: " + solicitud.sintomas());
+    }
+
+    /** Devuelve la nota; el controlador la envía solo si se confirmó el modal. */
+    public String notaIngresada() {
+        return areaNota.getText();
+    }
+
+    /** Inicializa los componentes administrados por el diseñador de NetBeans. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        panelResumen = new javax.swing.JPanel();
+        etiquetaResumen = new javax.swing.JLabel();
+        scrollResumen = new javax.swing.JScrollPane();
+        areaResumen = new javax.swing.JTextArea();
+        panelNota = new javax.swing.JPanel();
+        etiquetaNota = new javax.swing.JLabel();
+        scrollNota = new javax.swing.JScrollPane();
+        areaNota = new javax.swing.JTextArea();
+
+        setLayout(new java.awt.BorderLayout());
+
+        panelResumen.setLayout(new java.awt.BorderLayout());
+        etiquetaResumen.setText("Solicitud");
+        panelResumen.add(etiquetaResumen, java.awt.BorderLayout.NORTH);
+        areaResumen.setColumns(38);
+        areaResumen.setRows(4);
+        scrollResumen.setViewportView(areaResumen);
+        panelResumen.add(scrollResumen, java.awt.BorderLayout.CENTER);
+        add(panelResumen, java.awt.BorderLayout.NORTH);
+
+        panelNota.setLayout(new java.awt.BorderLayout());
+        etiquetaNota.setText("Información requerida");
+        panelNota.add(etiquetaNota, java.awt.BorderLayout.NORTH);
+        areaNota.setColumns(38);
+        areaNota.setRows(6);
+        scrollNota.setViewportView(areaNota);
+        panelNota.add(scrollNota, java.awt.BorderLayout.CENTER);
+        add(panelNota, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTextArea areaNota;
+    private javax.swing.JTextArea areaResumen;
+    private javax.swing.JLabel etiquetaNota;
+    private javax.swing.JLabel etiquetaResumen;
+    private javax.swing.JPanel panelNota;
+    private javax.swing.JPanel panelResumen;
+    private javax.swing.JScrollPane scrollNota;
+    private javax.swing.JScrollPane scrollResumen;
+    // End of variables declaration//GEN-END:variables
+}
