@@ -12,6 +12,17 @@ public class FotografiaDAO extends BaseDAO {
 
     public void insertarParaAvance(Path raizImagenes, Path archivo, int avanceId,
             String fechaRegistro) throws SQLException {
+        insertar(raizImagenes, archivo, fechaRegistro, avanceId, null, null);
+    }
+
+    public void insertarParaSolicitud(Path raizImagenes, Path archivo,
+            int solicitudId, String fechaRegistro) throws SQLException {
+        insertar(raizImagenes, archivo, fechaRegistro, null, solicitudId, null);
+    }
+
+    private void insertar(Path raizImagenes, Path archivo, String fechaRegistro,
+            Integer avanceId, Integer solicitudId, Integer evidenciaId)
+            throws SQLException {
         String nombreArchivo = archivo.getFileName().toString();
         int extensionInicio = nombreArchivo.lastIndexOf('.');
         if (extensionInicio < 0 || extensionInicio == nombreArchivo.length() - 1) {
@@ -29,7 +40,9 @@ public class FotografiaDAO extends BaseDAO {
         }
         ejecutar(
             "INSERT INTO FOTOGRAFIA(NOMBRE_ARCHIVO,RUTA_RELATIVA,FORMATO,"
-            + "TAMANO_BYTES,FECHA_REGISTRO,ID_AVANCE) VALUES(?,?,?,?,?,?)",
-            nombreArchivo, rutaRelativa, formato, tamano, fechaRegistro, avanceId);
+            + "TAMANO_BYTES,FECHA_REGISTRO,ID_AVANCE,ID_SOLICITUD,"
+            + "ID_SOLICITUD_EVIDENCIA) VALUES(?,?,?,?,?,?,?,?)",
+            nombreArchivo, rutaRelativa, formato, tamano, fechaRegistro,
+            avanceId, solicitudId, evidenciaId);
     }
 }

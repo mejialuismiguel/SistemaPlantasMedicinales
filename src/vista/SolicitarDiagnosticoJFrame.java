@@ -1,0 +1,123 @@
+package vista;
+
+import java.awt.BorderLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import modelo.cultivo.LoteFicha;
+import modelo.diagnostico.RegistroSolicitudDiagnostico;
+
+/** Vista para que el agricultor solicite un diagnóstico. */
+public class SolicitarDiagnosticoJFrame extends JPanel {
+    private final JTextArea instrucciones = new JTextArea(
+        "Seleccione uno de sus lotes, describa los síntomas y adjunte "
+        + "entre 1 y 5 fotografías JPG, JPEG o PNG (máximo 5 MB cada una).");
+    private final JScrollPane scrollInstrucciones =
+        new JScrollPane(instrucciones);
+    private final JButton enviar = new JButton("Enviar solicitud (CU-09)");
+
+    public SolicitarDiagnosticoJFrame() {
+        initComponents();
+    }
+
+    public void setAccionEnviar(Runnable accion) {
+        enviar.addActionListener(evento -> accion.run());
+    }
+
+    public Optional<RegistroSolicitudDiagnostico> solicitar(
+            List<LoteFicha> lotes) {
+        JComboBox<LoteFicha> selectorLote = new JComboBox<>(
+            lotes.toArray(LoteFicha[]::new));
+        JTextArea sintomas = new JTextArea(6, 32);
+        sintomas.setLineWrap(true);
+        sintomas.setWrapStyleWord(true);
+
+        JPanel formulario = new JPanel(new GridBagLayout());
+        GridBagConstraints restricciones = new GridBagConstraints();
+        restricciones.insets = new Insets(5, 6, 5, 6);
+        restricciones.anchor = GridBagConstraints.WEST;
+        restricciones.fill = GridBagConstraints.HORIZONTAL;
+        agregarCampo(formulario, restricciones, 0, "Lote", selectorLote);
+        restricciones.gridy = 1;
+        restricciones.gridx = 0;
+        restricciones.weightx = 0;
+        formulario.add(new JLabel("Síntomas observados"), restricciones);
+        restricciones.gridx = 1;
+        restricciones.weightx = 1;
+        restricciones.weighty = 1;
+        restricciones.fill = GridBagConstraints.BOTH;
+        formulario.add(new JScrollPane(sintomas), restricciones);
+
+        int respuesta = JOptionPane.showConfirmDialog(
+            this, formulario, "Nueva solicitud de diagnóstico",
+            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (respuesta != JOptionPane.OK_OPTION) {
+            return Optional.empty();
+        }
+
+        JFileChooser selectorFotografias = new JFileChooser();
+        selectorFotografias.setMultiSelectionEnabled(true);
+        if (selectorFotografias.showOpenDialog(this)
+                != JFileChooser.APPROVE_OPTION) {
+            mostrarError("Debe seleccionar entre 1 y 5 fotografías");
+            return Optional.empty();
+        }
+        List<Path> fotografias = Arrays.stream(
+                selectorFotografias.getSelectedFiles())
+            .map(archivo -> archivo.toPath())
+            .toList();
+        LoteFicha lote = (LoteFicha) selectorLote.getSelectedItem();
+        return Optional.of(new RegistroSolicitudDiagnostico(
+            lote == null ? 0 : lote.id(),
+            sintomas.getText(),
+            fotografias));
+    }
+
+    public void mostrarMensaje(String mensaje) {
+        JOptionPane.showMessageDialog(this, mensaje);
+    }
+
+    public void mostrarError(String mensaje) {
+        JOptionPane.showMessageDialog(
+            this, mensaje, "Solicitar diagnóstico", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void initComponents() {
+        setLayout(new BorderLayout(8, 8));
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        instrucciones.setEditable(false);
+        instrucciones.setLineWrap(true);
+        instrucciones.setWrapStyleWord(true);
+        add(scrollInstrucciones, BorderLayout.CENTER);
+        JPanel botones = new JPanel(new java.awt.FlowLayout(
+            java.awt.FlowLayout.LEFT));
+        botones.add(enviar);
+        add(botones, BorderLayout.SOUTH);
+    }
+
+    private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
+            int fila, String etiqueta, java.awt.Component campo) {
+        restricciones.gridy = fila;
+        restricciones.gridx = 0;
+        restricciones.weightx = 0;
+        restricciones.weighty = 0;
+        restricciones.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(new JLabel(etiqueta), restricciones);
+        restricciones.gridx = 1;
+        restricciones.weightx = 1;
+        panel.add(campo, restricciones);
+    }
+}

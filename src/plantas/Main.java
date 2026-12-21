@@ -123,11 +123,12 @@ public class Main extends JFrame {
             new servicios.ServicioCultivos(cx), userId);
         return panel;
     }
-    JComponent solicitar()throws Exception{
-        JTextArea info=new JTextArea("CU-09: seleccione lote, describa síntomas y adjunte 1-5 fotografías.");info.setEditable(false);
-        return panel(info,button("Enviar solicitud (CU-09)",()->dbAction(()->{
-            int lot=Integer.parseInt(pick("Lote","SELECT ID_LOTE,NOMBRE FROM LOTE_SIEMBRA WHERE ID_AGRICULTOR="+userId));require(scalar("SELECT 1 FROM SOLICITUD_DIAGNOSTICO WHERE ID_LOTE=? AND ESTADO='PENDIENTE'",lot)==null,"Ya existe una solicitud pendiente");String symptoms=prompt("Síntomas observados (10-500)");len(symptoms,10,500,"Síntomas");List<Path> photos=chooseFiles();require(photos.size()>=1&&photos.size()<=5,"Adjunte entre 1 y 5 fotografías");List<Path> copied=new ArrayList<>();try{transaction(()->{exec("INSERT INTO SOLICITUD_DIAGNOSTICO(CODIGO,ID_LOTE,DESCRIPCION_SINTOMAS,FECHA_SOLICITUD,ESTADO) VALUES(?,?,?,?,'PENDIENTE')",code("SD","SOLICITUD_DIAGNOSTICO","ID_SOLICITUD"),lot,symptoms,now());int req=((Number)scalar("SELECT last_insert_rowid()")).intValue();for(Path photo:photos)savePhoto(photo,"diagnosticos/SD-"+req,null,req,null,copied);notifyAgronomists(req,"NUEVA_SOLICITUD","Nueva solicitud SD-"+req);});}catch(Exception ex){cleanup(copied);throw ex;}
-        })));
+    JComponent solicitar(){
+        vista.SolicitarDiagnosticoJFrame panel=
+            new vista.SolicitarDiagnosticoJFrame();
+        new controlador.ControladorSolicitudDiagnostico(
+            panel, new servicios.ServicioDiagnosticos(cx), userId);
+        return panel;
     }
     JComponent diagnosticar()throws Exception{
         JTable t=table("SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.FECHA_SOLICITUD,s.ESTADO FROM SOLICITUD_DIAGNOSTICO s JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE WHERE s.ESTADO='PENDIENTE' ORDER BY s.FECHA_SOLICITUD","ID","Solicitud","Lote","Fecha","Estado");

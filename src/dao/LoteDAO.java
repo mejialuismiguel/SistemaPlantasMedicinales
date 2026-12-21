@@ -89,6 +89,19 @@ public class LoteDAO extends BaseDAO {
         }
     }
 
+    public boolean existeParaAgricultor(int loteId, int agricultorId)
+            throws SQLException {
+        String sql = "SELECT 1 FROM LOTE_SIEMBRA "
+            + "WHERE ID_LOTE=? AND ID_AGRICULTOR=?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, loteId);
+            statement.setInt(2, agricultorId);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next();
+            }
+        }
+    }
+
     public boolean existePlanta(int plantaId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT 1 FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?")) {
