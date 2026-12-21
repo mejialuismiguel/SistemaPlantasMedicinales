@@ -1,7 +1,5 @@
 package vista;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.util.List;
 import java.util.OptionalInt;
 import javax.swing.BorderFactory;
@@ -25,18 +23,16 @@ public class NotificacionesJFrame extends JPanel {
                 return false;
             }
         };
-    private final JTable tabla = new JTable(modelo);
-    private final JLabel titulo = new JLabel("Notificaciones");
-        private final JLabel contexto = new JLabel();
-        private final JLabel pendientes = new JLabel("No leídas: 0");
-        private final JPanel encabezado = new JPanel(new BorderLayout(8, 4));
-    private final JScrollPane scrollTabla = new JScrollPane(tabla);
-    private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    private final JButton marcarLeida = new JButton("Marcar como leída");
-
     /** Prepara la bandeja de avisos y sus controles. */
     public NotificacionesJFrame() {
         initComponents();
+        tabla.setModel(modelo);
+        tabla.setAutoCreateRowSorter(true);
+        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabla.getSelectionModel().addListSelectionListener(
+            this::seleccionCambiada);
+        marcarLeida.setEnabled(false);
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Ajusta el texto de ayuda para que coincida con el rol autenticado. */
@@ -107,23 +103,41 @@ public class NotificacionesJFrame extends JPanel {
             this, mensaje, "Notificaciones", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Organiza la cabecera, tabla y acción de marcar como leída. */
+    /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        tabla.setAutoCreateRowSorter(true);
-        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tabla.getSelectionModel().addListSelectionListener(
-            this::seleccionCambiada);
-        marcarLeida.setEnabled(false);
-        encabezado.add(titulo, BorderLayout.NORTH);
-        encabezado.add(contexto, BorderLayout.CENTER);
-        encabezado.add(pendientes, BorderLayout.EAST);
-        add(encabezado, BorderLayout.NORTH);
-        add(scrollTabla, BorderLayout.CENTER);
+        encabezado = new javax.swing.JPanel();
+        titulo = new javax.swing.JLabel();
+        contexto = new javax.swing.JLabel();
+        pendientes = new javax.swing.JLabel();
+        scrollTabla = new javax.swing.JScrollPane();
+        tabla = new javax.swing.JTable();
+        botones = new javax.swing.JPanel();
+        marcarLeida = new javax.swing.JButton();
+
+        setLayout(new java.awt.BorderLayout());
+
+        encabezado.setLayout(new java.awt.BorderLayout());
+
+        titulo.setText("Notificaciones");
+        encabezado.add(titulo, java.awt.BorderLayout.NORTH);
+
+        contexto.setText("Avisos asociados a su cuenta.");
+        encabezado.add(contexto, java.awt.BorderLayout.CENTER);
+
+        pendientes.setText("No leídas: 0");
+        encabezado.add(pendientes, java.awt.BorderLayout.EAST);
+        add(encabezado, java.awt.BorderLayout.NORTH);
+
+        scrollTabla.setViewportView(tabla);
+        add(scrollTabla, java.awt.BorderLayout.CENTER);
+
+        botones.setLayout(new java.awt.FlowLayout());
+        marcarLeida.setText("Marcar como leída");
         botones.add(marcarLeida);
-        add(botones, BorderLayout.SOUTH);
-    }
+        add(botones, java.awt.BorderLayout.SOUTH);
+    }// </editor-fold>//GEN-END:initComponents
 
     /** Actualiza la disponibilidad del botón cuando cambia la selección. */
     private void seleccionCambiada(ListSelectionEvent evento) {
@@ -143,4 +157,15 @@ public class NotificacionesJFrame extends JPanel {
         marcarLeida.setEnabled(
             "No leída".equals(modelo.getValueAt(filaModelo, 4)));
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel botones;
+    private javax.swing.JPanel encabezado;
+    private javax.swing.JLabel contexto;
+    private javax.swing.JLabel pendientes;
+    private javax.swing.JScrollPane scrollTabla;
+    private javax.swing.JTable tabla;
+    private javax.swing.JLabel titulo;
+    private javax.swing.JButton marcarLeida;
+    // End of variables declaration//GEN-END:variables
 }

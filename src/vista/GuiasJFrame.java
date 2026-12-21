@@ -1,35 +1,23 @@
 package vista;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.util.List;
 import java.util.function.IntConsumer;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
 import modelo.catalogo.PlantaOpcion;
 import modelo.cultivo.LoteEstadoOpcion;
 
 /** Vista para consultar los cuidados de una planta y la etapa de un lote. */
 public class GuiasJFrame extends JPanel {
-    private final JComboBox<PlantaOpcion> selectorPlanta = new JComboBox<>();
-    private final JComboBox<LoteEstadoOpcion> selectorLote = new JComboBox<>();
-    private final JLabel etiquetaPlanta = new JLabel("Planta");
-    private final JLabel etiquetaLote = new JLabel("Lote para revisar cosecha");
-    private final JButton consultar =
-        new JButton("Consultar cuidados y cosecha (CU-07 / CU-08)");
-    private final JTextArea contenido = new JTextArea();
-    private final JPanel controles = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    private final JScrollPane scrollContenido = new JScrollPane(contenido);
-
     /** Construye la pantalla de consulta de recomendaciones de cultivo. */
     public GuiasJFrame() {
         initComponents();
+        contenido.setEditable(false);
+        contenido.setLineWrap(true);
+        contenido.setWrapStyleWord(true);
+        contenido.setText("Seleccione una planta para consultar sus cuidados.");
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Permite que el controlador reaccione a cambios de planta y consultas. */
@@ -88,22 +76,47 @@ public class GuiasJFrame extends JPanel {
             this, mensaje, "Cuidados y cosecha", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Acomoda selectores, guía y etiquetas en la pantalla. */
+    /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        contenido.setEditable(false);
-        contenido.setLineWrap(true);
-        contenido.setWrapStyleWord(true);
-        contenido.setText("Seleccione una planta para consultar sus cuidados.");
+        controles = new javax.swing.JPanel();
+        etiquetaPlanta = new javax.swing.JLabel();
+        selectorPlanta = new javax.swing.JComboBox<>();
+        etiquetaLote = new javax.swing.JLabel();
+        selectorLote = new javax.swing.JComboBox<>();
+        consultar = new javax.swing.JButton();
+        scrollContenido = new javax.swing.JScrollPane();
+        contenido = new javax.swing.JTextArea();
 
+        setLayout(new java.awt.BorderLayout());
+
+        controles.setLayout(new java.awt.FlowLayout());
+
+        etiquetaPlanta.setText("Planta");
         controles.add(etiquetaPlanta);
         controles.add(selectorPlanta);
+
+        etiquetaLote.setText("Lote para revisar cosecha");
         controles.add(etiquetaLote);
         controles.add(selectorLote);
-        controles.add(consultar);
 
-        add(controles, BorderLayout.NORTH);
-        add(scrollContenido, BorderLayout.CENTER);
-    }
+        consultar.setText("Consultar cuidados y cosecha (CU-07 / CU-08)");
+        controles.add(consultar);
+        add(controles, java.awt.BorderLayout.NORTH);
+
+        scrollContenido.setViewportView(contenido);
+        add(scrollContenido, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel controles;
+    private javax.swing.JTextArea contenido;
+    private javax.swing.JLabel etiquetaLote;
+    private javax.swing.JLabel etiquetaPlanta;
+    private javax.swing.JScrollPane scrollContenido;
+    private javax.swing.JComboBox<PlantaOpcion> selectorPlanta;
+    private javax.swing.JComboBox<LoteEstadoOpcion> selectorLote;
+    private javax.swing.JButton consultar;
+    // End of variables declaration//GEN-END:variables
 }

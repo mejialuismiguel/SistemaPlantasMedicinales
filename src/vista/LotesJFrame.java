@@ -1,7 +1,5 @@
 package vista;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -9,13 +7,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.PlantaOpcion;
@@ -30,15 +25,12 @@ public class LotesJFrame extends JPanel {
                 return false;
             }
         };
-    private final JTable tabla = new JTable(modelo);
-    private final JLabel titulo = new JLabel("Mis lotes de siembra");
-    private final JScrollPane scrollTabla = new JScrollPane(tabla);
-    private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    private final JButton registrar = new JButton("Registrar lote (CU-05)");
-
     /** Prepara la tabla y el botón de registro de lotes. */
     public LotesJFrame() {
         initComponents();
+        tabla.setModel(modelo);
+        tabla.setAutoCreateRowSorter(true);
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Conecta el botón al controlador para separar vista y reglas de negocio. */
@@ -102,16 +94,29 @@ public class LotesJFrame extends JPanel {
             this, mensaje, "Lotes de siembra", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Distribuye los elementos visuales de la pantalla. */
+    /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        tabla.setAutoCreateRowSorter(true);
-        add(titulo, BorderLayout.NORTH);
-        add(scrollTabla, BorderLayout.CENTER);
+        titulo = new javax.swing.JLabel();
+        scrollTabla = new javax.swing.JScrollPane();
+        tabla = new javax.swing.JTable();
+        botones = new javax.swing.JPanel();
+        registrar = new javax.swing.JButton();
+
+        setLayout(new java.awt.BorderLayout());
+
+        titulo.setText("Mis lotes de siembra");
+        add(titulo, java.awt.BorderLayout.NORTH);
+
+        scrollTabla.setViewportView(tabla);
+        add(scrollTabla, java.awt.BorderLayout.CENTER);
+
+        botones.setLayout(new java.awt.FlowLayout());
+        registrar.setText("Registrar lote (CU-05)");
         botones.add(registrar);
-        add(botones, BorderLayout.SOUTH);
-    }
+        add(botones, java.awt.BorderLayout.SOUTH);
+    }// </editor-fold>//GEN-END:initComponents
 
     /** Mantiene alineados los nombres de campo y sus controles. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
@@ -124,4 +129,12 @@ public class LotesJFrame extends JPanel {
         restricciones.weightx = 1;
         panel.add(campo, restricciones);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel botones;
+    private javax.swing.JButton registrar;
+    private javax.swing.JScrollPane scrollTabla;
+    private javax.swing.JTable tabla;
+    private javax.swing.JLabel titulo;
+    // End of variables declaration//GEN-END:variables
 }

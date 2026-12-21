@@ -1,7 +1,5 @@
 package vista;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -35,16 +33,12 @@ public class PlantasJFrame extends JPanel {
                 return false;
             }
         };
-    private final JTable tabla = new JTable(modelo);
-    private final JLabel titulo = new JLabel("Catálogo de plantas medicinales");
-    private final JScrollPane scrollTabla = new JScrollPane(tabla);
-    private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    private final JButton registrar = new JButton("Registrar ficha (CU-01)");
-    private final JButton modificar = new JButton("Modificar ficha (CU-02)");
-
     /** Prepara la tabla y las acciones del catálogo de plantas. */
     public PlantasJFrame() {
         initComponents();
+        tabla.setModel(modelo);
+        tabla.setAutoCreateRowSorter(true);
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Conecta registrar y modificar con las operaciones del controlador. */
@@ -172,17 +166,32 @@ public class PlantasJFrame extends JPanel {
             this, mensaje, "Catálogo de plantas", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Distribuye la tabla y los botones principales del catálogo. */
+    /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        tabla.setAutoCreateRowSorter(true);
-        add(titulo, BorderLayout.NORTH);
-        add(scrollTabla, BorderLayout.CENTER);
+        titulo = new javax.swing.JLabel();
+        scrollTabla = new javax.swing.JScrollPane();
+        tabla = new javax.swing.JTable();
+        botones = new javax.swing.JPanel();
+        registrar = new javax.swing.JButton();
+        modificar = new javax.swing.JButton();
+
+        setLayout(new java.awt.BorderLayout());
+
+        titulo.setText("Catálogo de plantas medicinales");
+        add(titulo, java.awt.BorderLayout.NORTH);
+
+        scrollTabla.setViewportView(tabla);
+        add(scrollTabla, java.awt.BorderLayout.CENTER);
+
+        botones.setLayout(new java.awt.FlowLayout());
+        registrar.setText("Registrar ficha (CU-01)");
         botones.add(registrar);
+        modificar.setText("Modificar ficha (CU-02)");
         botones.add(modificar);
-        add(botones, BorderLayout.SOUTH);
-    }
+        add(botones, java.awt.BorderLayout.SOUTH);
+    }// </editor-fold>//GEN-END:initComponents
 
     /** Prepara los valores del formulario vacío o de una ficha existente. */
     private String[] valores(PlantaFicha planta) {
@@ -213,4 +222,13 @@ public class PlantasJFrame extends JPanel {
         }
         return -1;
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel botones;
+    private javax.swing.JButton modificar;
+    private javax.swing.JButton registrar;
+    private javax.swing.JScrollPane scrollTabla;
+    private javax.swing.JTable tabla;
+    private javax.swing.JLabel titulo;
+    // End of variables declaration//GEN-END:variables
 }

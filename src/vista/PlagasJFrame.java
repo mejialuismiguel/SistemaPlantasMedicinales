@@ -1,7 +1,5 @@
 package vista;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -31,17 +29,12 @@ public class PlagasJFrame extends JPanel {
                 return false;
             }
         };
-    private final JTable tabla = new JTable(modelo);
-    private final JLabel titulo = new JLabel("Catálogo de plagas y enfermedades");
-    private final JScrollPane scrollTabla = new JScrollPane(tabla);
-    private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    private final JButton registrar =
-        new JButton("Registrar plaga/enfermedad (CU-03)");
-    private final JButton consultar = new JButton("Consultar catálogo (CU-04)");
-
     /** Prepara la pantalla del catálogo de plagas y enfermedades. */
     public PlagasJFrame() {
         initComponents();
+        tabla.setModel(modelo);
+        tabla.setAutoCreateRowSorter(true);
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Entrega al controlador las acciones que inicia el usuario. */
@@ -154,17 +147,32 @@ public class PlagasJFrame extends JPanel {
             this, mensaje, "Catálogo de afecciones", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Distribuye el título, la tabla y los botones de catálogo. */
+    /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        tabla.setAutoCreateRowSorter(true);
-        add(titulo, BorderLayout.NORTH);
-        add(scrollTabla, BorderLayout.CENTER);
+        titulo = new javax.swing.JLabel();
+        scrollTabla = new javax.swing.JScrollPane();
+        tabla = new javax.swing.JTable();
+        botones = new javax.swing.JPanel();
+        registrar = new javax.swing.JButton();
+        consultar = new javax.swing.JButton();
+
+        setLayout(new java.awt.BorderLayout());
+
+        titulo.setText("Catálogo de plagas y enfermedades");
+        add(titulo, java.awt.BorderLayout.NORTH);
+
+        scrollTabla.setViewportView(tabla);
+        add(scrollTabla, java.awt.BorderLayout.CENTER);
+
+        botones.setLayout(new java.awt.FlowLayout());
+        registrar.setText("Registrar plaga/enfermedad (CU-03)");
         botones.add(registrar);
+        consultar.setText("Consultar catálogo (CU-04)");
         botones.add(consultar);
-        add(botones, BorderLayout.SOUTH);
-    }
+        add(botones, java.awt.BorderLayout.SOUTH);
+    }// </editor-fold>//GEN-END:initComponents
 
     /** Alinea etiquetas y controles en los formularios de este panel. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
@@ -179,4 +187,13 @@ public class PlagasJFrame extends JPanel {
         restricciones.weightx = 1;
         panel.add(campo, restricciones);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel botones;
+    private javax.swing.JButton consultar;
+    private javax.swing.JButton registrar;
+    private javax.swing.JScrollPane scrollTabla;
+    private javax.swing.JTable tabla;
+    private javax.swing.JLabel titulo;
+    // End of variables declaration//GEN-END:variables
 }

@@ -1,7 +1,5 @@
 package vista;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -11,13 +9,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.table.DefaultTableModel;
 import modelo.diagnostico.DetalleSolicitudDiagnostico;
@@ -33,18 +29,12 @@ public class MisSolicitudesJFrame extends JPanel {
                 return false;
             }
         };
-    private final JTable tabla = new JTable(modelo);
-    private final JLabel titulo = new JLabel("Mis solicitudes de diagnóstico");
-    private final JScrollPane scrollTabla = new JScrollPane(tabla);
-    private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    private final JButton verEstado =
-        new JButton("Ver estado / resultado (CU-12)");
-    private final JButton responder =
-        new JButton("Responder evidencia (CU-12)");
-
     /** Construye la bandeja privada de solicitudes del agricultor. */
     public MisSolicitudesJFrame() {
         initComponents();
+        tabla.setModel(modelo);
+        tabla.setAutoCreateRowSorter(true);
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Enlaza la consulta del estado y la respuesta a evidencia. */
@@ -157,17 +147,32 @@ public class MisSolicitudesJFrame extends JPanel {
             this, mensaje, "Mis solicitudes", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Configura la tabla y las acciones para consultar y responder solicitudes. */
+    /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        tabla.setAutoCreateRowSorter(true);
-        add(titulo, BorderLayout.NORTH);
-        add(scrollTabla, BorderLayout.CENTER);
+        titulo = new javax.swing.JLabel();
+        scrollTabla = new javax.swing.JScrollPane();
+        tabla = new javax.swing.JTable();
+        botones = new javax.swing.JPanel();
+        verEstado = new javax.swing.JButton();
+        responder = new javax.swing.JButton();
+
+        setLayout(new java.awt.BorderLayout());
+
+        titulo.setText("Mis solicitudes de diagnóstico");
+        add(titulo, java.awt.BorderLayout.NORTH);
+
+        scrollTabla.setViewportView(tabla);
+        add(scrollTabla, java.awt.BorderLayout.CENTER);
+
+        botones.setLayout(new java.awt.FlowLayout());
+        verEstado.setText("Ver estado / resultado (CU-12)");
         botones.add(verEstado);
+        responder.setText("Responder evidencia (CU-12)");
         botones.add(responder);
-        add(botones, BorderLayout.SOUTH);
-    }
+        add(botones, java.awt.BorderLayout.SOUTH);
+    }// </editor-fold>//GEN-END:initComponents
 
     /** Alinea el nombre del dato con su control en el formulario. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
@@ -184,4 +189,13 @@ public class MisSolicitudesJFrame extends JPanel {
         restricciones.fill = GridBagConstraints.BOTH;
         panel.add(campo, restricciones);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel botones;
+    private javax.swing.JButton responder;
+    private javax.swing.JScrollPane scrollTabla;
+    private javax.swing.JTable tabla;
+    private javax.swing.JLabel titulo;
+    private javax.swing.JButton verEstado;
+    // End of variables declaration//GEN-END:variables
 }

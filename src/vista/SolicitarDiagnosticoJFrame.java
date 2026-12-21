@@ -1,6 +1,5 @@
 package vista;
 
-import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -9,7 +8,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
@@ -23,16 +21,16 @@ import modelo.diagnostico.RegistroSolicitudDiagnostico;
 
 /** Vista para que el agricultor solicite un diagnóstico. */
 public class SolicitarDiagnosticoJFrame extends JPanel {
-    private final JTextArea instrucciones = new JTextArea(
-        "Seleccione uno de sus lotes, describa los síntomas y adjunte "
-        + "entre 1 y 5 fotografías JPG, JPEG o PNG (máximo 5 MB cada una).");
-    private final JScrollPane scrollInstrucciones =
-        new JScrollPane(instrucciones);
-    private final JButton enviar = new JButton("Enviar solicitud (CU-09)");
-
     /** Prepara las instrucciones y el botón para iniciar una solicitud. */
     public SolicitarDiagnosticoJFrame() {
         initComponents();
+        instrucciones.setEditable(false);
+        instrucciones.setLineWrap(true);
+        instrucciones.setWrapStyleWord(true);
+        instrucciones.setText(
+            "Seleccione uno de sus lotes, describa los síntomas y adjunte "
+            + "entre 1 y 5 fotografías JPG, JPEG o PNG (máximo 5 MB cada una).");
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Deja que el controlador procese el envío sin poner reglas de negocio aquí. */
@@ -125,19 +123,25 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
             this, mensaje, "Solicitar diagnóstico", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Acomoda instrucciones y acción de envío en la pantalla. */
+    /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        instrucciones.setEditable(false);
-        instrucciones.setLineWrap(true);
-        instrucciones.setWrapStyleWord(true);
-        add(scrollInstrucciones, BorderLayout.CENTER);
-        JPanel botones = new JPanel(new java.awt.FlowLayout(
-            java.awt.FlowLayout.LEFT));
+        scrollInstrucciones = new javax.swing.JScrollPane();
+        instrucciones = new javax.swing.JTextArea();
+        botones = new javax.swing.JPanel();
+        enviar = new javax.swing.JButton();
+
+        setLayout(new java.awt.BorderLayout());
+
+        scrollInstrucciones.setViewportView(instrucciones);
+        add(scrollInstrucciones, java.awt.BorderLayout.CENTER);
+
+        botones.setLayout(new java.awt.FlowLayout());
+        enviar.setText("Enviar solicitud (CU-09)");
         botones.add(enviar);
-        add(botones, BorderLayout.SOUTH);
-    }
+        add(botones, java.awt.BorderLayout.SOUTH);
+    }// </editor-fold>//GEN-END:initComponents
 
     /** Alinea la etiqueta de un campo con su selector o área de texto. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
@@ -152,4 +156,11 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
         restricciones.weightx = 1;
         panel.add(campo, restricciones);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel botones;
+    private javax.swing.JButton enviar;
+    private javax.swing.JTextArea instrucciones;
+    private javax.swing.JScrollPane scrollInstrucciones;
+    // End of variables declaration//GEN-END:variables
 }

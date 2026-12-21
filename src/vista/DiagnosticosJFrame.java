@@ -1,7 +1,5 @@
 package vista;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -32,17 +30,12 @@ public class DiagnosticosJFrame extends JPanel {
                 return false;
             }
         };
-    private final JTable tabla = new JTable(modelo);
-    private final JLabel titulo = new JLabel("Solicitudes pendientes");
-    private final JScrollPane scrollTabla = new JScrollPane(tabla);
-    private final JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    private final JButton evaluar = new JButton("Evaluar y emitir (CU-10)");
-    private final JButton solicitarEvidencia =
-        new JButton("Solicitar más evidencia (CU-11)");
-
     /** Construye la pantalla de atención de solicitudes pendientes. */
     public DiagnosticosJFrame() {
         initComponents();
+        tabla.setModel(modelo);
+        tabla.setAutoCreateRowSorter(true);
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Conecta las acciones de la pantalla con las operaciones del controlador. */
@@ -171,17 +164,32 @@ public class DiagnosticosJFrame extends JPanel {
             this, mensaje, "Diagnósticos", JOptionPane.ERROR_MESSAGE);
     }
 
-    /** Configura la tabla y los botones disponibles para el agrónomo. */
+    /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        tabla.setAutoCreateRowSorter(true);
-        add(titulo, BorderLayout.NORTH);
-        add(scrollTabla, BorderLayout.CENTER);
+        titulo = new javax.swing.JLabel();
+        scrollTabla = new javax.swing.JScrollPane();
+        tabla = new javax.swing.JTable();
+        botones = new javax.swing.JPanel();
+        evaluar = new javax.swing.JButton();
+        solicitarEvidencia = new javax.swing.JButton();
+
+        setLayout(new java.awt.BorderLayout());
+
+        titulo.setText("Solicitudes pendientes");
+        add(titulo, java.awt.BorderLayout.NORTH);
+
+        scrollTabla.setViewportView(tabla);
+        add(scrollTabla, java.awt.BorderLayout.CENTER);
+
+        botones.setLayout(new java.awt.FlowLayout());
+        evaluar.setText("Evaluar y emitir (CU-10)");
         botones.add(evaluar);
+        solicitarEvidencia.setText("Solicitar más evidencia (CU-11)");
         botones.add(solicitarEvidencia);
-        add(botones, BorderLayout.SOUTH);
-    }
+        add(botones, java.awt.BorderLayout.SOUTH);
+    }// </editor-fold>//GEN-END:initComponents
 
     /** Coloca cada etiqueta junto al campo correspondiente del diálogo. */
     private void agregarCampo(JPanel panel, GridBagConstraints restricciones,
@@ -198,4 +206,13 @@ public class DiagnosticosJFrame extends JPanel {
         restricciones.fill = GridBagConstraints.BOTH;
         panel.add(campo, restricciones);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel botones;
+    private javax.swing.JButton evaluar;
+    private javax.swing.JScrollPane scrollTabla;
+    private javax.swing.JTable tabla;
+    private javax.swing.JLabel titulo;
+    private javax.swing.JButton solicitarEvidencia;
+    // End of variables declaration//GEN-END:variables
 }
