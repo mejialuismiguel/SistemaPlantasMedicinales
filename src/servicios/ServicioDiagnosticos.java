@@ -1,5 +1,7 @@
 package servicios;
 
+import dao.AfeccionDAO;
+import dao.DiagnosticoDAO;
 import dao.FotografiaDAO;
 import dao.LoteDAO;
 import dao.NotificacionDAO;
@@ -15,16 +17,21 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import modelo.catalogo.AfeccionOpcion;
 import modelo.cultivo.LoteFicha;
 import modelo.diagnostico.DetalleSolicitudDiagnostico;
+import modelo.diagnostico.RegistroDiagnostico;
 import modelo.diagnostico.RegistroRespuestaEvidencia;
 import modelo.diagnostico.RegistroSolicitudDiagnostico;
 import modelo.diagnostico.SolicitudDiagnosticoFicha;
+import modelo.diagnostico.SolicitudDiagnosticoPendiente;
 
 public class ServicioDiagnosticos {
     private final Connection connection;
     private final SolicitudDiagnosticoDAO solicitudDAO;
     private final SolicitudEvidenciaDAO evidenciaDAO;
+    private final DiagnosticoDAO diagnosticoDAO;
+    private final AfeccionDAO afeccionDAO;
     private final LoteDAO loteDAO;
     private final FotografiaDAO fotografiaDAO;
     private final NotificacionDAO notificacionDAO;
@@ -35,6 +42,8 @@ public class ServicioDiagnosticos {
         this.connection = connection;
         this.solicitudDAO = new SolicitudDiagnosticoDAO(connection);
         this.evidenciaDAO = new SolicitudEvidenciaDAO(connection);
+        this.diagnosticoDAO = new DiagnosticoDAO(connection);
+        this.afeccionDAO = new AfeccionDAO(connection);
         this.loteDAO = new LoteDAO(connection);
         this.fotografiaDAO = new FotografiaDAO(connection);
         this.notificacionDAO = new NotificacionDAO(connection);
@@ -50,6 +59,108 @@ public class ServicioDiagnosticos {
 
     public boolean existeSolicitudPendiente(int lote) throws SQLException {
         return solicitudDAO.existePendiente(lote);
+    }
+
+    public List<SolicitudDiagnosticoFicha> listarPendientes()
+            throws SQLException {
+        return solicitudDAO.listarPendientes();
+    }
+
+    public SolicitudDiagnosticoPendiente obtenerPendiente(int solicitudId)
+            throws SQLException {
+        return solicitudDAO.obtenerPendiente(solicitudId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                "La solicitud ya no está pendiente o no existe"));
+    }
+
+    public List<AfeccionOpcion> listarAfeccionesParaSolicitud(
+            int solicitudId) throws SQLException {
+        SolicitudDiagnosticoPendiente solicitud = obtenerPendiente(solicitudId);
+        return afeccionDAO.listarPorPlanta(solicitud.plantaId());
+    }
+
+    public void emitirDiagnostico(int solicitudId, int agronomoId,
+            RegistroDiagnostico registro) throws Exception {
+        if (solicitudId <= 0 || agronomoId <= 0 || registro.afeccionId() <= 0) {
+            throw new IllegalArgumentException("Seleccione solicitud y afección");
+        }
+        String descripcion = limpiarCampo(
+            registro.descripcion(), "el diagnóstico");
+        String tratamiento = limpiarCampo(
+            registro.tratamiento(), "el tratamiento");
+        validarLongitud(descripcion, 10, 1000, "Diagnóstico");
+        validarLongitud(tratamiento, 10, 1000, "Tratamiento");
+
+        boolean autoCommit = connection.getAutoCommit();
+        connection.setAutoCommit(false);
+        try {
+            SolicitudDiagnosticoPendiente solicitud =
+                obtenerPendiente(solicitudId);
+            if (!afeccionDAO.estaAsociada(
+                    solicitud.plantaId(), registro.afeccionId())) {
+                throw new IllegalArgumentException(
+                    "La afección no está asociada con la planta del lote");
+            }
+            if (diagnosticoDAO.existeParaSolicitud(solicitudId)) {
+                throw new IllegalArgumentException(
+                    "La solicitud ya tiene un diagnóstico");
+            }
+
+            String fecha = LocalDateTime.now().toString();
+            diagnosticoDAO.insertar(
+                solicitudId, agronomoId, registro.afeccionId(),
+                descripcion, tratamiento, fecha);
+            if (solicitudDAO.marcarDiagnosticada(solicitudId) != 1) {
+                throw new IllegalArgumentException(
+                    "La solicitud ya fue atendida");
+            }
+            int agricultorId = solicitudDAO.agricultorDeSolicitud(solicitudId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                    "No se encontró el agricultor de la solicitud"));
+            notificacionDAO.insertar(
+                agricultorId, solicitudId, "DIAGNOSTICADA",
+                "Diagnóstico disponible para SD-" + solicitudId, fecha);
+            connection.commit();
+        } catch (Exception error) {
+            revertir(error);
+            throw error;
+        } finally {
+            connection.setAutoCommit(autoCommit);
+        }
+    }
+
+    public void solicitarMasEvidencia(int solicitudId, int agronomoId,
+            String nota) throws Exception {
+        if (solicitudId <= 0 || agronomoId <= 0) {
+            throw new IllegalArgumentException("Solicitud o agrónomo no válido");
+        }
+        String notaLimpia = limpiarCampo(nota, "la nota");
+        validarLongitud(notaLimpia, 10, 300, "Nota");
+
+        boolean autoCommit = connection.getAutoCommit();
+        connection.setAutoCommit(false);
+        try {
+            obtenerPendiente(solicitudId);
+            String fecha = LocalDateTime.now().toString();
+            evidenciaDAO.insertarSolicitud(
+                solicitudId, agronomoId, notaLimpia, fecha);
+            if (solicitudDAO.marcarRequiereInformacion(solicitudId) != 1) {
+                throw new IllegalArgumentException(
+                    "La solicitud ya fue atendida");
+            }
+            int agricultorId = solicitudDAO.agricultorDeSolicitud(solicitudId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                    "No se encontró el agricultor de la solicitud"));
+            notificacionDAO.insertar(
+                agricultorId, solicitudId, "REQUIERE_INFORMACION",
+                notaLimpia, fecha);
+            connection.commit();
+        } catch (Exception error) {
+            revertir(error);
+            throw error;
+        } finally {
+            connection.setAutoCommit(autoCommit);
+        }
     }
 
     public boolean evidenciaYaRespondida(int id) throws SQLException {
@@ -218,5 +329,28 @@ public class ServicioDiagnosticos {
             throw new IllegalArgumentException("Describa los síntomas");
         }
         return valor.trim();
+    }
+
+    private String limpiarCampo(String valor, String nombreCampo) {
+        if (valor == null) {
+            throw new IllegalArgumentException("Complete " + nombreCampo);
+        }
+        return valor.trim();
+    }
+
+    private void validarLongitud(String valor, int minimo, int maximo,
+            String campo) {
+        if (valor.length() < minimo || valor.length() > maximo) {
+            throw new IllegalArgumentException(
+                campo + ": longitud entre " + minimo + " y " + maximo);
+        }
+    }
+
+    private void revertir(Exception error) {
+        try {
+            connection.rollback();
+        } catch (SQLException rollbackError) {
+            error.addSuppressed(rollbackError);
+        }
     }
 }

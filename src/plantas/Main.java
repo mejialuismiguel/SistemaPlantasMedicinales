@@ -73,7 +73,6 @@ public class Main extends JFrame {
     static String now(){return LocalDateTime.now().toString();}
     static String str(Object o){return o==null?"":o.toString();}
     static void require(boolean b,String msg){if(!b)throw new IllegalArgumentException(msg);}
-    static void len(String s,int a,int b,String field){require(s!=null&&s.trim().length()>=a&&s.trim().length()<=b,field+": longitud entre "+a+" y "+b);}
     static void message(String s){JOptionPane.showMessageDialog(null,s);}
     static void act(Runnable r){try{r.run();}catch(Exception e){message("Error: "+e.getMessage());}}
     static void dbAction(SQLAction a){try{a.run();message("Operación realizada correctamente");}catch(Exception e){message("No se pudo guardar: "+e.getMessage());}}
@@ -84,14 +83,6 @@ public class Main extends JFrame {
     static JButton button(String text,Runnable run){JButton b=new JButton(text);b.addActionListener(e->act(run));return b;}
     static JTable table(String sql,String...names)throws SQLException{DefaultTableModel m=new DefaultTableModel(names,0){public boolean isCellEditable(int r,int c){return false;}};for(Object[] row:query(sql))m.addRow(row);JTable t=new JTable(m);t.setAutoCreateRowSorter(true);return t;}
     static int selectedId(JTable t){int r=t.getSelectedRow();require(r>=0,"Seleccione una fila");return Integer.parseInt(str(t.getValueAt(r,0)));}
-    static String pick(String title,String sql)throws SQLException{List<Object[]> data=query(sql);require(!data.isEmpty(),"No hay registros disponibles");String[] options=new String[data.size()];for(int i=0;i<data.size();i++)options[i]=str(data.get(i)[0])+" | "+str(data.get(i)[1]);String x=(String)JOptionPane.showInputDialog(null,title,title,JOptionPane.QUESTION_MESSAGE,null,options,options[0]);require(x!=null,"Operación cancelada");return x.split(" \\| ")[0];}
-    static String prompt(String label){String s=JOptionPane.showInputDialog(null,label);require(s!=null,"Cancelado");return s.trim();}
-    static void transaction(SQLAction a)throws Exception{boolean old=cx.getAutoCommit();cx.setAutoCommit(false);try{a.run();cx.commit();}catch(Exception e){cx.rollback();throw e;}finally{cx.setAutoCommit(old);}}
-    static void notice(int dest,int request,String type,String text)throws SQLException{exec("INSERT INTO NOTIFICACION(ID_USUARIO_DESTINO,ID_SOLICITUD,TIPO,MENSAJE,FECHA_CREACION) VALUES(?,?,?,?,?)",dest,request,type,text,now());}
-    static int farmerForRequest(int id)throws SQLException{return ((Number)scalar("SELECT l.ID_AGRICULTOR FROM SOLICITUD_DIAGNOSTICO s JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE WHERE s.ID_SOLICITUD=?",id)).intValue();}
-    static void notifyAgronomists(int req,String type,String msg)throws SQLException{for(Object[] r:query("SELECT ID_USUARIO FROM USUARIO WHERE ROL='AGRONOMO'"))notice(((Number)r[0]).intValue(),req,type,msg);}
-    static String code(String prefix,String table,String col)throws SQLException{return prefix+"-"+String.format("%03d",1+((Number)scalar("SELECT COUNT(*) FROM "+table)).intValue());}
-
     JComponent plantas(){
         vista.PlantasJFrame panel=new vista.PlantasJFrame();
         new controlador.ControladorPlantas(
@@ -130,14 +121,11 @@ public class Main extends JFrame {
             panel, new servicios.ServicioDiagnosticos(cx), userId);
         return panel;
     }
-    JComponent diagnosticar()throws Exception{
-        JTable t=table("SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.FECHA_SOLICITUD,s.ESTADO FROM SOLICITUD_DIAGNOSTICO s JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE WHERE s.ESTADO='PENDIENTE' ORDER BY s.FECHA_SOLICITUD","ID","Solicitud","Lote","Fecha","Estado");
-        return panel(t,button("Evaluar y emitir (CU-10)",()->dbAction(()->{
-            int req=selectedId(t);Object[] r=query("SELECT s.DESCRIPCION_SINTOMAS,l.ID_PLANTA,l.NOMBRE FROM SOLICITUD_DIAGNOSTICO s JOIN LOTE_SIEMBRA l ON l.ID_LOTE=s.ID_LOTE WHERE s.ID_SOLICITUD=?",req).get(0);int plant=((Number)r[1]).intValue();message("Lote: "+r[2]+"\nSíntomas: "+r[0]+"\nFotografías: "+query("SELECT RUTA_RELATIVA FROM FOTOGRAFIA WHERE ID_SOLICITUD=?",req).size()+" (ver en carpeta imagenes)");
-            int aff=Integer.parseInt(pick("Afección para especie (CU-04)","SELECT a.ID_AFECCION,a.NOMBRE FROM PLAGA_ENFERMEDAD a JOIN PLANTA_AFECCION pa ON pa.ID_AFECCION=a.ID_AFECCION WHERE pa.ID_PLANTA="+plant));String desc=prompt("Diagnóstico (10-1000)");String treatment=prompt("Tratamiento (10-1000)");len(desc,10,1000,"Diagnóstico");len(treatment,10,1000,"Tratamiento");transaction(()->{require("PENDIENTE".equals(scalar("SELECT ESTADO FROM SOLICITUD_DIAGNOSTICO WHERE ID_SOLICITUD=?",req)),"Solicitud ya atendida");require(scalar("SELECT 1 FROM DIAGNOSTICO WHERE ID_SOLICITUD=?",req)==null,"Diagnóstico existente");exec("INSERT INTO DIAGNOSTICO(ID_SOLICITUD,ID_AGRONOMO,ID_AFECCION,DESCRIPCION_DIAGNOSTICO,TRATAMIENTO,FECHA_DIAGNOSTICO) VALUES(?,?,?,?,?,?)",req,userId,aff,desc,treatment,now());exec("UPDATE SOLICITUD_DIAGNOSTICO SET ESTADO='DIAGNOSTICADA' WHERE ID_SOLICITUD=?",req);notice(farmerForRequest(req),req,"DIAGNOSTICADA","Diagnóstico disponible para SD-"+req);});
-        })),button("Solicitar más evidencia (CU-11)",()->dbAction(()->{
-            int req=selectedId(t);String note=prompt("Nota para el agricultor (10-300)");len(note,10,300,"Nota");transaction(()->{require("PENDIENTE".equals(scalar("SELECT ESTADO FROM SOLICITUD_DIAGNOSTICO WHERE ID_SOLICITUD=?",req)),"Solicitud no pendiente");exec("INSERT INTO SOLICITUD_EVIDENCIA(ID_SOLICITUD,ID_AGRONOMO,NOTA,FECHA_SOLICITUD) VALUES(?,?,?,?)",req,userId,note,now());exec("UPDATE SOLICITUD_DIAGNOSTICO SET ESTADO='REQUIERE_INFORMACION' WHERE ID_SOLICITUD=?",req);notice(farmerForRequest(req),req,"REQUIERE_INFORMACION",note);});
-        })));
+    JComponent diagnosticar(){
+        vista.DiagnosticosJFrame panel=new vista.DiagnosticosJFrame();
+        new controlador.ControladorDiagnosticos(
+            panel, new servicios.ServicioDiagnosticos(cx), userId);
+        return panel;
     }
     JComponent misSolicitudes(){
         vista.MisSolicitudesJFrame panel=new vista.MisSolicitudesJFrame();
@@ -149,14 +137,6 @@ public class Main extends JFrame {
         JTable t=table("SELECT ID_NOTIFICACION,TIPO,MENSAJE,FECHA_CREACION,LEIDA FROM NOTIFICACION WHERE ID_USUARIO_DESTINO="+userId+" ORDER BY FECHA_CREACION DESC","ID","Tipo","Mensaje","Fecha","Leída");
         return panel(t,button("Marcar como leída",()->dbAction(()->exec("UPDATE NOTIFICACION SET LEIDA=1,FECHA_LECTURA=? WHERE ID_NOTIFICACION=? AND ID_USUARIO_DESTINO=?",now(),selectedId(t),userId))));
     }
-    static Path chooseFile(boolean required){JFileChooser c=new JFileChooser();if(c.showOpenDialog(null)!=JFileChooser.APPROVE_OPTION){if(required)throw new IllegalArgumentException("Seleccione fotografía");return null;}return c.getSelectedFile().toPath();}
-    static List<Path> chooseFiles(){JFileChooser c=new JFileChooser();c.setMultiSelectionEnabled(true);if(c.showOpenDialog(null)!=JFileChooser.APPROVE_OPTION)return List.of();return Arrays.stream(c.getSelectedFiles()).map(File::toPath).toList();}
-    static void savePhoto(Path file,String sub,Integer advance,Integer req,Integer evidence,List<Path> copied)throws Exception{
-        String ext=str(file.getFileName()).replaceAll("^.*\\.","").toUpperCase();require(Arrays.asList("JPG","JPEG","PNG").contains(ext),"Formato de imagen inválido");long size=Files.size(file);require(size>0&&size<=5242880,"Imagen supera 5 MB o está vacía");
-        Path dir=ROOT.resolve("imagenes").resolve(sub);Files.createDirectories(dir);Path dest=dir.resolve(UUID.randomUUID()+"."+ext.toLowerCase());Files.copy(file,dest);copied.add(dest);String relative=ROOT.resolve("imagenes").relativize(dest).toString().replace('\\','/');exec("INSERT INTO FOTOGRAFIA(NOMBRE_ARCHIVO,RUTA_RELATIVA,FORMATO,TAMANO_BYTES,FECHA_REGISTRO,ID_AVANCE,ID_SOLICITUD,ID_SOLICITUD_EVIDENCIA) VALUES(?,?,?,?,?,?,?,?)",dest.getFileName().toString(),relative,ext,size,now(),advance,req,evidence);
-    }
-    static void cleanup(List<Path> copied){for(Path p:copied)try{Files.deleteIfExists(p);}catch(IOException ignored){}}
-
     static class Auth{
         static String hash(char[] pass)throws Exception{byte[] salt=new byte[16];new SecureRandom().nextBytes(salt);PBEKeySpec spec=new PBEKeySpec(pass,salt,180000,256);byte[] key=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return "180000:"+Base64.getEncoder().encodeToString(salt)+":"+Base64.getEncoder().encodeToString(key);}
         static boolean verify(char[] pass,String saved)throws Exception{String[] parts=saved.split(":");PBEKeySpec spec=new PBEKeySpec(pass,Base64.getDecoder().decode(parts[1]),Integer.parseInt(parts[0]),256);byte[] candidate=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return java.security.MessageDigest.isEqual(candidate,Base64.getDecoder().decode(parts[2]));}
