@@ -12,11 +12,14 @@ import modelo.diagnostico.DetalleSolicitudDiagnostico;
 import modelo.diagnostico.SolicitudDiagnosticoPendiente;
 import modelo.diagnostico.SolicitudDiagnosticoFicha;
 
+/** Persiste solicitudes de diagnóstico y controla sus estados y propietarios. */
 public class SolicitudDiagnosticoDAO extends BaseDAO {
+    /** Comparte la conexión para que cambios relacionados usen una transacción. */
     public SolicitudDiagnosticoDAO(Connection connection) {
         super(connection);
     }
 
+    /** Evita crear una segunda solicitud pendiente para el mismo lote. */
     public boolean existePendiente(int loteId) throws SQLException {
         String sql = "SELECT 1 FROM SOLICITUD_DIAGNOSTICO "
             + "WHERE ID_LOTE=? AND ESTADO='PENDIENTE'";
@@ -28,6 +31,7 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
         }
     }
 
+    /** Calcula el siguiente código visible para una solicitud. */
     public int siguienteCodigo() throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT COUNT(*) + 1 FROM SOLICITUD_DIAGNOSTICO");
@@ -37,6 +41,7 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
         }
     }
 
+    /** Crea la solicitud en estado pendiente y devuelve su identificador. */
     public int insertar(String codigo, int loteId, String sintomas,
             String fechaSolicitud) throws SQLException {
         ejecutar(
@@ -54,6 +59,7 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
         }
     }
 
+    /** Lista las solicitudes asociadas a lotes de un agricultor. */
     public List<SolicitudDiagnosticoFicha> listarParaAgricultor(
             int agricultorId) throws SQLException {
         String sql = "SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.ESTADO,"
@@ -77,6 +83,7 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
         return solicitudes;
     }
 
+    /** Devuelve el detalle solo si la solicitud pertenece al agricultor. */
     public Optional<DetalleSolicitudDiagnostico> detalleParaAgricultor(
             int solicitudId, int agricultorId) throws SQLException {
         String sql = "SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.ESTADO,"
@@ -120,6 +127,7 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
         }
     }
 
+    /** Devuelve a pendiente la solicitud propia que esperaba evidencia. */
     public int actualizarAPendiente(int solicitudId, int agricultorId)
             throws SQLException {
         return ejecutar(
@@ -131,6 +139,7 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
             solicitudId, agricultorId);
     }
 
+    /** Lista las solicitudes que un agrónomo puede atender. */
     public List<SolicitudDiagnosticoFicha> listarPendientes()
             throws SQLException {
         String sql = "SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,s.ESTADO,"
@@ -152,6 +161,7 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
         return solicitudes;
     }
 
+    /** Recupera la información necesaria para diagnosticar una solicitud pendiente. */
     public Optional<SolicitudDiagnosticoPendiente> obtenerPendiente(
             int solicitudId) throws SQLException {
         String sql = "SELECT s.ID_SOLICITUD,s.CODIGO,l.NOMBRE,l.ID_PLANTA,"
@@ -179,6 +189,7 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
         }
     }
 
+    /** Encuentra al agricultor propietario para enviarle una notificación. */
     public OptionalInt agricultorDeSolicitud(int solicitudId)
             throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
@@ -193,14 +204,17 @@ public class SolicitudDiagnosticoDAO extends BaseDAO {
         }
     }
 
+    /** Cambia una solicitud pendiente al estado de diagnóstico terminado. */
     public int marcarDiagnosticada(int solicitudId) throws SQLException {
         return cambiarEstadoPendiente(solicitudId, "DIAGNOSTICADA");
     }
 
+    /** Cambia una solicitud pendiente al estado de información requerida. */
     public int marcarRequiereInformacion(int solicitudId) throws SQLException {
         return cambiarEstadoPendiente(solicitudId, "REQUIERE_INFORMACION");
     }
 
+    /** Evita sobrescribir solicitudes que ya dejaron de estar pendientes. */
     private int cambiarEstadoPendiente(int solicitudId, String estado)
             throws SQLException {
         return ejecutar(

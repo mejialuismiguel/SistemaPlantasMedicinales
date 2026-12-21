@@ -8,10 +8,12 @@ import modelo.catalogo.PlantaOpcion;
 import servicios.ServicioAfecciones;
 import vista.PlagasJFrame;
 
+/** Coordina el formulario de afecciones con la consulta y el guardado del catálogo. */
 public class ControladorAfecciones {
     private final PlagasJFrame vista;
     private final ServicioAfecciones servicio;
 
+    /** Conecta los botones con sus operaciones y carga el catálogo inicial. */
     public ControladorAfecciones(PlagasJFrame vista, ServicioAfecciones servicio) {
         this.vista = vista;
         this.servicio = servicio;
@@ -19,6 +21,7 @@ public class ControladorAfecciones {
         actualizar();
     }
 
+    /** Recoge el formulario, guarda la afección y refresca la tabla. */
     private void registrar() {
         try {
             List<PlantaOpcion> plantas = servicio.listarPlantas();
@@ -38,6 +41,7 @@ public class ControladorAfecciones {
         }
     }
 
+    /** Busca afecciones por nombre sin mezclar la consulta con la vista. */
     private void consultar() {
         Optional<String> filtro = vista.solicitarFiltro();
         if (filtro.isEmpty()) {
@@ -50,6 +54,7 @@ public class ControladorAfecciones {
         }
     }
 
+    /** Vuelve a consultar la fuente de datos después de un cambio. */
     private void actualizar() {
         try {
             vista.mostrarAfecciones(servicio.listar());

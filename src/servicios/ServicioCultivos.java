@@ -20,6 +20,7 @@ import modelo.cultivo.LoteFicha;
 import modelo.cultivo.LoteEstadoOpcion;
 import modelo.cultivo.RegistroAvance;
 
+/** Aplica reglas de negocio para lotes, avances, fotos y etapas de cultivo. */
 public class ServicioCultivos {
     private final Connection connection;
     private final LoteDAO loteDAO;
@@ -28,6 +29,7 @@ public class ServicioCultivos {
     private final Path raizImagenes;
     private final ServicioFotografias servicioFotografias;
 
+    /** Prepara los DAO y la carpeta local donde se guardan las fotografías. */
     public ServicioCultivos(Connection connection) {
         this.connection = connection;
         this.loteDAO = new LoteDAO(connection);
@@ -38,32 +40,39 @@ public class ServicioCultivos {
         this.servicioFotografias = new ServicioFotografias(raizImagenes);
     }
 
+    /** Lista solo los lotes que pertenecen al agricultor indicado. */
     public List<LoteFicha> listarLotes(int agricultorId) throws SQLException {
         return loteDAO.listarPorAgricultor(agricultorId);
     }
 
+    /** Obtiene plantas disponibles para asociar a un lote. */
     public List<PlantaOpcion> listarPlantas() throws SQLException {
         return loteDAO.listarPlantas();
     }
 
+    /** Busca lotes propios de una planta para consultar su etapa de cosecha. */
     public List<LoteEstadoOpcion> listarLotesPorPlanta(int plantaId,
             int agricultorId) throws SQLException {
         return loteDAO.listarPorPlantaYAgricultor(plantaId, agricultorId);
     }
 
+    /** Lista los avances que pertenecen a los lotes del agricultor. */
     public List<AvanceFicha> listarAvances(int agricultorId) throws SQLException {
         return avanceDAO.listarPorAgricultor(agricultorId);
     }
 
+    /** Obtiene los lotes que pueden recibir un avance de crecimiento. */
     public List<LoteFicha> listarLotesParaAvance(int agricultorId)
             throws SQLException {
         return loteDAO.listarPorAgricultor(agricultorId);
     }
 
+    /** Devuelve las etapas activas que puede seleccionar el agricultor. */
     public List<EtapaOpcion> listarEtapasActivas() throws SQLException {
         return avanceDAO.listarEtapasActivas();
     }
 
+    /** Valida la fecha, altura y etapa; guarda avance, foto y estado del lote. */
     public void registrarAvance(RegistroAvance registro, int agricultorId)
             throws Exception {
         if (registro.loteId() <= 0) {
@@ -150,6 +159,7 @@ public class ServicioCultivos {
         }
     }
 
+    /** Valida y registra un lote para su propietario autenticado. */
     public void registrarLote(LoteFicha lote, int agricultorId)
             throws SQLException {
         String nombre = limpiar(lote.nombre());
@@ -201,6 +211,7 @@ public class ServicioCultivos {
         }
     }
 
+    /** Rechaza datos ausentes y elimina espacios al inicio y final. */
     private String limpiar(String valor) {
         if (valor == null) {
             throw new IllegalArgumentException("Complete todos los campos");

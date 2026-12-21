@@ -7,11 +7,13 @@ import modelo.catalogo.PlantaFicha;
 import servicios.ServicioPlantas;
 import vista.PlantasJFrame;
 
+/** Coordina el registro, la edición y la actualización del catálogo de plantas. */
 public class ControladorPlantas {
     private final PlantasJFrame vista;
     private final ServicioPlantas servicio;
     private final int usuarioId;
 
+    /** Conecta las acciones y carga el catálogo para el usuario actual. */
     public ControladorPlantas(PlantasJFrame vista, ServicioPlantas servicio,
             int usuarioId) {
         this.vista = vista;
@@ -21,6 +23,7 @@ public class ControladorPlantas {
         actualizar();
     }
 
+    /** Guarda una ficha nueva y ofrece editarla si su nombre ya existe. */
     private void registrar() {
         Optional<PlantaFicha> ficha = vista.solicitarFicha(null);
         if (ficha.isEmpty()) {
@@ -41,6 +44,7 @@ public class ControladorPlantas {
         }
     }
 
+    /** Busca la ficha seleccionada y guarda sus cambios si se confirman. */
     private void modificar(int id) {
         try {
             PlantaFicha actual = servicio.buscarPorId(id);
@@ -61,6 +65,7 @@ public class ControladorPlantas {
         }
     }
 
+    /** Actualiza la tabla desde el servicio después de un cambio. */
     private void actualizar() {
         try {
             List<PlantaFicha> plantas = servicio.listar();

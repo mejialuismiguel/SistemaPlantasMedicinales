@@ -11,11 +11,13 @@ import modelo.diagnostico.SolicitudDiagnosticoPendiente;
 import servicios.ServicioDiagnosticos;
 import vista.DiagnosticosJFrame;
 
+/** Coordina la revisión de solicitudes y las acciones disponibles al agrónomo. */
 public class ControladorDiagnosticos {
     private final DiagnosticosJFrame vista;
     private final ServicioDiagnosticos servicio;
     private final int agronomoId;
 
+    /** Enlaza las acciones de la pantalla y presenta las solicitudes pendientes. */
     public ControladorDiagnosticos(DiagnosticosJFrame vista,
             ServicioDiagnosticos servicio, int agronomoId) {
         this.vista = vista;
@@ -25,6 +27,7 @@ public class ControladorDiagnosticos {
         actualizar();
     }
 
+    /** Solicita los datos del diagnóstico y delega su registro al servicio. */
     private void evaluar() {
         OptionalInt seleccion = vista.solicitudSeleccionada();
         if (seleccion.isEmpty()) {
@@ -50,6 +53,7 @@ public class ControladorDiagnosticos {
         }
     }
 
+    /** Registra una petición de evidencia y actualiza la bandeja del agrónomo. */
     private void solicitarEvidencia() {
         OptionalInt seleccion = vista.solicitudSeleccionada();
         if (seleccion.isEmpty()) {
@@ -72,6 +76,7 @@ public class ControladorDiagnosticos {
         }
     }
 
+    /** Recarga la lista para retirar solicitudes ya atendidas. */
     private void actualizar() {
         try {
             List<SolicitudDiagnosticoFicha> solicitudes =

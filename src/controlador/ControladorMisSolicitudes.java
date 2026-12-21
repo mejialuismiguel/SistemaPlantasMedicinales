@@ -8,11 +8,13 @@ import modelo.diagnostico.RegistroRespuestaEvidencia;
 import servicios.ServicioDiagnosticos;
 import vista.MisSolicitudesJFrame;
 
+/** Coordina la consulta privada de solicitudes y la respuesta a evidencia. */
 public class ControladorMisSolicitudes {
     private final MisSolicitudesJFrame vista;
     private final ServicioDiagnosticos servicio;
     private final int agricultorId;
 
+    /** Conecta las acciones y carga solo las solicitudes del agricultor. */
     public ControladorMisSolicitudes(MisSolicitudesJFrame vista,
             ServicioDiagnosticos servicio, int agricultorId) {
         this.vista = vista;
@@ -22,6 +24,7 @@ public class ControladorMisSolicitudes {
         actualizar();
     }
 
+    /** Muestra el estado y resultado de la solicitud seleccionada. */
     private void verEstado() {
         OptionalInt seleccion = vista.solicitudSeleccionada();
         if (seleccion.isEmpty()) {
@@ -36,6 +39,7 @@ public class ControladorMisSolicitudes {
         }
     }
 
+    /** Comprueba el estado antes de guardar el comentario y las fotografías. */
     private void responderEvidencia() {
         OptionalInt seleccion = vista.solicitudSeleccionada();
         if (seleccion.isEmpty()) {
@@ -63,6 +67,7 @@ public class ControladorMisSolicitudes {
         }
     }
 
+    /** Mantiene la tabla sincronizada con los datos del agricultor. */
     private void actualizar() {
         try {
             vista.mostrarSolicitudes(servicio.listarSolicitudes(agricultorId));

@@ -9,11 +9,14 @@ import java.util.List;
 import modelo.cultivo.AvanceFicha;
 import modelo.cultivo.EtapaOpcion;
 
+/** Lee y actualiza avances y etapas de los lotes en SQLite. */
 public class AvanceDAO extends BaseDAO {
+    /** Usa la conexión compartida con la transacción del servicio. */
     public AvanceDAO(Connection connection) {
         super(connection);
     }
 
+    /** Lista los avances de los lotes que pertenecen a un agricultor. */
     public List<AvanceFicha> listarPorAgricultor(int agricultorId)
             throws SQLException {
         String sql = "SELECT a.ID_AVANCE,l.NOMBRE AS NOMBRE_LOTE,"
@@ -40,6 +43,7 @@ public class AvanceDAO extends BaseDAO {
         return avances;
     }
 
+    /** Recupera las etapas que todavía pueden seleccionarse. */
     public List<EtapaOpcion> listarEtapasActivas() throws SQLException {
         String sql = "SELECT ID_ETAPA,NOMBRE,ORDEN FROM ETAPA_FENOLOGICA "
             + "WHERE ACTIVO=1 ORDER BY ORDEN";
@@ -55,6 +59,7 @@ public class AvanceDAO extends BaseDAO {
         return etapas;
     }
 
+    /** Devuelve la fecha de siembra solo si el lote es del agricultor indicado. */
     public String fechaSiembra(int loteId, int agricultorId) throws SQLException {
         String sql = "SELECT FECHA_SIEMBRA FROM LOTE_SIEMBRA "
             + "WHERE ID_LOTE=? AND ID_AGRICULTOR=?";
@@ -67,6 +72,7 @@ public class AvanceDAO extends BaseDAO {
         }
     }
 
+    /** Confirma que la etapa elegida siga habilitada al guardar el avance. */
     public boolean etapaActiva(int etapaId) throws SQLException {
         String sql = "SELECT 1 FROM ETAPA_FENOLOGICA "
             + "WHERE ID_ETAPA=? AND ACTIVO=1";
@@ -78,6 +84,7 @@ public class AvanceDAO extends BaseDAO {
         }
     }
 
+    /** Guarda el avance y devuelve su identificador para registrar una foto. */
     public int insertar(int loteId, String fechaObservacion, double altura,
             int etapaId, String fechaRegistro) throws SQLException {
         ejecutar(
@@ -94,6 +101,7 @@ public class AvanceDAO extends BaseDAO {
         }
     }
 
+    /** Busca la etapa del avance más reciente para actualizar el estado del lote. */
     public Integer etapaMasReciente(int loteId) throws SQLException {
         String sql = "SELECT ID_ETAPA FROM AVANCE_CRECIMIENTO "
             + "WHERE ID_LOTE=? ORDER BY FECHA_OBSERVACION DESC,"
@@ -106,6 +114,7 @@ public class AvanceDAO extends BaseDAO {
         }
     }
 
+    /** Guarda en el lote la etapa que corresponde a su avance más reciente. */
     public void actualizarEtapaLote(int loteId, int etapaId) throws SQLException {
         ejecutar("UPDATE LOTE_SIEMBRA SET ID_ETAPA_ACTUAL=? WHERE ID_LOTE=?",
             etapaId, loteId);

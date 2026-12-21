@@ -2,6 +2,10 @@ package modelo.catalogo;
 
 import java.util.List;
 
+/**
+ * Ficha de lectura y edición de una planta, incluida su información de cultivo.
+ * {@code partes} indica qué partes de la planta pueden aprovecharse.
+ */
 public record PlantaFicha(
     int id,
     String codigo,

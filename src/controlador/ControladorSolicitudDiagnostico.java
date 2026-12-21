@@ -7,11 +7,13 @@ import modelo.diagnostico.RegistroSolicitudDiagnostico;
 import servicios.ServicioDiagnosticos;
 import vista.SolicitarDiagnosticoJFrame;
 
+/** Coordina el envío de solicitudes de diagnóstico del agricultor autenticado. */
 public class ControladorSolicitudDiagnostico {
     private final SolicitarDiagnosticoJFrame vista;
     private final ServicioDiagnosticos servicio;
     private final int agricultorId;
 
+    /** Conecta el botón de envío con la preparación y validación del registro. */
     public ControladorSolicitudDiagnostico(
             SolicitarDiagnosticoJFrame vista, ServicioDiagnosticos servicio,
             int agricultorId) {
@@ -21,6 +23,7 @@ public class ControladorSolicitudDiagnostico {
         vista.setAccionEnviar(this::enviar);
     }
 
+    /** Carga los lotes propios, recoge el formulario y envía la solicitud. */
     private void enviar() {
         try {
             List<LoteFicha> lotes = servicio.listarLotesAgricultor(agricultorId);

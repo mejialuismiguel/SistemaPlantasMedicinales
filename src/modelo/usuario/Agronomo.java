@@ -8,4 +8,18 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-public class Agronomo extends PersonalTecnico {public String getRol(){return "AGRONOMO";}public boolean tienePermiso(Permiso p){return p==Permiso.GESTIONAR_CATALOGO||p==Permiso.GESTIONAR_DIAGNOSTICOS;}}
+/** Usuario técnico que gestiona el catálogo y atiende diagnósticos. */
+public class Agronomo extends PersonalTecnico {
+    /** Identifica el rol que se utiliza en la sesión y la base de datos. */
+    @Override
+    public String getRol() {
+        return "AGRONOMO";
+    }
+
+    /** Permite gestionar el catálogo y atender solicitudes de diagnóstico. */
+    @Override
+    public boolean tienePermiso(Permiso permiso) {
+        return permiso == Permiso.GESTIONAR_CATALOGO
+            || permiso == Permiso.GESTIONAR_DIAGNOSTICOS;
+    }
+}

@@ -5,26 +5,32 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Locale;
 
+/** Registra en SQLite los metadatos de fotos copiadas por el servicio. */
 public class FotografiaDAO extends BaseDAO {
+    /** Mantiene la relación entre una fotografía y un avance de cultivo. */
     public FotografiaDAO(Connection connection) {
         super(connection);
     }
 
+    /** Guarda metadatos de una foto perteneciente a un avance. */
     public void insertarParaAvance(Path raizImagenes, Path archivo, int avanceId,
             String fechaRegistro) throws SQLException {
         insertar(raizImagenes, archivo, fechaRegistro, avanceId, null, null);
     }
 
+    /** Guarda metadatos de una foto adjunta a la solicitud de diagnóstico. */
     public void insertarParaSolicitud(Path raizImagenes, Path archivo,
             int solicitudId, String fechaRegistro) throws SQLException {
         insertar(raizImagenes, archivo, fechaRegistro, null, solicitudId, null);
     }
 
+    /** Guarda metadatos de una foto que responde una petición de evidencia. */
     public void insertarParaEvidencia(Path raizImagenes, Path archivo,
             int evidenciaId, String fechaRegistro) throws SQLException {
         insertar(raizImagenes, archivo, fechaRegistro, null, null, evidenciaId);
     }
 
+    /** Centraliza el cálculo de formato, ruta relativa y tamaño del archivo. */
     private void insertar(Path raizImagenes, Path archivo, String fechaRegistro,
             Integer avanceId, Integer solicitudId, Integer evidenciaId)
             throws SQLException {

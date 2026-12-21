@@ -8,11 +8,13 @@ import modelo.cultivo.LoteFicha;
 import servicios.ServicioCultivos;
 import vista.LotesJFrame;
 
+/** Coordina el alta y la lista de lotes propios del agricultor. */
 public class ControladorLotes {
     private final LotesJFrame vista;
     private final ServicioCultivos servicio;
     private final int agricultorId;
 
+    /** Conecta el botón de registro y carga los lotes de esta cuenta. */
     public ControladorLotes(LotesJFrame vista, ServicioCultivos servicio,
             int agricultorId) {
         this.vista = vista;
@@ -22,6 +24,7 @@ public class ControladorLotes {
         actualizar();
     }
 
+    /** Comprueba que haya plantas y registra un lote para el usuario actual. */
     private void registrar() {
         try {
             List<PlantaOpcion> plantas = servicio.listarPlantas();
@@ -41,6 +44,7 @@ public class ControladorLotes {
         }
     }
 
+    /** Recarga la tabla filtrando por el identificador del agricultor. */
     private void actualizar() {
         try {
             vista.mostrarLotes(servicio.listarLotes(agricultorId));

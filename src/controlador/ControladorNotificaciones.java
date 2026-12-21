@@ -6,11 +6,13 @@ import modelo.comun.NotificacionFicha;
 import servicios.ServicioNotificaciones;
 import vista.NotificacionesJFrame;
 
+/** Coordina la bandeja de notificaciones para la cuenta autenticada. */
 public class ControladorNotificaciones {
     private final NotificacionesJFrame vista;
     private final ServicioNotificaciones servicio;
     private final int usuarioId;
 
+    /** Configura la vista por rol, conecta el botón y carga sus avisos. */
     public ControladorNotificaciones(NotificacionesJFrame vista,
             ServicioNotificaciones servicio, int usuarioId, String rol) {
         this.vista = vista;
@@ -21,6 +23,7 @@ public class ControladorNotificaciones {
         actualizar();
     }
 
+    /** Marca únicamente la notificación seleccionada del usuario actual. */
     private void marcarLeida() {
         OptionalInt seleccion = vista.notificacionSeleccionada();
         if (seleccion.isEmpty()) {
@@ -36,6 +39,7 @@ public class ControladorNotificaciones {
         }
     }
 
+    /** Obtiene del servicio las notificaciones destinadas a esta cuenta. */
     private void actualizar() {
         try {
             java.util.List<NotificacionFicha> notificaciones =

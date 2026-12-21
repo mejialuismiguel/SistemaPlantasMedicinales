@@ -9,11 +9,13 @@ import modelo.cultivo.RegistroAvance;
 import servicios.ServicioCultivos;
 import vista.AvancesJFrame;
 
+/** Coordina el registro y la consulta de avances del agricultor autenticado. */
 public class ControladorAvances {
     private final AvancesJFrame vista;
     private final ServicioCultivos servicio;
     private final int agricultorId;
 
+    /** Vincula la vista y limita las operaciones al agricultor recibido. */
     public ControladorAvances(AvancesJFrame vista, ServicioCultivos servicio,
             int agricultorId) {
         this.vista = vista;
@@ -23,6 +25,7 @@ public class ControladorAvances {
         actualizar();
     }
 
+    /** Comprueba que existan lotes y etapas antes de solicitar los datos. */
     private void registrar() {
         try {
             List<LoteFicha> lotes = servicio.listarLotesParaAvance(agricultorId);
@@ -48,6 +51,7 @@ public class ControladorAvances {
         }
     }
 
+    /** Recarga solo los avances que pertenecen al agricultor actual. */
     private void actualizar() {
         try {
             vista.mostrarAvances(servicio.listarAvances(agricultorId));

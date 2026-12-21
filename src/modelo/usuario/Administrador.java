@@ -8,4 +8,17 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-public class Administrador extends PersonalTecnico {public String getRol(){return "ADMINISTRADOR";}public boolean tienePermiso(Permiso p){return p==Permiso.GESTIONAR_CATALOGO;}}
+/** Usuario técnico con permisos para gestionar el catálogo. */
+public class Administrador extends PersonalTecnico {
+    /** Identifica el rol que se utiliza en la sesión y la base de datos. */
+    @Override
+    public String getRol() {
+        return "ADMINISTRADOR";
+    }
+
+    /** Restringe al administrador a la gestión del catálogo. */
+    @Override
+    public boolean tienePermiso(Permiso permiso) {
+        return permiso == Permiso.GESTIONAR_CATALOGO;
+    }
+}

@@ -5,11 +5,14 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+/** Persiste las peticiones de información adicional y sus respuestas. */
 public class SolicitudEvidenciaDAO extends BaseDAO {
+    /** Reutiliza la conexión de la operación diagnóstica. */
     public SolicitudEvidenciaDAO(Connection connection) {
         super(connection);
     }
 
+    /** Comprueba si ya se respondió una petición antes de aceptar otra respuesta. */
     public boolean estaRespondida(int evidenciaId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT 1 FROM SOLICITUD_EVIDENCIA "
@@ -22,6 +25,7 @@ public class SolicitudEvidenciaDAO extends BaseDAO {
         }
     }
 
+    /** Registra la petición de evidencia enviada por el agrónomo. */
     public void insertarSolicitud(int solicitudId, int agronomoId, String nota,
             String fechaSolicitud) throws SQLException {
         ejecutar(
@@ -30,6 +34,7 @@ public class SolicitudEvidenciaDAO extends BaseDAO {
             solicitudId, agronomoId, nota, fechaSolicitud);
     }
 
+    /** Guarda la respuesta una sola vez y devuelve filas modificadas. */
     public int registrarRespuesta(int evidenciaId, String fechaRespuesta,
             String comentario) throws SQLException {
         return ejecutar(

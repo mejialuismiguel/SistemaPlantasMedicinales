@@ -8,4 +8,19 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-public class Agricultor extends Usuario {public String getRol(){return "AGRICULTOR";}public boolean tienePermiso(Permiso p){return p==Permiso.GESTIONAR_CULTIVOS||p==Permiso.SOLICITAR_DIAGNOSTICOS||p==Permiso.CONSULTAR_DIAGNOSTICOS;}}
+/** Usuario que administra sus cultivos y consulta sus diagnósticos. */
+public class Agricultor extends Usuario {
+    /** Identifica el rol que se utiliza en la sesión y la base de datos. */
+    @Override
+    public String getRol() {
+        return "AGRICULTOR";
+    }
+
+    /** Permite al agricultor gestionar cultivos y sus diagnósticos. */
+    @Override
+    public boolean tienePermiso(Permiso permiso) {
+        return permiso == Permiso.GESTIONAR_CULTIVOS
+            || permiso == Permiso.SOLICITAR_DIAGNOSTICOS
+            || permiso == Permiso.CONSULTAR_DIAGNOSTICOS;
+    }
+}

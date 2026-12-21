@@ -2,7 +2,9 @@ package plantas;
 import java.sql.*;
 /** Esquema SQLite inicializable en una base nueva, sin borrar datos existentes. */
 public final class Schema {
+ /** Impide crear instancias: el esquema se inicializa mediante métodos estáticos. */
  private Schema(){}
+ /** Crea tablas, restricciones e índices sin borrar información existente. */
  public static void init()throws SQLException {
   String[] ddl={
    "CREATE TABLE IF NOT EXISTS USUARIO(ID_USUARIO INTEGER PRIMARY KEY,NOMBRE TEXT NOT NULL,NOMBRE_USUARIO TEXT NOT NULL UNIQUE,CLAVE_HASH TEXT NOT NULL,ROL TEXT NOT NULL CHECK(ROL IN ('ADMINISTRADOR','AGRONOMO','AGRICULTOR')),ACTIVO INTEGER NOT NULL DEFAULT 1,INTENTOS_FALLIDOS INTEGER NOT NULL DEFAULT 0,BLOQUEO_HASTA TEXT)",
@@ -22,6 +24,7 @@ public final class Schema {
    "CREATE UNIQUE INDEX IF NOT EXISTS UX_FOTOGRAFIA_AVANCE ON FOTOGRAFIA(ID_AVANCE) WHERE ID_AVANCE IS NOT NULL"
   };
   for(String s:ddl)Main.sql(s);
+  // Las etapas iniciales permiten registrar avances desde una base recién creada.
   String[] names={"Germinación","Plántula","Crecimiento vegetativo","Floración","Fructificación","Maduración","Cosecha"};
   String[] codes={"GERMINACION","PLANTULA","CRECIMIENTO","FLORACION","FRUCTIFICACION","MADURACION","COSECHA"};
   for(int i=0;i<7;i++)Main.exec("INSERT OR IGNORE INTO ETAPA_FENOLOGICA(ID_ETAPA,CODIGO,NOMBRE,ACTIVO,ORDEN) VALUES(?,?,?,1,?)",i+1,codes[i],names[i],i+1);

@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 import modelo.catalogo.PlantaFicha;
 
+/** Ejecuta operaciones de persistencia para plantas y sus partes aprovechables. */
 public class PlantaDAO extends BaseDAO {
     private static final String SELECT_PLANTAS =
         "SELECT p.ID_PLANTA,p.CODIGO,p.NOMBRE_COMUN,p.NOMBRE_CIENTIFICO,"
@@ -18,10 +19,12 @@ public class PlantaDAO extends BaseDAO {
         + "WHERE pp.ID_PLANTA=p.ID_PLANTA),'') AS PARTES "
         + "FROM PLANTA_MEDICINAL p";
 
+    /** Entrega al DAO la conexión que mantiene el servicio. */
     public PlantaDAO(Connection c) {
         super(c);
     }
 
+    /** Lista las plantas y sus partes para presentar el catálogo completo. */
     public List<PlantaFicha> listar() throws SQLException {
         List<PlantaFicha> plantas = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(
@@ -34,6 +37,7 @@ public class PlantaDAO extends BaseDAO {
         return plantas;
     }
 
+    /** Busca una ficha concreta para mostrarla o editarla. */
     public PlantaFicha buscarPorId(int id) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 SELECT_PLANTAS + " WHERE p.ID_PLANTA=?")) {
@@ -44,6 +48,7 @@ public class PlantaDAO extends BaseDAO {
         }
     }
 
+    /** Detecta nombres científicos duplicados, excluyendo la ficha editada. */
     public Integer buscarIdPorNombreCientifico(String nombre, int excluirId)
             throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
@@ -57,6 +62,7 @@ public class PlantaDAO extends BaseDAO {
         }
     }
 
+    /** Calcula el próximo código legible de la planta. */
     public int siguienteCodigo() throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT COUNT(*) + 1 FROM PLANTA_MEDICINAL");
@@ -66,6 +72,7 @@ public class PlantaDAO extends BaseDAO {
         }
     }
 
+    /** Inserta una planta nueva y devuelve su ID para guardar sus partes. */
     public int insertar(PlantaFicha planta, String codigo, String fechaCreacion)
             throws SQLException {
         ejecutar(
@@ -87,6 +94,7 @@ public class PlantaDAO extends BaseDAO {
         }
     }
 
+    /** Actualiza la ficha existente y registra quién hizo el cambio. */
     public void actualizar(PlantaFicha planta, String fechaModificacion, int usuarioId)
             throws SQLException {
         ejecutar(
@@ -100,6 +108,7 @@ public class PlantaDAO extends BaseDAO {
             planta.tecnicaCorte(), fechaModificacion, usuarioId, planta.id());
     }
 
+    /** Reemplaza el conjunto de partes aprovechables de la planta. */
     public void reemplazarPartes(int plantaId, List<String> partes) throws SQLException {
         ejecutar("DELETE FROM PLANTA_PARTE WHERE ID_PLANTA=?", plantaId);
         for (String parte : partes) {
@@ -108,6 +117,7 @@ public class PlantaDAO extends BaseDAO {
         }
     }
 
+    /** Convierte una fila SQL y sus partes asociadas en una ficha de planta. */
     private PlantaFicha mapear(ResultSet result) throws SQLException {
         String partes = result.getString("PARTES");
         List<String> listaPartes = partes == null || partes.isEmpty()

@@ -1,5 +1,6 @@
 package modelo.diagnostico;
 
+/** Vista detallada de una solicitud, incluido su diagnóstico o evidencia pendiente. */
 public record DetalleSolicitudDiagnostico(
     int id,
     String codigo,

@@ -8,11 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 import modelo.comun.NotificacionFicha;
 
+/** Crea, consulta y actualiza avisos destinados a cuentas concretas. */
 public class NotificacionDAO extends BaseDAO {
+    /** Usa la conexión compartida por el servicio de notificaciones. */
     public NotificacionDAO(Connection connection) {
         super(connection);
     }
 
+    /** Obtiene las cuentas que deben recibir avisos de un rol. */
     public List<Integer> usuariosPorRol(String rol) throws SQLException {
         List<Integer> usuarios = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(
@@ -27,6 +30,7 @@ public class NotificacionDAO extends BaseDAO {
         return usuarios;
     }
 
+    /** Lista solo los avisos dirigidos al usuario solicitado. */
     public List<NotificacionFicha> listarParaUsuario(int usuarioId)
             throws SQLException {
         List<NotificacionFicha> notificaciones = new ArrayList<>();
@@ -49,6 +53,7 @@ public class NotificacionDAO extends BaseDAO {
         return notificaciones;
     }
 
+    /** Marca como leída una notificación solo si pertenece a esa cuenta. */
     public int marcarLeida(int notificacionId, int usuarioId,
             String fechaLectura) throws SQLException {
         return ejecutar(
@@ -57,6 +62,7 @@ public class NotificacionDAO extends BaseDAO {
             fechaLectura, notificacionId, usuarioId);
     }
 
+    /** Inserta un aviso asociado a la solicitud y a su destinatario. */
     public void insertar(int usuarioDestino, int solicitudId, String tipo,
             String mensaje, String fechaCreacion) throws SQLException {
         ejecutar(

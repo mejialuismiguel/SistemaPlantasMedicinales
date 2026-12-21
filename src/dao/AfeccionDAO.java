@@ -10,11 +10,14 @@ import modelo.catalogo.AfeccionOpcion;
 import modelo.catalogo.AfeccionFicha;
 import modelo.catalogo.PlantaOpcion;
 
+/** Ejecuta las consultas y escrituras SQL del catálogo de afecciones. */
 public class AfeccionDAO extends BaseDAO {
+    /** Reutiliza la conexión de la aplicación para todas las consultas. */
     public AfeccionDAO(Connection connection) {
         super(connection);
     }
 
+    /** Recupera todas las afecciones para llenar el catálogo. */
     public List<AfeccionFicha> listar() throws SQLException {
         String sql = "SELECT ID_AFECCION,CODIGO,NOMBRE,TIPO,SINTOMAS,"
             + "TRATAMIENTO_SUGERIDO FROM PLAGA_ENFERMEDAD ORDER BY ID_AFECCION";
@@ -28,6 +31,7 @@ public class AfeccionDAO extends BaseDAO {
         return afecciones;
     }
 
+    /** Busca afecciones vinculadas a la planta del lote que se diagnostica. */
     public List<AfeccionOpcion> listarPorPlanta(int plantaId)
             throws SQLException {
         String sql = "SELECT a.ID_AFECCION,a.NOMBRE,a.TIPO "
@@ -49,6 +53,7 @@ public class AfeccionDAO extends BaseDAO {
         return opciones;
     }
 
+    /** Comprueba que la afección elegida corresponda a esa planta. */
     public boolean estaAsociada(int plantaId, int afeccionId)
             throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
@@ -62,6 +67,7 @@ public class AfeccionDAO extends BaseDAO {
         }
     }
 
+    /** Busca coincidencias parciales de nombre sin distinguir mayúsculas. */
     public List<AfeccionFicha> buscarPorNombre(String filtro) throws SQLException {
         String sql = "SELECT ID_AFECCION,CODIGO,NOMBRE,TIPO,SINTOMAS,"
             + "TRATAMIENTO_SUGERIDO FROM PLAGA_ENFERMEDAD "
@@ -78,6 +84,7 @@ public class AfeccionDAO extends BaseDAO {
         return afecciones;
     }
 
+    /** Devuelve las plantas disponibles para asociar a una afección. */
     public List<PlantaOpcion> listarPlantas() throws SQLException {
         String sql = "SELECT ID_PLANTA,NOMBRE_COMUN FROM PLANTA_MEDICINAL "
             + "ORDER BY NOMBRE_COMUN,ID_PLANTA";
@@ -92,6 +99,7 @@ public class AfeccionDAO extends BaseDAO {
         return plantas;
     }
 
+    /** Busca el identificador de una afección por nombre y tipo. */
     public Integer buscarId(String nombre, String tipo) throws SQLException {
         String sql = "SELECT ID_AFECCION FROM PLAGA_ENFERMEDAD "
             + "WHERE NOMBRE=? COLLATE NOCASE AND TIPO=?";
@@ -104,10 +112,12 @@ public class AfeccionDAO extends BaseDAO {
         }
     }
 
+    /** Verifica que la planta todavía exista antes de crear la asociación. */
     public boolean existePlanta(int plantaId) throws SQLException {
         return existe("SELECT 1 FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?", plantaId);
     }
 
+    /** Evita repetir una asociación entre la misma planta y afección. */
     public boolean yaAsociada(int plantaId, String nombreAfeccion)
             throws SQLException {
         String sql = "SELECT 1 FROM PLANTA_AFECCION pa "
@@ -122,6 +132,7 @@ public class AfeccionDAO extends BaseDAO {
         }
     }
 
+    /** Calcula el próximo código legible para el catálogo. */
     public int siguienteCodigo() throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT COUNT(*) + 1 FROM PLAGA_ENFERMEDAD");
@@ -131,6 +142,7 @@ public class AfeccionDAO extends BaseDAO {
         }
     }
 
+    /** Inserta la información básica y devuelve el identificador creado. */
     public int insertar(AfeccionFicha afeccion, String codigo) throws SQLException {
         ejecutar(
             "INSERT INTO PLAGA_ENFERMEDAD(CODIGO,NOMBRE,TIPO,SINTOMAS,"
@@ -147,6 +159,7 @@ public class AfeccionDAO extends BaseDAO {
         }
     }
 
+    /** Registra la relación de muchos a muchos entre planta y afección. */
     public void asociar(int plantaId, int afeccionId) throws SQLException {
         ejecutar("INSERT INTO PLANTA_AFECCION(ID_PLANTA,ID_AFECCION) VALUES(?,?)",
             plantaId, afeccionId);
@@ -161,6 +174,7 @@ public class AfeccionDAO extends BaseDAO {
         }
     }
 
+    /** Convierte una fila SQL en los datos que utilizan las vistas y servicios. */
     private AfeccionFicha mapear(ResultSet result) throws SQLException {
         return new AfeccionFicha(
             result.getInt("ID_AFECCION"),

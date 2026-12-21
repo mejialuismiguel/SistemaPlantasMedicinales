@@ -8,4 +8,10 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-public abstract class PersonalTecnico extends Usuario {public boolean puedeGestionarCatalogo(){return true;}}
+/** Base común para los roles técnicos que trabajan con el catálogo. */
+public abstract class PersonalTecnico extends Usuario {
+    /** Agrupa la capacidad común de gestión de catálogo de los roles técnicos. */
+    public boolean puedeGestionarCatalogo() {
+        return true;
+    }
+}

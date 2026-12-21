@@ -27,10 +27,12 @@ public class GuiasJFrame extends JPanel {
     private final JPanel controles = new JPanel(new FlowLayout(FlowLayout.LEFT));
     private final JScrollPane scrollContenido = new JScrollPane(contenido);
 
+    /** Construye la pantalla de consulta de recomendaciones de cultivo. */
     public GuiasJFrame() {
         initComponents();
     }
 
+    /** Permite que el controlador reaccione a cambios de planta y consultas. */
     public void setAcciones(IntConsumer alSeleccionarPlanta, Runnable alConsultar) {
         selectorPlanta.addActionListener(evento -> {
             PlantaOpcion planta = plantaSeleccionada();
@@ -41,6 +43,7 @@ public class GuiasJFrame extends JPanel {
         consultar.addActionListener(evento -> alConsultar.run());
     }
 
+    /** Actualiza las plantas disponibles y deja un mensaje si no hay registros. */
     public void mostrarPlantas(List<PlantaOpcion> plantas) {
         selectorPlanta.removeAllItems();
         for (PlantaOpcion planta : plantas) {
@@ -53,14 +56,17 @@ public class GuiasJFrame extends JPanel {
         }
     }
 
+    /** Devuelve la planta que el usuario escogió en la lista. */
     public PlantaOpcion plantaSeleccionada() {
         return (PlantaOpcion) selectorPlanta.getSelectedItem();
     }
 
+    /** Devuelve el lote cuyo estado se debe revisar antes de cosechar. */
     public LoteEstadoOpcion loteSeleccionado() {
         return (LoteEstadoOpcion) selectorLote.getSelectedItem();
     }
 
+    /** Muestra el lote general y los lotes propios de la planta seleccionada. */
     public void mostrarLotes(List<LoteEstadoOpcion> lotes) {
         selectorLote.removeAllItems();
         selectorLote.addItem(
@@ -70,16 +76,19 @@ public class GuiasJFrame extends JPanel {
         }
     }
 
+    /** Despliega las recomendaciones preparadas por el controlador. */
     public void mostrarGuia(String texto) {
         contenido.setText(texto);
         contenido.setCaretPosition(0);
     }
 
+    /** Informa de una consulta fallida sin ocultar el mensaje recibido. */
     public void mostrarError(String mensaje) {
         JOptionPane.showMessageDialog(
             this, mensaje, "Cuidados y cosecha", JOptionPane.ERROR_MESSAGE);
     }
 
+    /** Acomoda selectores, guía y etiquetas en la pantalla. */
     private void initComponents() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));

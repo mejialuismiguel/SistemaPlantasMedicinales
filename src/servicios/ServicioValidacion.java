@@ -8,4 +8,10 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-public class ServicioValidacion {public List<String> validarEntidad(Validable entidad){return entidad.validar();}}
+/** Reenvía al contrato Validable las comprobaciones propias de cada entidad. */
+public class ServicioValidacion {
+    /** Ejecuta la misma validación sin conocer la clase concreta de la entidad. */
+    public List<String> validarEntidad(Validable entidad) {
+        return entidad.validar();
+    }
+}
