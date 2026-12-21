@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import modelo.comun.NotificacionFicha;
 
 public class NotificacionDAO extends BaseDAO {
     public NotificacionDAO(Connection connection) {
@@ -24,6 +25,36 @@ public class NotificacionDAO extends BaseDAO {
             }
         }
         return usuarios;
+    }
+
+    public List<NotificacionFicha> listarParaUsuario(int usuarioId)
+            throws SQLException {
+        List<NotificacionFicha> notificaciones = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT ID_NOTIFICACION,TIPO,MENSAJE,FECHA_CREACION,LEIDA "
+                + "FROM NOTIFICACION WHERE ID_USUARIO_DESTINO=? "
+                + "ORDER BY FECHA_CREACION DESC,ID_NOTIFICACION DESC")) {
+            statement.setInt(1, usuarioId);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    notificaciones.add(new NotificacionFicha(
+                        result.getInt("ID_NOTIFICACION"),
+                        result.getString("TIPO"),
+                        result.getString("MENSAJE"),
+                        result.getString("FECHA_CREACION"),
+                        result.getInt("LEIDA") != 0));
+                }
+            }
+        }
+        return notificaciones;
+    }
+
+    public int marcarLeida(int notificacionId, int usuarioId,
+            String fechaLectura) throws SQLException {
+        return ejecutar(
+            "UPDATE NOTIFICACION SET LEIDA=1,FECHA_LECTURA=? "
+            + "WHERE ID_NOTIFICACION=? AND ID_USUARIO_DESTINO=? AND LEIDA=0",
+            fechaLectura, notificacionId, usuarioId);
     }
 
     public void insertar(int usuarioDestino, int solicitudId, String tipo,
