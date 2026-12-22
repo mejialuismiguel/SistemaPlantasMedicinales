@@ -31,12 +31,11 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
         this(null, 0);
     }
 
-    /** Prepara el formulario y conecta el botón con el envío de la solicitud. */
+    /** Prepara el formulario para el envío de solicitudes. */
     public SolicitarDiagnosticoJFrame(Connection conexion, int agricultorId) {
         this.conexion = conexion;
         this.agricultorId = agricultorId;
         initComponents();
-        enviar.addActionListener(evento -> enviarSolicitud());
     }
 
     /**
@@ -87,7 +86,7 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
             fotografias));
     }
 
-    private void enviarSolicitud() {
+    private void enviarActionPerformed(java.awt.event.ActionEvent evento) {
         try {
             List<LoteFicha> lotes = listarLotesPropios();
             if (lotes.isEmpty()) {
@@ -348,6 +347,11 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
 
         botones.setLayout(new java.awt.FlowLayout());
         enviar.setText("Enviar solicitud (CU-09)");
+        enviar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                enviarActionPerformed(evento);
+            }
+        });
         botones.add(enviar);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

@@ -25,13 +25,11 @@ public class PlagasJFrame extends JPanel {
         this(null);
     }
 
-    /** Prepara el formulario y conecta sus botones con las operaciones SQL. */
+    /** Prepara el formulario y carga el catálogo cuando hay conexión. */
     public PlagasJFrame(Connection conexion) {
         this.conexion = conexion;
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        registrar.addActionListener(evento -> registrarAfeccion());
-        consultar.addActionListener(evento -> consultarAfecciones());
         if (conexion != null) {
             try {
                 cargarAfecciones();
@@ -73,7 +71,8 @@ public class PlagasJFrame extends JPanel {
         mostrarAfecciones(afecciones);
     }
 
-    private void registrarAfeccion() {
+    private void registrarActionPerformed(
+            java.awt.event.ActionEvent evento) {
         try {
             List<PlantaOpcion> plantas = listarPlantas();
             if (plantas.isEmpty()) {
@@ -94,7 +93,8 @@ public class PlagasJFrame extends JPanel {
         }
     }
 
-    private void consultarAfecciones() {
+    private void consultarActionPerformed(
+            java.awt.event.ActionEvent evento) {
         Optional<String> filtro = solicitarFiltro();
         if (filtro.isEmpty()) {
             return;
@@ -365,8 +365,18 @@ public class PlagasJFrame extends JPanel {
 
         botones.setLayout(new java.awt.FlowLayout());
         registrar.setText("Registrar plaga/enfermedad (CU-03)");
+        registrar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                registrarActionPerformed(evento);
+            }
+        });
         botones.add(registrar);
         consultar.setText("Consultar catálogo (CU-04)");
+        consultar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                consultarActionPerformed(evento);
+            }
+        });
         botones.add(consultar);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

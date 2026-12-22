@@ -14,8 +14,6 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
     /** Crea el formulario e inicializa el ajuste de texto. */
     public ResponderSolicitudJPanel() {
         initComponents();
-        aceptar.addActionListener(evento -> accionAceptar.run());
-        cancelar.addActionListener(evento -> accionCancelar.run());
     }
 
     @Override
@@ -32,6 +30,14 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
     /** Devuelve el comentario opcional que acompañará a las fotografías. */
     public String comentarioIngresado() {
         return areaComentario.getText();
+    }
+
+    private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
+        accionAceptar.run();
+    }
+
+    private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
+        accionCancelar.run();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -78,8 +84,18 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
         aceptar.setText("Aceptar");
+        aceptar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                aceptarActionPerformed(evento);
+            }
+        });
         botonesFormulario.add(aceptar);
         cancelar.setText("Cancelar");
+        cancelar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                cancelarActionPerformed(evento);
+            }
+        });
         botonesFormulario.add(cancelar);
         add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

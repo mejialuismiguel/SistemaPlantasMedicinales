@@ -17,13 +17,20 @@
     <Component class="javax.swing.JLabel" name="etiquetaPlanta">
      <Properties><Property name="text" type="java.lang.String" value="Planta"/></Properties>
     </Component>
-    <Component class="javax.swing.JComboBox" name="selectorPlanta"/>
+    <Component class="javax.swing.JComboBox" name="selectorPlanta">
+     <Events>
+      <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="selectorPlantaActionPerformed"/>
+     </Events>
+    </Component>
     <Component class="javax.swing.JLabel" name="etiquetaLote">
      <Properties><Property name="text" type="java.lang.String" value="Lote para revisar cosecha"/></Properties>
     </Component>
     <Component class="javax.swing.JComboBox" name="selectorLote"/>
     <Component class="javax.swing.JButton" name="consultar">
      <Properties><Property name="text" type="java.lang.String" value="Consultar cuidados y cosecha (CU-07 / CU-08)"/></Properties>
+     <Events>
+      <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="consultarActionPerformed"/>
+     </Events>
     </Component>
    </SubComponents>
   </Container>

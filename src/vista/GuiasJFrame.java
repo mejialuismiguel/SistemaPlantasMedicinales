@@ -20,13 +20,11 @@ public class GuiasJFrame extends JPanel {
         this(null, 0);
     }
 
-    /** Construye la pantalla y conecta sus controles con las consultas SQL. */
+    /** Construye la pantalla y carga las plantas cuando hay conexión. */
     public GuiasJFrame(Connection conexion, int agricultorId) {
         this.conexion = conexion;
         this.agricultorId = agricultorId;
         initComponents();
-        selectorPlanta.addActionListener(evento -> cargarLotes());
-        consultar.addActionListener(evento -> consultarGuia());
         if (conexion != null) {
             try {
                 cargarPlantas();
@@ -91,7 +89,8 @@ public class GuiasJFrame extends JPanel {
         mostrarPlantas(plantas);
     }
 
-    private void cargarLotes() {
+    private void selectorPlantaActionPerformed(
+            java.awt.event.ActionEvent evento) {
         PlantaOpcion planta = plantaSeleccionada();
         if (planta == null || conexion == null) {
             return;
@@ -119,7 +118,8 @@ public class GuiasJFrame extends JPanel {
         }
     }
 
-    private void consultarGuia() {
+    private void consultarActionPerformed(
+            java.awt.event.ActionEvent evento) {
         PlantaOpcion seleccionada = plantaSeleccionada();
         if (seleccionada == null) {
             mostrarError("Seleccione una planta");
@@ -199,6 +199,13 @@ public class GuiasJFrame extends JPanel {
 
         etiquetaPlanta.setText("Planta");
         controles.add(etiquetaPlanta);
+        selectorPlanta.addActionListener(
+            new java.awt.event.ActionListener() {
+                public void actionPerformed(
+                        java.awt.event.ActionEvent evento) {
+                    selectorPlantaActionPerformed(evento);
+                }
+            });
         controles.add(selectorPlanta);
 
         etiquetaLote.setText("Lote para revisar cosecha");
@@ -206,6 +213,11 @@ public class GuiasJFrame extends JPanel {
         controles.add(selectorLote);
 
         consultar.setText("Consultar cuidados y cosecha (CU-07 / CU-08)");
+        consultar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                consultarActionPerformed(evento);
+            }
+        });
         controles.add(consultar);
         add(controles, java.awt.BorderLayout.NORTH);
 

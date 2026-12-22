@@ -60,9 +60,15 @@
    <SubComponents>
     <Component class="javax.swing.JButton" name="aceptar">
      <Properties><Property name="text" type="java.lang.String" value="Aceptar"/></Properties>
+     <Events>
+      <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="aceptarActionPerformed"/>
+     </Events>
     </Component>
     <Component class="javax.swing.JButton" name="cancelar">
      <Properties><Property name="text" type="java.lang.String" value="Cancelar"/></Properties>
+     <Events>
+      <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cancelarActionPerformed"/>
+     </Events>
     </Component>
    </SubComponents>
   </Container>

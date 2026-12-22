@@ -34,13 +34,12 @@ public class AvancesJFrame extends JPanel {
         this(null, 0);
     }
 
-    /** Prepara la tabla y conecta el botón con el registro del avance. */
+    /** Prepara la tabla y carga los avances cuando existe una conexión. */
     public AvancesJFrame(Connection conexion, int agricultorId) {
         this.conexion = conexion;
         this.agricultorId = agricultorId;
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        registrar.addActionListener(evento -> registrarAvance());
         if (conexion != null) {
             try {
                 cargarAvances();
@@ -79,7 +78,8 @@ public class AvancesJFrame extends JPanel {
         }
     }
 
-    private void registrarAvance() {
+    private void registrarActionPerformed(
+            java.awt.event.ActionEvent evento) {
         try {
             List<LoteFicha> lotes = listarLotesPropios();
             if (lotes.isEmpty()) {
@@ -424,6 +424,11 @@ public class AvancesJFrame extends JPanel {
 
         botones.setLayout(new java.awt.FlowLayout());
         registrar.setText("Registrar avance (CU-06)");
+        registrar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                registrarActionPerformed(evento);
+            }
+        });
         botones.add(registrar);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

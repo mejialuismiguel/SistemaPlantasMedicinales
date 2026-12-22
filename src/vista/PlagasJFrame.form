@@ -39,9 +39,15 @@
    <SubComponents>
     <Component class="javax.swing.JButton" name="registrar">
      <Properties><Property name="text" type="java.lang.String" value="Registrar plaga/enfermedad (CU-03)"/></Properties>
+     <Events>
+      <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="registrarActionPerformed"/>
+     </Events>
     </Component>
     <Component class="javax.swing.JButton" name="consultar">
      <Properties><Property name="text" type="java.lang.String" value="Consultar catálogo (CU-04)"/></Properties>
+     <Events>
+      <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="consultarActionPerformed"/>
+     </Events>
     </Component>
    </SubComponents>
   </Container>

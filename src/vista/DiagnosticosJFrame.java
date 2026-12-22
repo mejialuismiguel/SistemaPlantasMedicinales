@@ -27,15 +27,12 @@ public class DiagnosticosJFrame extends JPanel {
         this(null, 0);
     }
 
-    /** Prepara la bandeja y conecta sus botones con las operaciones SQL. */
+    /** Prepara la bandeja y carga solicitudes cuando existe una conexión. */
     public DiagnosticosJFrame(Connection conexion, int agronomoId) {
         this.conexion = conexion;
         this.agronomoId = agronomoId;
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        evaluar.addActionListener(evento -> evaluarSeleccionada());
-        solicitarEvidencia.addActionListener(
-            evento -> pedirEvidenciaSeleccionada());
         if (conexion != null) {
             try {
                 cargarSolicitudes();
@@ -77,7 +74,8 @@ public class DiagnosticosJFrame extends JPanel {
         mostrarSolicitudes(solicitudes);
     }
 
-    private void evaluarSeleccionada() {
+    private void evaluarActionPerformed(
+            java.awt.event.ActionEvent evento) {
         OptionalInt seleccion = solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -111,7 +109,8 @@ public class DiagnosticosJFrame extends JPanel {
         }
     }
 
-    private void pedirEvidenciaSeleccionada() {
+    private void solicitarEvidenciaActionPerformed(
+            java.awt.event.ActionEvent evento) {
         OptionalInt seleccion = solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -445,8 +444,20 @@ public class DiagnosticosJFrame extends JPanel {
 
         botones.setLayout(new java.awt.FlowLayout());
         evaluar.setText("Evaluar y emitir (CU-10)");
+        evaluar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                evaluarActionPerformed(evento);
+            }
+        });
         botones.add(evaluar);
         solicitarEvidencia.setText("Solicitar más evidencia (CU-11)");
+        solicitarEvidencia.addActionListener(
+            new java.awt.event.ActionListener() {
+                public void actionPerformed(
+                        java.awt.event.ActionEvent evento) {
+                    solicitarEvidenciaActionPerformed(evento);
+                }
+            });
         botones.add(solicitarEvidencia);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

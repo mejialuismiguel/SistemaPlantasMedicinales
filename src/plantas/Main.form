@@ -12,6 +12,9 @@
  <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
  <SubComponents>
   <Container class="javax.swing.JTabbedPane" name="tabs">
+   <Events>
+    <EventHandler event="stateChanged" listener="javax.swing.event.ChangeListener" parameters="javax.swing.event.ChangeEvent" handler="tabsStateChanged"/>
+   </Events>
    <Constraints>
     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
      <BorderConstraints direction="Center"/>
@@ -125,6 +128,9 @@
      <Properties>
       <Property name="text" type="java.lang.String" value="Cambiar de usuario"/>
      </Properties>
+     <Events>
+      <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cambiarUsuarioActionPerformed"/>
+     </Events>
     </Component>
    </SubComponents>
   </Container>

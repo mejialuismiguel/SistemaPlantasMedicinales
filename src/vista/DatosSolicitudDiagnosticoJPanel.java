@@ -16,8 +16,6 @@ public class DatosSolicitudDiagnosticoJPanel extends JPanel
     /** Crea el formulario e inicia el área de síntomas con ajuste de línea. */
     public DatosSolicitudDiagnosticoJPanel() {
         initComponents();
-        aceptar.addActionListener(evento -> accionAceptar.run());
-        cancelar.addActionListener(evento -> accionCancelar.run());
     }
 
     @Override
@@ -42,6 +40,14 @@ public class DatosSolicitudDiagnosticoJPanel extends JPanel
     /** Devuelve los síntomas para que el formulario principal los valide. */
     public String sintomasIngresados() {
         return areaSintomas.getText();
+    }
+
+    private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
+        accionAceptar.run();
+    }
+
+    private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
+        accionCancelar.run();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -91,8 +97,18 @@ public class DatosSolicitudDiagnosticoJPanel extends JPanel
         panelBotonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
         aceptar.setText("Aceptar");
+        aceptar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                aceptarActionPerformed(evento);
+            }
+        });
         panelBotonesFormulario.add(aceptar);
         cancelar.setText("Cancelar");
+        cancelar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                cancelarActionPerformed(evento);
+            }
+        });
         panelBotonesFormulario.add(cancelar);
         panelAyuda.add(panelBotonesFormulario);
         add(panelAyuda, java.awt.BorderLayout.SOUTH);

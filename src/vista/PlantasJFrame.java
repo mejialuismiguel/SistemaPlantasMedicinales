@@ -29,21 +29,12 @@ public class PlantasJFrame extends JPanel {
         this(null, 0);
     }
 
-    /** Prepara el catálogo y conecta sus botones con las operaciones de planta. */
+    /** Prepara el catálogo y lo carga cuando existe una conexión. */
     public PlantasJFrame(Connection conexion, int usuarioId) {
         this.conexion = conexion;
         this.usuarioId = usuarioId;
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        registrar.addActionListener(evento -> registrarPlanta());
-        modificar.addActionListener(evento -> {
-            Integer id = idSeleccionado();
-            if (id == null) {
-                mostrarError("Seleccione una planta");
-                return;
-            }
-            modificarPlanta(id);
-        });
         if (conexion != null) {
             try {
                 cargarPlantas();
@@ -108,7 +99,8 @@ public class PlantasJFrame extends JPanel {
         mostrarPlantas(plantas);
     }
 
-    private void registrarPlanta() {
+    private void registrarActionPerformed(
+            java.awt.event.ActionEvent evento) {
         Optional<PlantaFicha> solicitada = solicitarFicha(null);
         if (solicitada.isEmpty()) {
             return;
@@ -133,6 +125,16 @@ public class PlantasJFrame extends JPanel {
                 ? "No se pudo registrar la ficha de planta"
                 : error.getMessage());
         }
+    }
+
+    private void modificarActionPerformed(
+            java.awt.event.ActionEvent evento) {
+        Integer id = idSeleccionado();
+        if (id == null) {
+            mostrarError("Seleccione una planta");
+            return;
+        }
+        modificarPlanta(id);
     }
 
     private void modificarPlanta(int id) {
@@ -478,8 +480,18 @@ public class PlantasJFrame extends JPanel {
 
         botones.setLayout(new java.awt.FlowLayout());
         registrar.setText("Registrar ficha (CU-01)");
+        registrar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                registrarActionPerformed(evento);
+            }
+        });
         botones.add(registrar);
         modificar.setText("Modificar ficha (CU-02)");
+        modificar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                modificarActionPerformed(evento);
+            }
+        });
         botones.add(modificar);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

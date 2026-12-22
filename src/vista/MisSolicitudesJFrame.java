@@ -35,14 +35,12 @@ public class MisSolicitudesJFrame extends JPanel {
         this(null, 0);
     }
 
-    /** Prepara la bandeja y conecta sus botones con las operaciones SQL. */
+    /** Prepara la bandeja y carga solicitudes cuando existe una conexión. */
     public MisSolicitudesJFrame(Connection conexion, int agricultorId) {
         this.conexion = conexion;
         this.agricultorId = agricultorId;
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        verEstado.addActionListener(evento -> verEstadoSeleccionado());
-        responder.addActionListener(evento -> responderEvidenciaSeleccionada());
         if (conexion != null) {
             try {
                 cargarSolicitudes();
@@ -86,7 +84,8 @@ public class MisSolicitudesJFrame extends JPanel {
         mostrarSolicitudes(solicitudes);
     }
 
-    private void verEstadoSeleccionado() {
+    private void verEstadoActionPerformed(
+            java.awt.event.ActionEvent evento) {
         OptionalInt seleccion = solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -106,7 +105,8 @@ public class MisSolicitudesJFrame extends JPanel {
         }
     }
 
-    private void responderEvidenciaSeleccionada() {
+    private void responderActionPerformed(
+            java.awt.event.ActionEvent evento) {
         OptionalInt seleccion = solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -461,8 +461,18 @@ public class MisSolicitudesJFrame extends JPanel {
 
         botones.setLayout(new java.awt.FlowLayout());
         verEstado.setText("Ver estado / resultado (CU-12)");
+        verEstado.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                verEstadoActionPerformed(evento);
+            }
+        });
         botones.add(verEstado);
         responder.setText("Responder evidencia (CU-12)");
+        responder.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                responderActionPerformed(evento);
+            }
+        });
         botones.add(responder);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

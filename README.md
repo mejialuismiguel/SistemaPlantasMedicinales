@@ -82,6 +82,16 @@ esta versión de aprendizaje, cada formulario contiene las acciones de sus
 botones y el acceso JDBC directo. Consulta los documentos de requisitos y
 modelo antes de ampliar estos flujos.
 
+### Seguir una acción desde el diseñador
+
+En NetBeans, haz doble clic en un botón del formulario para abrir su método
+`...ActionPerformed`. El archivo `.form` conserva la asociación entre el
+control y ese método; al ejecutarse, el evento muestra el flujo de la acción.
+Los métodos auxiliares del mismo formulario se usan para tareas concretas como
+consultar, validar o guardar datos. En los paneles modales reutilizables,
+Aceptar y Cancelar notifican al formulario que los abrió; allí continúa la
+operación principal.
+
 ## Limitaciones conocidas
 
 - El inicio de sesión y la creación inicial de cuentas todavía usan diálogos

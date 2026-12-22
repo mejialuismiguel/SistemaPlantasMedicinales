@@ -25,13 +25,12 @@ public class LotesJFrame extends JPanel {
         this(null, 0);
     }
 
-    /** Prepara la vista y conecta el botón con el registro del lote. */
+    /** Prepara la vista y carga los lotes cuando existe una conexión. */
     public LotesJFrame(Connection conexion, int agricultorId) {
         this.conexion = conexion;
         this.agricultorId = agricultorId;
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        registrar.addActionListener(evento -> registrarLote());
         if (conexion != null) {
             try {
                 cargarLotes();
@@ -73,7 +72,8 @@ public class LotesJFrame extends JPanel {
     }
 
     /** Valida los datos y registra el lote dentro de una transacción. */
-    private void registrarLote() {
+    private void registrarActionPerformed(
+            java.awt.event.ActionEvent evento) {
         try {
             List<PlantaOpcion> plantas = listarPlantas();
             if (plantas.isEmpty()) {
@@ -264,6 +264,11 @@ public class LotesJFrame extends JPanel {
 
         botones.setLayout(new java.awt.FlowLayout());
         registrar.setText("Registrar lote (CU-05)");
+        registrar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                registrarActionPerformed(evento);
+            }
+        });
         botones.add(registrar);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

@@ -40,9 +40,15 @@
    <SubComponents>
     <Component class="javax.swing.JButton" name="verEstado">
      <Properties><Property name="text" type="java.lang.String" value="Ver estado / resultado (CU-12)"/></Properties>
+     <Events>
+      <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="verEstadoActionPerformed"/>
+     </Events>
     </Component>
     <Component class="javax.swing.JButton" name="responder">
      <Properties><Property name="text" type="java.lang.String" value="Responder evidencia (CU-12)"/></Properties>
+     <Events>
+      <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="responderActionPerformed"/>
+     </Events>
     </Component>
    </SubComponents>
   </Container>

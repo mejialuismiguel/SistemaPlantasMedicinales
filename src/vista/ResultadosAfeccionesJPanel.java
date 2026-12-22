@@ -15,7 +15,6 @@ public class ResultadosAfeccionesJPanel extends JPanel
     public ResultadosAfeccionesJPanel() {
         initComponents();
         modelo = (DefaultTableModel) tablaResultados.getModel();
-        cerrar.addActionListener(evento -> accionCerrar.run());
     }
 
     @Override
@@ -32,6 +31,10 @@ public class ResultadosAfeccionesJPanel extends JPanel
                 afeccion.sintomas(), afeccion.tratamiento()
             });
         }
+    }
+
+    private void cerrarActionPerformed(java.awt.event.ActionEvent evento) {
+        accionCerrar.run();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -67,6 +70,11 @@ public class ResultadosAfeccionesJPanel extends JPanel
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
         cerrar.setText("Cerrar");
+        cerrar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                cerrarActionPerformed(evento);
+            }
+        });
         botonesFormulario.add(cerrar);
         add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

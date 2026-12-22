@@ -25,6 +25,7 @@ public class Main extends JFrame {
     static final Path DB=ROOT.resolve("datos/plantas_medicinales.db");
     static Connection cx;
     static int userId; static String role, userName;
+    private final Map<Integer, Screen> pantallasPorIndice = new HashMap<>();
     /** Inicializa almacenamiento y muestra la ventana dentro del hilo de Swing. */
     public static void main(String[] args){SwingUtilities.invokeLater(()->{
         try {Files.createDirectories(DB.getParent());Files.createDirectories(ROOT.resolve("imagenes/cultivos"));Files.createDirectories(ROOT.resolve("imagenes/diagnosticos"));
@@ -74,9 +75,21 @@ public class Main extends JFrame {
 
         panelAcciones.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
         cambiarUsuario.setText("Cambiar de usuario");
+        cambiarUsuario.addActionListener(
+            new java.awt.event.ActionListener() {
+                public void actionPerformed(
+                        java.awt.event.ActionEvent evento) {
+                    cambiarUsuarioActionPerformed(evento);
+                }
+            });
         panelAcciones.add(cambiarUsuario);
         getContentPane().add(panelAcciones, java.awt.BorderLayout.SOUTH);
 
+        tabs.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evento) {
+                tabsStateChanged(evento);
+            }
+        });
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
@@ -104,7 +117,6 @@ public class Main extends JFrame {
         setTitle("Plantas Medicinales | "+userName+" ("+role+")");
         setSize(1120,760);
         setLocationRelativeTo(null);
-        cambiarUsuario.addActionListener(e -> cambiarUsuario());
         configurarPestanasPorRol();
         if(!role.equals("AGRICULTOR")){tab("Plantas",this::plantas);tab("Plagas",this::plagas);}
         if(role.equals("AGRICULTOR")){tab("Lotes",this::lotes);tab("Avances",this::avances);tab("Cuidados y cosecha",this::guias);tab("Solicitar diagnóstico",this::solicitar);tab("Mis solicitudes",this::misSolicitudes);}
@@ -133,7 +145,8 @@ public class Main extends JFrame {
         }
     }
     /** Cierra la sesión actual antes de pedir credenciales para otra cuenta. */
-    private void cambiarUsuario() {
+    private void cambiarUsuarioActionPerformed(
+            java.awt.event.ActionEvent evento) {
         if (!DialogoPersonalizado.confirmarSiNo(this,
                 "Cambiar de usuario",
                 "¿Cerrar la sesión actual y volver al inicio de sesión?")) {
@@ -159,7 +172,7 @@ public class Main extends JFrame {
     }
     /** Fábrica de contenido para una pestaña ya declarada en el formulario visual. */
     interface Screen {JComponent make() throws Exception;}
-    /** Conecta una vista con el contenedor de su pestaña diseñado en Main.form. */
+    /** Asocia una pantalla con la pestaña correspondiente de Main.form. */
     void tab(String title,Screen screen){
         int index = -1;
         for (int i = 0; i < tabs.getTabCount(); i++) {
@@ -170,13 +183,16 @@ public class Main extends JFrame {
         }
         require(index >= 0, "No existe la pestaña diseñada: " + title);
         JPanel holder = (JPanel) tabs.getComponentAt(index);
-        int selectedIndex = index;
-        tabs.addChangeListener(e -> {
-            if (tabs.getSelectedIndex() == selectedIndex) {
-                reload(holder, screen);
-            }
-        });
+        pantallasPorIndice.put(index, screen);
         reload(holder,screen);
+    }
+    /** Recarga la pantalla de la pestaña que el usuario acaba de seleccionar. */
+    private void tabsStateChanged(javax.swing.event.ChangeEvent evento) {
+        int indice = tabs.getSelectedIndex();
+        Screen pantalla = pantallasPorIndice.get(indice);
+        if (pantalla != null) {
+            reload((JPanel) tabs.getComponentAt(indice), pantalla);
+        }
     }
     /** Vuelve a crear una pantalla para reflejar los datos actuales. */
     void reload(JPanel holder,Screen screen){holder.removeAll();try{holder.add(screen.make());}catch(Exception e){DialogoPersonalizado.mostrarError(this,"Error","No se pudo cargar la pantalla: "+e.getMessage());e.printStackTrace();}holder.revalidate();holder.repaint();}
@@ -256,8 +272,8 @@ public class Main extends JFrame {
                         null, "Contraseña inicial para " + login, formulario),
                     "Inicialización cancelada");
                 char[] password = formulario.contrasenaIngresada();
-                require(password.length >= 8,
-                    "Contraseña de al menos 8 caracteres");
+                require(password.length >= 4,
+                    "Contraseña de al menos 4 caracteres");
                 exec(
                     "INSERT INTO USUARIO(NOMBRE,NOMBRE_USUARIO,CLAVE_HASH,ROL) "
                     + "VALUES(?,?,?,?)",

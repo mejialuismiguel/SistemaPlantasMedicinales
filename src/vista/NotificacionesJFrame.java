@@ -27,16 +27,13 @@ public class NotificacionesJFrame extends JPanel {
         this(null, 0, null);
     }
 
-    /** Prepara la bandeja y conecta sus consultas y acciones con la base. */
+    /** Prepara la bandeja y carga avisos cuando existe una conexión. */
     public NotificacionesJFrame(Connection conexion, int usuarioId, String rol) {
         this.conexion = conexion;
         this.usuarioId = usuarioId;
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        tabla.getSelectionModel().addListSelectionListener(
-            this::seleccionCambiada);
         configurarRol(rol);
-        marcarLeida.addActionListener(evento -> marcarComoLeida());
         if (conexion != null) {
             try {
                 cargarNotificaciones();
@@ -122,7 +119,8 @@ public class NotificacionesJFrame extends JPanel {
     }
 
     /** Valida la selección y actualiza su estado directamente en la base. */
-    private void marcarComoLeida() {
+    private void marcarLeidaActionPerformed(
+            java.awt.event.ActionEvent evento) {
         OptionalInt seleccion = notificacionSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -211,18 +209,29 @@ public class NotificacionesJFrame extends JPanel {
         tabla.setAutoCreateRowSorter(true);
         tabla.setSelectionMode(
             javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tabla.getSelectionModel().addListSelectionListener(
+            new javax.swing.event.ListSelectionListener() {
+                public void valueChanged(ListSelectionEvent evento) {
+                    tablaValueChanged(evento);
+                }
+            });
         scrollTabla.setViewportView(tabla);
         add(scrollTabla, java.awt.BorderLayout.CENTER);
 
         botones.setLayout(new java.awt.FlowLayout());
         marcarLeida.setText("Marcar como leída");
         marcarLeida.setEnabled(false);
+        marcarLeida.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                marcarLeidaActionPerformed(evento);
+            }
+        });
         botones.add(marcarLeida);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     /** Actualiza la disponibilidad del botón cuando cambia la selección. */
-    private void seleccionCambiada(ListSelectionEvent evento) {
+    private void tablaValueChanged(ListSelectionEvent evento) {
         if (!evento.getValueIsAdjusting()) {
             actualizarAccion();
         }

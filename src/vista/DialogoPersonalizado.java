@@ -138,13 +138,29 @@ public final class DialogoPersonalizado extends JDialog {
 
         botones.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
         aceptar.setText("Aceptar");
-        aceptar.addActionListener(evento -> terminar(resultadoAceptar));
+        aceptar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                aceptarActionPerformed(evento);
+            }
+        });
         botones.add(aceptar);
         cancelar.setText("Cancelar");
-        cancelar.addActionListener(evento -> terminar(resultadoCancelar));
+        cancelar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evento) {
+                cancelarActionPerformed(evento);
+            }
+        });
         botones.add(cancelar);
         getContentPane().add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
+        terminar(resultadoAceptar);
+    }
+
+    private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
+        terminar(resultadoCancelar);
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton aceptar;
