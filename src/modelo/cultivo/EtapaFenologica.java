@@ -1,7 +1,6 @@
 package modelo.cultivo;
 import java.util.*;
 import java.time.*;
-import interfaces.Validable;
 import enums.*;
 import modelo.usuario.*;
 import modelo.catalogo.*;

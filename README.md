@@ -69,8 +69,6 @@ flujo las requiere.
 
 - `src/vista`: formularios Swing; sus eventos validan datos y ejecutan las
   consultas y escrituras SQL de cada flujo.
-- `src/servicios`: contiene `ServicioValidacion`, un ejemplo académico de
-  interfaz y polimorfismo que no participa en los flujos principales.
 - `src/modelo`: entidades y tipos de transferencia de datos.
 - `src/conexion`: conexión JDBC.
 - `src/plantas/Main.java`: inicio, autenticación, navegación por rol y montaje
