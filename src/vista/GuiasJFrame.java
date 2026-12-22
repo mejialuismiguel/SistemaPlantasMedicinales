@@ -1,27 +1,40 @@
 package vista;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.IntConsumer;
 import javax.swing.JPanel;
 import modelo.catalogo.PlantaOpcion;
 import modelo.cultivo.LoteEstadoOpcion;
 
 /** Vista para consultar los cuidados de una planta y la etapa de un lote. */
 public class GuiasJFrame extends JPanel {
-    /** Construye la pantalla de consulta de recomendaciones de cultivo. */
+    private final Connection conexion;
+    private final int agricultorId;
+
+    /** Constructor que utiliza el diseñador de NetBeans. */
     public GuiasJFrame() {
-        initComponents();
+        this(null, 0);
     }
 
-    /** Permite que el controlador reaccione a cambios de planta y consultas. */
-    public void setAcciones(IntConsumer alSeleccionarPlanta, Runnable alConsultar) {
-        selectorPlanta.addActionListener(evento -> {
-            PlantaOpcion planta = plantaSeleccionada();
-            if (planta != null) {
-                alSeleccionarPlanta.accept(planta.id());
+    /** Construye la pantalla y conecta sus controles con las consultas SQL. */
+    public GuiasJFrame(Connection conexion, int agricultorId) {
+        this.conexion = conexion;
+        this.agricultorId = agricultorId;
+        initComponents();
+        selectorPlanta.addActionListener(evento -> cargarLotes());
+        consultar.addActionListener(evento -> consultarGuia());
+        if (conexion != null) {
+            try {
+                cargarPlantas();
+            } catch (SQLException error) {
+                mostrarError("No se pudieron cargar las plantas: "
+                    + error.getMessage());
             }
-        });
-        consultar.addActionListener(evento -> alConsultar.run());
+        }
     }
 
     /** Actualiza las plantas disponibles y deja un mensaje si no hay registros. */
@@ -57,10 +70,107 @@ public class GuiasJFrame extends JPanel {
         }
     }
 
-    /** Despliega las recomendaciones preparadas por el controlador. */
+    /** Despliega las recomendaciones consultadas por este formulario. */
     public void mostrarGuia(String texto) {
         contenido.setText(texto);
         contenido.setCaretPosition(0);
+    }
+
+    private void cargarPlantas() throws SQLException {
+        List<PlantaOpcion> plantas = new ArrayList<>();
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+                "SELECT ID_PLANTA,NOMBRE_COMUN FROM PLANTA_MEDICINAL "
+                + "ORDER BY NOMBRE_COMUN,ID_PLANTA");
+             ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                plantas.add(new PlantaOpcion(
+                    resultado.getInt("ID_PLANTA"),
+                    resultado.getString("NOMBRE_COMUN")));
+            }
+        }
+        mostrarPlantas(plantas);
+    }
+
+    private void cargarLotes() {
+        PlantaOpcion planta = plantaSeleccionada();
+        if (planta == null || conexion == null) {
+            return;
+        }
+        List<LoteEstadoOpcion> lotes = new ArrayList<>();
+        String consulta = "SELECT l.ID_LOTE,l.NOMBRE,e.CODIGO "
+            + "FROM LOTE_SIEMBRA l LEFT JOIN ETAPA_FENOLOGICA e "
+            + "ON e.ID_ETAPA=l.ID_ETAPA_ACTUAL "
+            + "WHERE l.ID_PLANTA=? AND l.ID_AGRICULTOR=? ORDER BY l.ID_LOTE";
+        try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            sentencia.setInt(1, planta.id());
+            sentencia.setInt(2, agricultorId);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    lotes.add(new LoteEstadoOpcion(
+                        resultado.getInt("ID_LOTE"),
+                        resultado.getString("NOMBRE"),
+                        resultado.getString("CODIGO")));
+                }
+            }
+            mostrarLotes(lotes);
+        } catch (SQLException error) {
+            mostrarError("No se pudieron cargar los lotes: "
+                + error.getMessage());
+        }
+    }
+
+    private void consultarGuia() {
+        PlantaOpcion seleccionada = plantaSeleccionada();
+        if (seleccionada == null) {
+            mostrarError("Seleccione una planta");
+            return;
+        }
+        String consulta = "SELECT NOMBRE_COMUN,RIEGO,LUZ_SOLAR,TIPO_SUELO,"
+            + "EPOCA_COSECHA,HORARIO_COSECHA,TECNICA_CORTE "
+            + "FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?";
+        try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            sentencia.setInt(1, seleccionada.id());
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                if (!resultado.next()) {
+                    mostrarError("La planta seleccionada ya no existe");
+                    return;
+                }
+                StringBuilder texto = new StringBuilder()
+                    .append("Planta: ").append(resultado.getString("NOMBRE_COMUN"))
+                    .append('\n')
+                    .append("Riego: ").append(resultado.getString("RIEGO"))
+                    .append('\n')
+                    .append("Luz: ").append(resultado.getString("LUZ_SOLAR"))
+                    .append('\n')
+                    .append("Suelo: ").append(resultado.getString("TIPO_SUELO"))
+                    .append('\n')
+                    .append("Época de cosecha: ")
+                    .append(resultado.getString("EPOCA_COSECHA"))
+                    .append('\n')
+                    .append("Horario de cosecha: ")
+                    .append(resultado.getString("HORARIO_COSECHA"))
+                    .append('\n')
+                    .append("Técnica de corte: ")
+                    .append(resultado.getString("TECNICA_CORTE"));
+                agregarAvisoCosecha(texto);
+                mostrarGuia(texto.toString());
+            }
+        } catch (SQLException error) {
+            mostrarError("No se pudo consultar la guía: "
+                + error.getMessage());
+        }
+    }
+
+    private void agregarAvisoCosecha(StringBuilder texto) {
+        LoteEstadoOpcion lote = loteSeleccionado();
+        if (lote != null && lote.id() > 0
+                && !"COSECHA".equals(lote.codigoEtapa())) {
+            texto.append("\n\nEl lote ").append(lote.nombre())
+                .append(" aún no está en la etapa de cosecha (etapa actual: ")
+                .append(lote.codigoEtapa() == null
+                    ? "sin avances registrados" : lote.codigoEtapa())
+                .append(").");
+        }
     }
 
     /** Informa de una consulta fallida sin ocultar el mensaje recibido. */

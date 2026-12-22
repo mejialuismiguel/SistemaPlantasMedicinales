@@ -7,8 +7,7 @@ import modelo.catalogo.PlantaOpcion;
 
 /**
  * Panel visual usado como contenido del modal de registro de lotes.
- * Solo recoge datos: la vista principal crea la ficha y el controlador decide
- * si se guarda.
+ * Solo recoge datos; la vista principal los valida y registra al confirmar.
  */
 public class RegistrarLoteJPanel extends JPanel implements FormularioModal {
     private Runnable accionAceptar = () -> {};
@@ -47,7 +46,7 @@ public class RegistrarLoteJPanel extends JPanel implements FormularioModal {
         return campoNombre.getText();
     }
 
-    /** Devuelve la fecha sin validarla; las reglas corresponden al servicio. */
+    /** Devuelve la fecha para que la vista principal la valide. */
     public String fechaIngresada() {
         return campoFechaSiembra.getText();
     }

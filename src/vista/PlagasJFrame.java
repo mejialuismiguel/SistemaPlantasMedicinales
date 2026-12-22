@@ -1,7 +1,15 @@
 package vista;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.AfeccionFicha;
@@ -9,17 +17,29 @@ import modelo.catalogo.PlantaOpcion;
 
 /** Vista del catálogo de plagas y enfermedades. */
 public class PlagasJFrame extends JPanel {
+    private final Connection conexion;
     private final DefaultTableModel modelo;
-    /** Prepara la pantalla del catálogo de plagas y enfermedades. */
+
+    /** Constructor que utiliza el diseñador de NetBeans. */
     public PlagasJFrame() {
-        initComponents();
-        modelo = (DefaultTableModel) tabla.getModel();
+        this(null);
     }
 
-    /** Entrega al controlador las acciones que inicia el usuario. */
-    public void setAcciones(Runnable alRegistrar, Runnable alConsultar) {
-        registrar.addActionListener(evento -> alRegistrar.run());
-        consultar.addActionListener(evento -> alConsultar.run());
+    /** Prepara el formulario y conecta sus botones con las operaciones SQL. */
+    public PlagasJFrame(Connection conexion) {
+        this.conexion = conexion;
+        initComponents();
+        modelo = (DefaultTableModel) tabla.getModel();
+        registrar.addActionListener(evento -> registrarAfeccion());
+        consultar.addActionListener(evento -> consultarAfecciones());
+        if (conexion != null) {
+            try {
+                cargarAfecciones();
+            } catch (SQLException error) {
+                mostrarError("No se pudo cargar el catálogo: "
+                    + error.getMessage());
+            }
+        }
     }
 
     /** Reemplaza la lista visible con las afecciones del catálogo. */
@@ -32,9 +52,234 @@ public class PlagasJFrame extends JPanel {
         }
     }
 
+    private void cargarAfecciones() throws SQLException {
+        List<AfeccionFicha> afecciones = new ArrayList<>();
+        String consulta = "SELECT ID_AFECCION,CODIGO,NOMBRE,TIPO,SINTOMAS,"
+            + "TRATAMIENTO_SUGERIDO FROM PLAGA_ENFERMEDAD "
+            + "ORDER BY ID_AFECCION";
+        try (PreparedStatement sentencia = conexion.prepareStatement(consulta);
+             ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                afecciones.add(new AfeccionFicha(
+                    resultado.getInt("ID_AFECCION"),
+                    resultado.getString("CODIGO"),
+                    resultado.getString("NOMBRE"),
+                    resultado.getString("TIPO"),
+                    resultado.getString("SINTOMAS"),
+                    resultado.getString("TRATAMIENTO_SUGERIDO"),
+                    List.of()));
+            }
+        }
+        mostrarAfecciones(afecciones);
+    }
+
+    private void registrarAfeccion() {
+        try {
+            List<PlantaOpcion> plantas = listarPlantas();
+            if (plantas.isEmpty()) {
+                mostrarError("Registre primero al menos una planta");
+                return;
+            }
+            Optional<AfeccionFicha> solicitada = solicitarRegistro(plantas);
+            if (solicitada.isEmpty()) {
+                return;
+            }
+            AfeccionFicha ficha = normalizarYValidar(solicitada.get());
+            guardarAfeccion(ficha);
+            cargarAfecciones();
+            mostrarMensaje("Afección registrada correctamente");
+        } catch (SQLException | IllegalArgumentException error) {
+            mostrarError(error.getMessage() == null
+                ? "No se pudo registrar la afección" : error.getMessage());
+        }
+    }
+
+    private void consultarAfecciones() {
+        Optional<String> filtro = solicitarFiltro();
+        if (filtro.isEmpty()) {
+            return;
+        }
+        List<AfeccionFicha> coincidencias = new ArrayList<>();
+        String consulta = "SELECT ID_AFECCION,CODIGO,NOMBRE,TIPO,SINTOMAS,"
+            + "TRATAMIENTO_SUGERIDO FROM PLAGA_ENFERMEDAD "
+            + "WHERE NOMBRE LIKE ? COLLATE NOCASE ORDER BY NOMBRE";
+        try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            sentencia.setString(1, "%" + filtro.get().trim() + "%");
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    coincidencias.add(new AfeccionFicha(
+                        resultado.getInt("ID_AFECCION"),
+                        resultado.getString("CODIGO"),
+                        resultado.getString("NOMBRE"),
+                        resultado.getString("TIPO"),
+                        resultado.getString("SINTOMAS"),
+                        resultado.getString("TRATAMIENTO_SUGERIDO"),
+                        List.of()));
+                }
+            }
+            mostrarResultados(coincidencias);
+        } catch (SQLException error) {
+            mostrarError("No se pudo consultar el catálogo: "
+                + error.getMessage());
+        }
+    }
+
+    private List<PlantaOpcion> listarPlantas() throws SQLException {
+        List<PlantaOpcion> plantas = new ArrayList<>();
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+                "SELECT ID_PLANTA,NOMBRE_COMUN FROM PLANTA_MEDICINAL "
+                + "ORDER BY NOMBRE_COMUN,ID_PLANTA");
+             ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                plantas.add(new PlantaOpcion(
+                    resultado.getInt("ID_PLANTA"),
+                    resultado.getString("NOMBRE_COMUN")));
+            }
+        }
+        return plantas;
+    }
+
+    private AfeccionFicha normalizarYValidar(AfeccionFicha ficha) {
+        String nombre = limpiar(ficha.nombre());
+        String tipo = limpiar(ficha.tipo()).toUpperCase(Locale.ROOT);
+        String sintomas = limpiar(ficha.sintomas());
+        String tratamiento = limpiar(ficha.tratamiento());
+        validarLongitud(nombre, 3, 60, "Nombre");
+        validarLongitud(sintomas, 10, 500, "Síntomas");
+        validarLongitud(tratamiento, 10, 500, "Tratamiento");
+        if (!tipo.equals("PLAGA") && !tipo.equals("ENFERMEDAD")) {
+            throw new IllegalArgumentException(
+                "Tipo inválido: seleccione PLAGA o ENFERMEDAD");
+        }
+        Set<Integer> plantas = new LinkedHashSet<>(ficha.plantas());
+        if (plantas.isEmpty()) {
+            throw new IllegalArgumentException(
+                "Seleccione al menos una planta afectada");
+        }
+        return new AfeccionFicha(
+            0, null, nombre, tipo, sintomas, tratamiento, List.copyOf(plantas));
+    }
+
+    private void guardarAfeccion(AfeccionFicha ficha) throws SQLException {
+        boolean autoCommit = conexion.getAutoCommit();
+        conexion.setAutoCommit(false);
+        try {
+            for (int plantaId : ficha.plantas()) {
+                if (!existe("SELECT 1 FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?",
+                        plantaId)) {
+                    throw new IllegalArgumentException(
+                        "La planta seleccionada ya no existe: " + plantaId);
+                }
+                String duplicada = "SELECT 1 FROM PLANTA_AFECCION pa "
+                    + "JOIN PLAGA_ENFERMEDAD a ON a.ID_AFECCION=pa.ID_AFECCION "
+                    + "WHERE pa.ID_PLANTA=? AND a.NOMBRE=? COLLATE NOCASE";
+                try (PreparedStatement sentencia =
+                        conexion.prepareStatement(duplicada)) {
+                    sentencia.setInt(1, plantaId);
+                    sentencia.setString(2, ficha.nombre());
+                    try (ResultSet resultado = sentencia.executeQuery()) {
+                        if (resultado.next()) {
+                            throw new IllegalArgumentException(
+                                "La afección ya está asociada con la planta "
+                                + plantaId);
+                        }
+                    }
+                }
+            }
+
+            Integer afeccionId = buscarAfeccion(ficha.nombre(), ficha.tipo());
+            if (afeccionId == null) {
+                int siguienteCodigo;
+                try (PreparedStatement consulta = conexion.prepareStatement(
+                        "SELECT COUNT(*) + 1 FROM PLAGA_ENFERMEDAD");
+                     ResultSet resultado = consulta.executeQuery()) {
+                    resultado.next();
+                    siguienteCodigo = resultado.getInt(1);
+                }
+                String codigo = "PE-" + String.format("%03d", siguienteCodigo);
+                try (PreparedStatement insertar = conexion.prepareStatement(
+                        "INSERT INTO PLAGA_ENFERMEDAD(CODIGO,NOMBRE,TIPO,"
+                        + "SINTOMAS,TRATAMIENTO_SUGERIDO) VALUES(?,?,?,?,?)")) {
+                    insertar.setString(1, codigo);
+                    insertar.setString(2, ficha.nombre());
+                    insertar.setString(3, ficha.tipo());
+                    insertar.setString(4, ficha.sintomas());
+                    insertar.setString(5, ficha.tratamiento());
+                    insertar.executeUpdate();
+                }
+                try (PreparedStatement consulta = conexion.prepareStatement(
+                        "SELECT last_insert_rowid()");
+                     ResultSet resultado = consulta.executeQuery()) {
+                    if (!resultado.next()) {
+                        throw new SQLException(
+                            "No se pudo obtener el ID de la afección");
+                    }
+                    afeccionId = resultado.getInt(1);
+                }
+            }
+            try (PreparedStatement asociar = conexion.prepareStatement(
+                    "INSERT INTO PLANTA_AFECCION(ID_PLANTA,ID_AFECCION) "
+                    + "VALUES(?,?)")) {
+                for (int plantaId : ficha.plantas()) {
+                    asociar.setInt(1, plantaId);
+                    asociar.setInt(2, afeccionId);
+                    asociar.addBatch();
+                }
+                asociar.executeBatch();
+            }
+            conexion.commit();
+        } catch (SQLException | RuntimeException error) {
+            try {
+                conexion.rollback();
+            } catch (SQLException errorReversion) {
+                error.addSuppressed(errorReversion);
+            }
+            throw error;
+        } finally {
+            conexion.setAutoCommit(autoCommit);
+        }
+    }
+
+    private Integer buscarAfeccion(String nombre, String tipo)
+            throws SQLException {
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+                "SELECT ID_AFECCION FROM PLAGA_ENFERMEDAD "
+                + "WHERE NOMBRE=? COLLATE NOCASE AND TIPO=?")) {
+            sentencia.setString(1, nombre);
+            sentencia.setString(2, tipo);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                return resultado.next() ? resultado.getInt(1) : null;
+            }
+        }
+    }
+
+    private boolean existe(String consulta, int id) throws SQLException {
+        try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            sentencia.setInt(1, id);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                return resultado.next();
+            }
+        }
+    }
+
+    private String limpiar(String valor) {
+        if (valor == null) {
+            throw new IllegalArgumentException("Complete todos los campos");
+        }
+        return valor.trim();
+    }
+
+    private void validarLongitud(String valor, int minimo, int maximo,
+            String campo) {
+        if (valor.length() < minimo || valor.length() > maximo) {
+            throw new IllegalArgumentException(
+                campo + ": longitud entre " + minimo + " y " + maximo);
+        }
+    }
+
     /**
      * Carga las plantas asociables en el panel modal y devuelve una ficha
-     * solo cuando el usuario confirma; la persistencia corresponde al servicio.
+     * solo cuando el usuario confirma; el formulario principal guarda la ficha.
      */
     public Optional<AfeccionFicha> solicitarRegistro(List<PlantaOpcion> plantas) {
         RegistrarAfeccionJPanel formulario = new RegistrarAfeccionJPanel();
@@ -48,7 +293,7 @@ public class PlagasJFrame extends JPanel {
         return Optional.of(formulario.crearFicha());
     }
 
-    /** Solicita el texto con el que el servicio buscará afecciones. */
+    /** Solicita el texto con el que se buscarán afecciones. */
     public Optional<String> solicitarFiltro() {
         FiltroAfeccionesJPanel formulario = new FiltroAfeccionesJPanel();
         if (!DialogoPersonalizado.confirmarFormulario(

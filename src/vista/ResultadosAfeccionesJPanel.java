@@ -23,7 +23,7 @@ public class ResultadosAfeccionesJPanel extends JPanel
         accionCerrar = aceptar;
     }
 
-    /** Actualiza las filas con los resultados obtenidos por el servicio. */
+    /** Actualiza las filas con los resultados de la consulta. */
     public void cargarResultados(List<AfeccionFicha> afecciones) {
         modelo.setRowCount(0);
         for (AfeccionFicha afeccion : afecciones) {

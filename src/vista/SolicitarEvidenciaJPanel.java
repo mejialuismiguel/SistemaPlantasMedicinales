@@ -32,7 +32,7 @@ public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal 
             + "\nSíntomas: " + solicitud.sintomas());
     }
 
-    /** Devuelve la nota; el controlador la envía solo si se confirmó el modal. */
+    /** Devuelve la nota; el formulario principal la guarda tras confirmar. */
     public String notaIngresada() {
         return areaNota.getText();
     }

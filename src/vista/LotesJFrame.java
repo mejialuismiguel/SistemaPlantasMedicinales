@@ -1,5 +1,12 @@
 package vista;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.JPanel;
@@ -9,26 +16,181 @@ import modelo.cultivo.LoteFicha;
 
 /** Vista para consultar y registrar lotes de siembra. */
 public class LotesJFrame extends JPanel {
+    private final Connection conexion;
+    private final int agricultorId;
     private final DefaultTableModel modelo;
-    /** Prepara la tabla y el botón de registro de lotes. */
+
+    /** Constructor que utiliza el diseñador de NetBeans. */
     public LotesJFrame() {
+        this(null, 0);
+    }
+
+    /** Prepara la vista y conecta el botón con el registro del lote. */
+    public LotesJFrame(Connection conexion, int agricultorId) {
+        this.conexion = conexion;
+        this.agricultorId = agricultorId;
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
+        registrar.addActionListener(evento -> registrarLote());
+        if (conexion != null) {
+            try {
+                cargarLotes();
+            } catch (SQLException error) {
+                mostrarError("No se pudieron cargar los lotes: "
+                    + error.getMessage());
+            }
+        }
     }
 
-    /** Conecta el botón al controlador para separar vista y reglas de negocio. */
-    public void setAccionRegistro(Runnable alRegistrar) {
-        registrar.addActionListener(evento -> alRegistrar.run());
-    }
-
-    /** Refresca la tabla con los lotes recibidos del controlador. */
-    public void mostrarLotes(List<LoteFicha> lotes) {
+    /** Consulta y muestra solo los lotes del agricultor autenticado. */
+    private void cargarLotes() throws SQLException {
+        List<Object[]> filas = new ArrayList<>();
+        String consulta = "SELECT l.ID_LOTE,l.CODIGO,l.NOMBRE,l.ID_PLANTA,"
+            + "p.NOMBRE_COMUN,l.FECHA_SIEMBRA,l.ESTADO "
+            + "FROM LOTE_SIEMBRA l JOIN PLANTA_MEDICINAL p "
+            + "ON p.ID_PLANTA=l.ID_PLANTA WHERE l.ID_AGRICULTOR=? "
+            + "ORDER BY l.ID_LOTE";
+        try (PreparedStatement sentencia =
+                conexion.prepareStatement(consulta)) {
+            sentencia.setInt(1, agricultorId);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    filas.add(new Object[]{
+                        resultado.getInt("ID_LOTE"),
+                        resultado.getString("CODIGO"),
+                        resultado.getString("NOMBRE"),
+                        resultado.getString("NOMBRE_COMUN"),
+                        resultado.getString("FECHA_SIEMBRA"),
+                        resultado.getString("ESTADO")
+                    });
+                }
+            }
+        }
         modelo.setRowCount(0);
-        for (LoteFicha lote : lotes) {
-            modelo.addRow(new Object[]{
-                lote.id(), lote.codigo(), lote.nombre(), lote.nombrePlanta(),
-                lote.fechaSiembra(), lote.estado()
-            });
+        for (Object[] fila : filas) {
+            modelo.addRow(fila);
+        }
+    }
+
+    /** Valida los datos y registra el lote dentro de una transacción. */
+    private void registrarLote() {
+        try {
+            List<PlantaOpcion> plantas = listarPlantas();
+            if (plantas.isEmpty()) {
+                mostrarError("Registre primero al menos una planta");
+                return;
+            }
+            Optional<LoteFicha> loteSolicitado = solicitarRegistro(plantas);
+            if (loteSolicitado.isEmpty()) {
+                return;
+            }
+
+            LoteFicha lote = loteSolicitado.get();
+            String nombre = lote.nombre() == null ? null : lote.nombre().trim();
+            if (nombre == null || nombre.length() < 3 || nombre.length() > 50) {
+                throw new IllegalArgumentException(
+                    "Nombre del lote: longitud entre 3 y 50");
+            }
+            if (agricultorId <= 0) {
+                throw new IllegalArgumentException("Agricultor no válido");
+            }
+            if (lote.plantaId() <= 0) {
+                throw new IllegalArgumentException("Seleccione una planta");
+            }
+
+            LocalDate fechaSiembra;
+            try {
+                if (lote.fechaSiembra() == null) {
+                    throw new IllegalArgumentException("Complete todos los campos");
+                }
+                fechaSiembra = LocalDate.parse(lote.fechaSiembra().trim());
+            } catch (DateTimeParseException error) {
+                throw new IllegalArgumentException(
+                    "Fecha de siembra inválida: use el formato YYYY-MM-DD");
+            }
+            if (fechaSiembra.isAfter(LocalDate.now())) {
+                throw new IllegalArgumentException(
+                    "La fecha de siembra no puede ser futura");
+            }
+            if (nombreOcupado(nombre)) {
+                throw new IllegalArgumentException(
+                    "Ya existe un lote con ese nombre para este agricultor");
+            }
+            guardarLote(lote, nombre, fechaSiembra);
+            cargarLotes();
+            mostrarMensaje("Lote registrado correctamente");
+        } catch (SQLException | IllegalArgumentException error) {
+            mostrarError(error.getMessage() == null
+                ? "No se pudo registrar el lote" : error.getMessage());
+        }
+    }
+
+    private List<PlantaOpcion> listarPlantas() throws SQLException {
+        List<PlantaOpcion> plantas = new ArrayList<>();
+        String consulta = "SELECT ID_PLANTA,NOMBRE_COMUN "
+            + "FROM PLANTA_MEDICINAL ORDER BY NOMBRE_COMUN,ID_PLANTA";
+        try (PreparedStatement sentencia = conexion.prepareStatement(consulta);
+             ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                plantas.add(new PlantaOpcion(
+                    resultado.getInt("ID_PLANTA"),
+                    resultado.getString("NOMBRE_COMUN")));
+            }
+        }
+        return plantas;
+    }
+
+    private boolean nombreOcupado(String nombre) throws SQLException {
+        String consulta = "SELECT 1 FROM LOTE_SIEMBRA "
+            + "WHERE ID_AGRICULTOR=? AND NOMBRE=?";
+        try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            sentencia.setInt(1, agricultorId);
+            sentencia.setString(2, nombre);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                return resultado.next();
+            }
+        }
+    }
+
+    private void guardarLote(LoteFicha lote, String nombre,
+            LocalDate fechaSiembra) throws SQLException {
+        boolean autoCommit = conexion.getAutoCommit();
+        conexion.setAutoCommit(false);
+        try {
+            try (PreparedStatement verificar = conexion.prepareStatement(
+                    "SELECT 1 FROM PLANTA_MEDICINAL WHERE ID_PLANTA=?")) {
+                verificar.setInt(1, lote.plantaId());
+                try (ResultSet resultado = verificar.executeQuery()) {
+                    if (!resultado.next()) {
+                        throw new IllegalArgumentException(
+                            "La planta seleccionada ya no existe");
+                    }
+                }
+            }
+            int siguienteCodigo;
+            try (PreparedStatement consulta = conexion.prepareStatement(
+                    "SELECT COUNT(*) + 1 FROM LOTE_SIEMBRA");
+                 ResultSet resultado = consulta.executeQuery()) {
+                resultado.next();
+                siguienteCodigo = resultado.getInt(1);
+            }
+            String codigo = "LS-" + String.format("%03d", siguienteCodigo);
+            try (PreparedStatement insertar = conexion.prepareStatement(
+                    "INSERT INTO LOTE_SIEMBRA(CODIGO,NOMBRE,ID_AGRICULTOR,"
+                    + "ID_PLANTA,FECHA_SIEMBRA) VALUES(?,?,?,?,?)")) {
+                insertar.setString(1, codigo);
+                insertar.setString(2, nombre);
+                insertar.setInt(3, agricultorId);
+                insertar.setInt(4, lote.plantaId());
+                insertar.setString(5, fechaSiembra.toString());
+                insertar.executeUpdate();
+            }
+            conexion.commit();
+        } catch (SQLException | RuntimeException error) {
+            conexion.rollback();
+            throw error;
+        } finally {
+            conexion.setAutoCommit(autoCommit);
         }
     }
 

@@ -2,28 +2,26 @@
 
 ## Estructura de la aplicación
 
-Los flujos de negocio separados siguen esta dirección:
+Los formularios contienen los eventos, las validaciones y las operaciones SQL
+de sus flujos. `Main` inicializa la conexión, autentica y monta las pestañas:
 
 ```mermaid
 flowchart LR
-    V["Vista Swing"] --> C["Controlador"]
-    C --> S["Servicio"]
-    S --> D["DAO"]
-    D --> DB[("SQLite")]
-    M["Main: arranque y composición"] --> V
+    M["Main: arranque, sesión y pestañas"] --> V["Formulario Swing"]
+    V --> E["Evento del botón"]
+    E --> SQL["JDBC y validaciones"]
+    SQL --> DB[("SQLite")]
 ```
 
-La vista presenta datos y recoge entradas; el controlador conecta eventos con
-servicios; los servicios validan reglas y coordinan transacciones; los DAO
-consultan o actualizan SQLite. `Main` configura las pestañas y conecta las
-dependencias. El inicio de sesión y la inicialización de usuarios permanecen
-implementados en `Main.Auth`.
+La pantalla Swing muestra los controles y recoge entradas. Al pulsar un botón,
+su evento ejecuta las validaciones, consultas y transacciones necesarias desde
+el propio formulario. `Main` se encarga del inicio de sesión, la conexión y la
+navegación por rol.
 
 Los records `*Ficha` y `*Opcion` se usan para transportar datos de consulta a
 las vistas. Los records `Registro*` representan entradas de operaciones. Las
-clases de entidad dentro de `modelo/` describen conceptos del dominio; no todas
-son actualmente la representación utilizada por los servicios, que en varios
-flujos trabajan directamente con esos DTOs.
+clases de entidad dentro de `modelo/` describen conceptos del dominio; los
+formularios usan DTOs para cargar y guardar los datos de cada flujo.
 
 ## Relaciones persistidas
 
@@ -94,8 +92,8 @@ estas clases quedan pendientes de integrar.
 |---|---|---|
 | Aplicación de asociaciones | `Schema.java` define claves foráneas y la tabla puente `PLANTA_AFECCION`; `PlantaAfeccion`, `LoteSiembra` y `SolicitudDiagnostico` representan relaciones mediante IDs. | Las relaciones persistidas están protegidas en SQLite. Varias entidades Java guardan IDs en vez de referencias directas a otros objetos. |
 | Aplicación de herencia | `Agricultor` hereda de `Usuario`; `Administrador` y `Agronomo` heredan de `PersonalTecnico`, que a su vez hereda de `Usuario`. | Las subclases representan datos y permisos específicos de cada rol. |
-| Aplicación de clases abstractas | `Usuario` define el contrato de rol y permisos; `PersonalTecnico` comparte una capacidad entre los dos roles técnicos. `ControladorBase` también es abstracta. | La jerarquía `Usuario` está declarada, pero todavía no se instancia en el inicio de sesión. `ControladorBase` no tiene subclases activas. |
-| Aplicación interfaces | `Validable` define `validar()` y varias entidades la implementan; `ServicioValidacion` acepta cualquier `Validable`. | El servicio genérico no está conectado a los flujos principales, que validan sus datos desde los servicios de negocio. |
+| Aplicación de clases abstractas | `Usuario` define el contrato de rol y permisos; `PersonalTecnico` comparte una capacidad entre los dos roles técnicos. | La jerarquía `Usuario` está declarada, pero todavía no se instancia en el inicio de sesión. |
+| Aplicación interfaces | `Validable` define `validar()` y varias entidades la implementan; `ServicioValidacion` acepta cualquier `Validable`. | `ServicioValidacion` es un ejemplo académico independiente; los flujos activos validan desde los formularios. |
 | Aplicación de polimorfismo | `Agricultor`, `Agronomo` y `Administrador` sobrescriben `getRol()` y `tienePermiso()`. `ServicioValidacion` llama a `validar()` usando el tipo interfaz. | Las sobrescrituras ilustran el despacho dinámico, pero `Main` actualmente decide las pestañas usando el rol como texto. No se debe afirmar que esa jerarquía controla la sesión hasta integrarla. |
 
 Los comentarios de las clases relacionadas explican estas decisiones junto al

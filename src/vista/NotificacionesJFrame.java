@@ -2,6 +2,11 @@ package vista;
 
 import java.util.List;
 import java.util.OptionalInt;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -13,13 +18,32 @@ import modelo.comun.NotificacionFicha;
 
 /** Vista de notificaciones para los usuarios autenticados. */
 public class NotificacionesJFrame extends JPanel {
+    private final Connection conexion;
+    private final int usuarioId;
     private final DefaultTableModel modelo;
-    /** Prepara la bandeja de avisos y sus controles. */
+
+    /** Constructor que utiliza el diseñador de NetBeans. */
     public NotificacionesJFrame() {
+        this(null, 0, null);
+    }
+
+    /** Prepara la bandeja y conecta sus consultas y acciones con la base. */
+    public NotificacionesJFrame(Connection conexion, int usuarioId, String rol) {
+        this.conexion = conexion;
+        this.usuarioId = usuarioId;
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
         tabla.getSelectionModel().addListSelectionListener(
             this::seleccionCambiada);
+        configurarRol(rol);
+        marcarLeida.addActionListener(evento -> marcarComoLeida());
+        if (conexion != null) {
+            try {
+                cargarNotificaciones();
+            } catch (SQLException error) {
+                mostrarError(error.getMessage());
+            }
+        }
     }
 
     /** Ajusta el texto de ayuda para que coincida con el rol autenticado. */
@@ -36,11 +60,6 @@ public class NotificacionesJFrame extends JPanel {
             titulo.setText("Notificaciones");
             contexto.setText("Avisos asociados a su cuenta.");
         }
-    }
-
-    /** Conecta la acción del botón con el controlador. */
-    public void setAccionMarcarLeida(Runnable accion) {
-        marcarLeida.addActionListener(evento -> accion.run());
     }
 
     /** Actualiza la tabla y el contador de avisos sin leer. */
@@ -77,6 +96,64 @@ public class NotificacionesJFrame extends JPanel {
             return OptionalInt.empty();
         }
         return OptionalInt.of((Integer) modelo.getValueAt(filaModelo, 0));
+    }
+
+    /** Consulta los avisos de la cuenta autenticada y actualiza la tabla. */
+    private void cargarNotificaciones() throws SQLException {
+        List<NotificacionFicha> notificaciones = new java.util.ArrayList<>();
+        String consulta = "SELECT ID_NOTIFICACION,TIPO,MENSAJE,FECHA_CREACION,"
+            + "LEIDA FROM NOTIFICACION WHERE ID_USUARIO_DESTINO=? "
+            + "ORDER BY FECHA_CREACION DESC,ID_NOTIFICACION DESC";
+        try (PreparedStatement sentencia =
+                conexion.prepareStatement(consulta)) {
+            sentencia.setInt(1, usuarioId);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    notificaciones.add(new NotificacionFicha(
+                        resultado.getInt("ID_NOTIFICACION"),
+                        resultado.getString("TIPO"),
+                        resultado.getString("MENSAJE"),
+                        resultado.getString("FECHA_CREACION"),
+                        resultado.getInt("LEIDA") != 0));
+                }
+            }
+        }
+        mostrarNotificaciones(notificaciones);
+    }
+
+    /** Valida la selección y actualiza su estado directamente en la base. */
+    private void marcarComoLeida() {
+        OptionalInt seleccion = notificacionSeleccionada();
+        if (seleccion.isEmpty()) {
+            return;
+        }
+        String actualizacion = "UPDATE NOTIFICACION SET LEIDA=1,"
+            + "FECHA_LECTURA=? WHERE ID_NOTIFICACION=? "
+            + "AND ID_USUARIO_DESTINO=? AND LEIDA=0";
+        try (PreparedStatement sentencia =
+                conexion.prepareStatement(actualizacion)) {
+            sentencia.setString(1, LocalDateTime.now().toString());
+            sentencia.setInt(2, seleccion.getAsInt());
+            sentencia.setInt(3, usuarioId);
+            if (sentencia.executeUpdate() != 1) {
+                throw new IllegalArgumentException(
+                    "La notificación ya fue leída o no pertenece a este usuario");
+            }
+            cargarNotificaciones();
+            mostrarMensaje("Notificación marcada como leída");
+        } catch (SQLException | IllegalArgumentException error) {
+            try {
+                cargarNotificaciones();
+            } catch (SQLException errorRecarga) {
+                error.addSuppressed(errorRecarga);
+                mostrarError("No se pudo actualizar la notificación ni recargar "
+                    + "la bandeja: " + error.getMessage());
+                return;
+            }
+            mostrarError(error.getMessage() == null
+                ? "No se pudo actualizar la notificación"
+                : error.getMessage());
+        }
     }
 
     /** Confirma una operación completada. */

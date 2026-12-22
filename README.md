@@ -3,7 +3,7 @@
 Aplicación de escritorio Java Swing para administrar plantas medicinales,
 afecciones, cultivos y solicitudes de diagnóstico. Esta entrega es un prototipo
 funcional en evolución; consulta [REQUISITOS.md](./REQUISITOS.md) para los
-requisitos descritos y [MODELO.md](./MODELO.md) para las capas y relaciones
+requisitos descritos y [MODELO.md](./MODELO.md) para el flujo y las relaciones
 principales. Para preparar la exposición de los conceptos POO de la rúbrica,
 consulta también [DEFENSA_RUBRICA_POO.md](./DEFENSA_RUBRICA_POO.md).
 
@@ -67,18 +67,20 @@ flujo las requiere.
 
 ## Estructura del código
 
-- `src/vista`: paneles Swing y presentación de formularios.
-- `src/controlador`: conexión de acciones de vista con los servicios.
-- `src/servicios`: reglas de aplicación y validaciones.
-- `src/dao`: acceso a datos SQLite.
+- `src/vista`: formularios Swing; sus eventos validan datos y ejecutan las
+  consultas y escrituras SQL de cada flujo.
+- `src/servicios`: contiene `ServicioValidacion`, un ejemplo académico de
+  interfaz y polimorfismo que no participa en los flujos principales.
 - `src/modelo`: entidades y tipos de transferencia de datos.
 - `src/conexion`: conexión JDBC.
 - `src/plantas/Main.java`: inicio, autenticación, navegación por rol y montaje
-  de los paneles; algunas responsabilidades siguen concentradas en esta clase.
+  de los formularios.
 - `src/plantas/Schema.java`: creación del esquema SQLite.
 
-La aplicación refresca los datos de las vistas al entrar en sus pestañas.
-Consulta los documentos de requisitos y modelo antes de ampliar estos flujos.
+La aplicación refresca los datos de las vistas al entrar en sus pestañas. En
+esta versión de aprendizaje, cada formulario contiene las acciones de sus
+botones y el acceso JDBC directo. Consulta los documentos de requisitos y
+modelo antes de ampliar estos flujos.
 
 ## Limitaciones conocidas
 

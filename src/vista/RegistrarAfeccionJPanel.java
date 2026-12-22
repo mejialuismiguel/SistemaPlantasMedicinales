@@ -7,7 +7,7 @@ import modelo.catalogo.PlantaOpcion;
 
 /**
  * Contenido del modal de alta de una afección. Mantiene aquí la captura visual;
- * la vista principal entrega las plantas y el controlador realiza el guardado.
+ * la vista principal carga las plantas y guarda la afección al confirmar.
  */
 public class RegistrarAfeccionJPanel extends JPanel implements FormularioModal {
     private Runnable accionAceptar = () -> {};

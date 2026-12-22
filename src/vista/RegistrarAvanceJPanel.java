@@ -30,7 +30,7 @@ public class RegistrarAvanceJPanel extends JPanel implements FormularioModal {
 
     /**
      * Carga solo los lotes del agricultor y las etapas activas que entrega
-     * el controlador para esta operación.
+     * el formulario principal para esta operación.
      */
     public void cargarOpciones(List<LoteFicha> lotes, List<EtapaOpcion> etapas) {
         selectorLote.removeAllItems();
@@ -53,12 +53,12 @@ public class RegistrarAvanceJPanel extends JPanel implements FormularioModal {
         return (EtapaOpcion) selectorEtapa.getSelectedItem();
     }
 
-    /** Devuelve la fecha ingresada; la validación se realiza fuera del panel. */
+    /** Devuelve la fecha ingresada para que el formulario principal la valide. */
     public String fechaIngresada() {
         return campoFecha.getText();
     }
 
-    /** Devuelve la altura ingresada como texto para validarla en el servicio. */
+    /** Devuelve la altura ingresada como texto para validarla en el formulario. */
     public String alturaIngresada() {
         return campoAltura.getText();
     }

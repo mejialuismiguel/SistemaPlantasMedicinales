@@ -12,7 +12,7 @@ import modelo.diagnostico.*;
 /**
  * Contrato común de validación que implementan algunas entidades de dominio.
  * Permite pedir validación sin que el llamador dependa de la clase concreta;
- * los servicios principales aún realizan sus propias validaciones directamente.
+ * los formularios activos aplican sus validaciones en los eventos.
  */
 public interface Validable {
     /**

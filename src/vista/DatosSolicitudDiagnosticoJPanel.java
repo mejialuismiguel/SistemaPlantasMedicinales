@@ -39,7 +39,7 @@ public class DatosSolicitudDiagnosticoJPanel extends JPanel
         return (LoteFicha) selectorLote.getSelectedItem();
     }
 
-    /** Devuelve los síntomas sin validarlos; el servicio aplica las reglas. */
+    /** Devuelve los síntomas para que el formulario principal los valide. */
     public String sintomasIngresados() {
         return areaSintomas.getText();
     }

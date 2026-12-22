@@ -29,7 +29,7 @@ public class EvaluarDiagnosticoJPanel extends JPanel
 
     /**
      * Muestra los datos de solo lectura y limita el selector a las afecciones
-     * que el servicio encontró para la planta de esa solicitud.
+     * consultadas para la planta de esa solicitud.
      */
     public void configurar(SolicitudDiagnosticoPendiente solicitud,
             List<AfeccionOpcion> afecciones) {
