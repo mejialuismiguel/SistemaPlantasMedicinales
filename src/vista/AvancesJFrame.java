@@ -350,19 +350,24 @@ public class AvancesJFrame extends JPanel {
      */
     public Optional<RegistroAvance> solicitarRegistro(List<LoteFicha> lotes,
             List<EtapaOpcion> etapas) {
-        RegistrarAvanceJPanel formulario = new RegistrarAvanceJPanel();
+        RegistrarAvanceJDialog formulario = new RegistrarAvanceJDialog(this);
         formulario.cargarOpciones(lotes, etapas);
+        formulario.setTitle("Registrar avance");
+        formulario.setVisible(true);
 
-        if (!DialogoPersonalizado.confirmarFormulario(
-                this, "Registrar avance", formulario)) {
+        if (!formulario.fueAceptado()) {
             return Optional.empty();
         }
 
         Path fotografia = elegirFotografia();
-        if (fotografia == null && !DialogoPersonalizado.confirmarSiNo(
-                this, "Sin fotografía",
-                "¿Guardar el avance sin fotografía?")) {
-            return Optional.empty();
+        if (fotografia == null) {
+            ConfirmacionJDialog confirmacion = new ConfirmacionJDialog(this);
+            confirmacion.setTitle("Sin fotografía");
+            confirmacion.setPregunta("¿Guardar el avance sin fotografía?");
+            confirmacion.setVisible(true);
+            if (!confirmacion.fueConfirmado()) {
+                return Optional.empty();
+            }
         }
 
         LoteFicha lote = formulario.loteSeleccionado();
@@ -379,13 +384,18 @@ public class AvancesJFrame extends JPanel {
 
     /** Muestra una confirmación después de una operación correcta. */
     public void mostrarMensaje(String mensaje) {
-        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
+        MensajeJDialog dialogo = new MensajeJDialog(this);
+        dialogo.setTitle("Mensaje");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Presenta errores de registro con el contexto de esta pantalla. */
     public void mostrarError(String mensaje) {
-        DialogoPersonalizado.mostrarError(
-            this, "Avances de crecimiento", mensaje);
+        ErrorJDialog dialogo = new ErrorJDialog(this);
+        dialogo.setTitle("Avances de crecimiento");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

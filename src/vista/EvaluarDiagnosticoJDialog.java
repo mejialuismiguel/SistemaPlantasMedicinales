@@ -1,29 +1,32 @@
 package vista;
 
 import java.util.List;
-import javax.swing.JPanel;
+import javax.swing.JDialog;
 import modelo.catalogo.AfeccionOpcion;
 import modelo.diagnostico.SolicitudDiagnosticoPendiente;
 
 /**
- * Contenido del modal de evaluación: muestra el contexto de la solicitud y
- * recoge la afección, la descripción diagnóstica y el tratamiento.
+ * Diálogo de evaluación: muestra el contexto de la solicitud y recoge la
+ * afección, la descripción diagnóstica y el tratamiento.
  */
-public class EvaluarDiagnosticoJPanel extends JPanel
-        implements FormularioModal {
-    private Runnable accionAceptar = () -> {};
-    private Runnable accionCancelar = () -> {};
+public class EvaluarDiagnosticoJDialog extends JDialog {
+    private boolean aceptado;
 
     /** Crea el formulario e inicializa las áreas de texto. */
-    public EvaluarDiagnosticoJPanel() {
+    public EvaluarDiagnosticoJDialog(java.awt.Component parent) {
+        super(parent == null ? null
+                : javax.swing.SwingUtilities.getWindowAncestor(parent),
+            java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         initComponents();
+        pack();
+        setLocationRelativeTo(parent);
     }
 
-    @Override
-    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
-        accionAceptar = aceptar;
-        accionCancelar = cancelar;
+    /** Indica si el usuario aceptó el formulario. */
+    public boolean fueAceptado() {
+        return aceptado;
     }
+
 
     /**
      * Muestra los datos de solo lectura y limita el selector a las afecciones
@@ -58,11 +61,12 @@ public class EvaluarDiagnosticoJPanel extends JPanel
     }
 
     private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionAceptar.run();
+        aceptado = true;
+        dispose();
     }
 
     private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionCancelar.run();
+        dispose();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -89,7 +93,8 @@ public class EvaluarDiagnosticoJPanel extends JPanel
         aceptar = new javax.swing.JButton();
         cancelar = new javax.swing.JButton();
 
-        setLayout(new java.awt.BorderLayout());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
 
         panelResumen.setLayout(new java.awt.BorderLayout());
         etiquetaResumen.setText("Datos de solicitud");
@@ -101,7 +106,7 @@ public class EvaluarDiagnosticoJPanel extends JPanel
         areaResumen.setWrapStyleWord(true);
         scrollResumen.setViewportView(areaResumen);
         panelResumen.add(scrollResumen, java.awt.BorderLayout.CENTER);
-        add(panelResumen, java.awt.BorderLayout.NORTH);
+        getContentPane().add(panelResumen, java.awt.BorderLayout.NORTH);
 
         panelEvaluacion.setLayout(new java.awt.BorderLayout());
         filaAfeccion.setLayout(new java.awt.BorderLayout());
@@ -131,7 +136,7 @@ public class EvaluarDiagnosticoJPanel extends JPanel
         scrollTratamiento.setViewportView(areaTratamiento);
         panelTratamiento.add(scrollTratamiento, java.awt.BorderLayout.CENTER);
         panelEvaluacion.add(panelTratamiento, java.awt.BorderLayout.SOUTH);
-        add(panelEvaluacion, java.awt.BorderLayout.CENTER);
+        getContentPane().add(panelEvaluacion, java.awt.BorderLayout.CENTER);
 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -149,7 +154,7 @@ public class EvaluarDiagnosticoJPanel extends JPanel
             }
         });
         botonesFormulario.add(cancelar);
-        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
+        getContentPane().add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

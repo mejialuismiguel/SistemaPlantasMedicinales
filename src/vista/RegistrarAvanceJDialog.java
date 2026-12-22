@@ -2,29 +2,33 @@ package vista;
 
 import java.time.LocalDate;
 import java.util.List;
-import javax.swing.JPanel;
+import javax.swing.JDialog;
 import modelo.cultivo.EtapaOpcion;
 import modelo.cultivo.LoteFicha;
 
 /**
- * Panel de captura del modal de avances. La elección de una fotografía ocurre
+ * Diálogo de captura de avances. La elección de una fotografía ocurre
  * después, desde AvancesJFrame, porque utiliza el selector de archivos del sistema.
  */
-public class RegistrarAvanceJPanel extends JPanel implements FormularioModal {
-    private Runnable accionAceptar = () -> {};
-    private Runnable accionCancelar = () -> {};
+public class RegistrarAvanceJDialog extends JDialog {
+    private boolean aceptado;
 
     /** Crea el formulario y propone hoy como fecha de observación inicial. */
-    public RegistrarAvanceJPanel() {
+    public RegistrarAvanceJDialog(java.awt.Component parent) {
+        super(parent == null ? null
+                : javax.swing.SwingUtilities.getWindowAncestor(parent),
+            java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         initComponents();
+        pack();
+        setLocationRelativeTo(parent);
         campoFecha.setText(LocalDate.now().toString());
     }
 
-    @Override
-    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
-        accionAceptar = aceptar;
-        accionCancelar = cancelar;
+    /** Indica si el usuario aceptó el formulario. */
+    public boolean fueAceptado() {
+        return aceptado;
     }
+
 
     /**
      * Carga solo los lotes del agricultor y las etapas activas que entrega
@@ -62,11 +66,12 @@ public class RegistrarAvanceJPanel extends JPanel implements FormularioModal {
     }
 
     private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionAceptar.run();
+        aceptado = true;
+        dispose();
     }
 
     private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionCancelar.run();
+        dispose();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -86,7 +91,8 @@ public class RegistrarAvanceJPanel extends JPanel implements FormularioModal {
         aceptar = new javax.swing.JButton();
         cancelar = new javax.swing.JButton();
 
-        setLayout(new java.awt.BorderLayout());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
 
         datos.setLayout(new java.awt.GridLayout(4, 2, 8, 4));
 
@@ -107,7 +113,7 @@ public class RegistrarAvanceJPanel extends JPanel implements FormularioModal {
         etiquetaEtapa.setText("Etapa fenológica");
         datos.add(etiquetaEtapa);
         datos.add(selectorEtapa);
-        add(datos, java.awt.BorderLayout.CENTER);
+        getContentPane().add(datos, java.awt.BorderLayout.CENTER);
 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -125,7 +131,7 @@ public class RegistrarAvanceJPanel extends JPanel implements FormularioModal {
             }
         });
         botonesFormulario.add(cancelar);
-        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
+        getContentPane().add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

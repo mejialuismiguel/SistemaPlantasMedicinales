@@ -1,59 +1,57 @@
 package vista;
 
-import javax.swing.JPanel;
+import javax.swing.JDialog;
 
-/**
- * Panel usado por Auth.seed para capturar la contraseña de un rol durante
- * la configuración inicial; no almacena ni valida la contraseña por sí mismo.
- */
-public class ContrasenaInicialJPanel extends JPanel implements FormularioModal {
-    private Runnable accionAceptar = () -> {};
-    private Runnable accionCancelar = () -> {};
+/** Formulario visual para capturar el texto de búsqueda del catálogo. */
+public class FiltroAfeccionesJDialog extends JDialog {
+    private boolean aceptado;
 
-    /** Crea el campo protegido que recibe la contraseña. */
-    public ContrasenaInicialJPanel() {
+    /** Crea el campo de búsqueda diseñado en NetBeans. */
+    public FiltroAfeccionesJDialog(java.awt.Component parent) {
+        super(parent == null ? null
+                : javax.swing.SwingUtilities.getWindowAncestor(parent),
+            java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         initComponents();
+        pack();
+        setLocationRelativeTo(parent);
     }
 
-    @Override
-    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
-        accionAceptar = aceptar;
-        accionCancelar = cancelar;
+    /** Indica si el usuario aceptó el formulario. */
+    public boolean fueAceptado() {
+        return aceptado;
     }
 
-    /**
-     * Devuelve la contraseña como caracteres. Auth.seed comprueba su longitud
-     * y luego la transforma en un hash antes de guardarla.
-     */
-    public char[] contrasenaIngresada() {
-        return campoContrasena.getPassword();
+
+    /** Devuelve el filtro escrito por el usuario. */
+    public String filtroIngresado() {
+        return campoFiltro.getText();
     }
 
     private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionAceptar.run();
+        aceptado = true;
+        dispose();
     }
 
     private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionCancelar.run();
+        dispose();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        etiquetaContrasena = new javax.swing.JLabel();
-        campoContrasena = new javax.swing.JPasswordField();
+        etiquetaFiltro = new javax.swing.JLabel();
+        campoFiltro = new javax.swing.JTextField();
         botonesFormulario = new javax.swing.JPanel();
         aceptar = new javax.swing.JButton();
         cancelar = new javax.swing.JButton();
 
-        setLayout(new java.awt.BorderLayout());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout(8, 8));
 
-        etiquetaContrasena.setText("Contraseña");
-        add(etiquetaContrasena, java.awt.BorderLayout.WEST);
-
-        campoContrasena.setColumns(20);
-        add(campoContrasena, java.awt.BorderLayout.CENTER);
+        etiquetaFiltro.setText("Nombre o parte del nombre de la afección:");
+        getContentPane().add(etiquetaFiltro, java.awt.BorderLayout.NORTH);
+        getContentPane().add(campoFiltro, java.awt.BorderLayout.CENTER);
 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -71,14 +69,14 @@ public class ContrasenaInicialJPanel extends JPanel implements FormularioModal {
             }
         });
         botonesFormulario.add(cancelar);
-        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
+        getContentPane().add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JPasswordField campoContrasena;
+    private javax.swing.JTextField campoFiltro;
+    private javax.swing.JLabel etiquetaFiltro;
     private javax.swing.JButton aceptar;
     private javax.swing.JPanel botonesFormulario;
     private javax.swing.JButton cancelar;
-    private javax.swing.JLabel etiquetaContrasena;
     // End of variables declaration//GEN-END:variables
 }

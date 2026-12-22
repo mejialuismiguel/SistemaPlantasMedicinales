@@ -195,15 +195,16 @@ public class LotesJFrame extends JPanel {
     }
 
     /**
-     * Abre el panel de captura como modal, carga las plantas y transforma
+     * Abre el diálogo de captura, carga las plantas y transforma
      * los datos aceptados en una ficha. Si se cancela, devuelve empty.
      */
     public Optional<LoteFicha> solicitarRegistro(List<PlantaOpcion> plantas) {
-        RegistrarLoteJPanel formulario = new RegistrarLoteJPanel();
+        RegistrarLoteJDialog formulario = new RegistrarLoteJDialog(this);
         formulario.cargarPlantas(plantas);
+        formulario.setTitle("Registrar lote");
+        formulario.setVisible(true);
 
-        if (!DialogoPersonalizado.confirmarFormulario(
-                this, "Registrar lote", formulario)) {
+        if (!formulario.fueAceptado()) {
             return Optional.empty();
         }
 
@@ -220,12 +221,18 @@ public class LotesJFrame extends JPanel {
 
     /** Muestra el resultado de una operación de lotes. */
     public void mostrarMensaje(String mensaje) {
-        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
+        MensajeJDialog dialogo = new MensajeJDialog(this);
+        dialogo.setTitle("Mensaje");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Informa errores en el contexto de los lotes de siembra. */
     public void mostrarError(String mensaje) {
-        DialogoPersonalizado.mostrarError(this, "Lotes de siembra", mensaje);
+        ErrorJDialog dialogo = new ErrorJDialog(this);
+        dialogo.setTitle("Lotes de siembra");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

@@ -97,7 +97,7 @@ para decidir qué pestañas mostrar.
 | Aplicación de asociaciones | `Schema.java` define claves foráneas y la tabla puente `PLANTA_AFECCION`; `PlantaAfeccion`, `LoteSiembra` y `SolicitudDiagnostico` representan relaciones mediante IDs. | Las relaciones persistidas están protegidas en SQLite. Varias entidades Java guardan IDs en vez de referencias directas a otros objetos. |
 | Aplicación de herencia | `Agricultor` hereda de `Usuario`; `Administrador` y `Agronomo` heredan de `PersonalTecnico`, que a su vez hereda de `Usuario`. | Las subclases representan datos y permisos específicos de cada rol. |
 | Aplicación de clases abstractas | `Usuario` define el contrato de rol y permisos; `PersonalTecnico` agrupa los dos roles técnicos. | `Main` instancia el subtipo concreto después de autenticar; las clases abstractas no se instancian directamente. |
-| Aplicación interfaces | `Autorizable` define `tienePermiso()` y `Usuario` implementa el contrato; `FormularioModal` también se usa en los diálogos. | `Main` consulta `Autorizable` para decidir qué pestañas habilitar; los paneles modales usan su interfaz para conectar Aceptar y Cancelar. |
+| Aplicación interfaces | `Autorizable` define `tienePermiso()` y `Usuario` implementa el contrato. | `Main` consulta `Autorizable` para decidir qué pestañas habilitar; cada diálogo administra directamente sus botones. |
 | Aplicación de polimorfismo | `Agricultor`, `Agronomo` y `Administrador` implementan permisos distintos mediante `tienePermiso()`. | Tras autenticar, `Main` guarda el subtipo concreto como `Usuario` y consulta permisos mediante `Autorizable`; el resultado cambia las pestañas disponibles. |
 
 Los comentarios de las clases relacionadas explican estas decisiones junto al

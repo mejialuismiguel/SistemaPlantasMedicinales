@@ -278,15 +278,17 @@ public class PlagasJFrame extends JPanel {
     }
 
     /**
-     * Carga las plantas asociables en el panel modal y devuelve una ficha
+     * Carga las plantas asociables en el diálogo y devuelve una ficha
      * solo cuando el usuario confirma; el formulario principal guarda la ficha.
      */
     public Optional<AfeccionFicha> solicitarRegistro(List<PlantaOpcion> plantas) {
-        RegistrarAfeccionJPanel formulario = new RegistrarAfeccionJPanel();
+        RegistrarAfeccionJDialog formulario =
+            new RegistrarAfeccionJDialog(this);
         formulario.cargarPlantas(plantas);
+        formulario.setTitle("Registrar plaga o enfermedad");
+        formulario.setVisible(true);
 
-        if (!DialogoPersonalizado.confirmarFormulario(
-                this, "Registrar plaga o enfermedad", formulario)) {
+        if (!formulario.fueAceptado()) {
             return Optional.empty();
         }
 
@@ -295,9 +297,10 @@ public class PlagasJFrame extends JPanel {
 
     /** Solicita el texto con el que se buscarán afecciones. */
     public Optional<String> solicitarFiltro() {
-        FiltroAfeccionesJPanel formulario = new FiltroAfeccionesJPanel();
-        if (!DialogoPersonalizado.confirmarFormulario(
-                this, "Consultar catálogo", formulario)) {
+        FiltroAfeccionesJDialog formulario = new FiltroAfeccionesJDialog(this);
+        formulario.setTitle("Consultar catálogo");
+        formulario.setVisible(true);
+        if (!formulario.fueAceptado()) {
             return Optional.empty();
         }
         return Optional.of(formulario.filtroIngresado().trim());
@@ -306,26 +309,33 @@ public class PlagasJFrame extends JPanel {
     /** Presenta en una tabla las coincidencias de la búsqueda. */
     public void mostrarResultados(List<AfeccionFicha> afecciones) {
         if (afecciones.isEmpty()) {
-            DialogoPersonalizado.mostrarMensaje(
-                this, "Resultados del catálogo", "Sin resultados");
+            MensajeJDialog dialogo = new MensajeJDialog(this);
+            dialogo.setTitle("Resultados del catálogo");
+            dialogo.setMensaje("Sin resultados");
+            dialogo.setVisible(true);
             return;
         }
-        ResultadosAfeccionesJPanel resultados =
-            new ResultadosAfeccionesJPanel();
+        ResultadosAfeccionesJDialog resultados =
+            new ResultadosAfeccionesJDialog(this);
         resultados.cargarResultados(afecciones);
-        DialogoPersonalizado.mostrarPanel(
-            this, "Resultados del catálogo", resultados);
+        resultados.setTitle("Resultados del catálogo");
+        resultados.setVisible(true);
     }
 
     /** Confirma una operación terminada correctamente. */
     public void mostrarMensaje(String mensaje) {
-        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
+        MensajeJDialog dialogo = new MensajeJDialog(this);
+        dialogo.setTitle("Mensaje");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Muestra un error dentro del contexto del catálogo de afecciones. */
     public void mostrarError(String mensaje) {
-        DialogoPersonalizado.mostrarError(
-            this, "Catálogo de afecciones", mensaje);
+        ErrorJDialog dialogo = new ErrorJDialog(this);
+        dialogo.setTitle("Catálogo de afecciones");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

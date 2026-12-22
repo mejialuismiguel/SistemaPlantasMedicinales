@@ -88,14 +88,16 @@ En NetBeans, haz doble clic en un botón del formulario para abrir su método
 `...ActionPerformed`. El archivo `.form` conserva la asociación entre el
 control y ese método; al ejecutarse, el evento muestra el flujo de la acción.
 Los métodos auxiliares del mismo formulario se usan para tareas concretas como
-consultar, validar o guardar datos. En los paneles modales reutilizables,
-Aceptar y Cancelar notifican al formulario que los abrió; allí continúa la
-operación principal.
+consultar, validar o guardar datos. Cada captura, confirmación, mensaje o error
+tiene su propio `JDialog` y archivo `.form`. En los diálogos de captura,
+Aceptar y Cancelar cierran la ventana; después, el formulario principal consulta
+si fue aceptada y continúa o cancela la operación.
 
 ## Limitaciones conocidas
 
-- El inicio de sesión y la creación inicial de cuentas todavía usan diálogos
-  gestionados desde `Main`.
+- `Main` presenta los diálogos de inicio de sesión y contraseña inicial; los
+  campos y los eventos de sus botones están definidos en sus propios
+  formularios.
 - En las solicitudes se registra la ubicación y cantidad de fotografías, pero
   no se muestran miniaturas dentro de la aplicación.
 - El repositorio no incluye una suite integral de pruebas de aceptación

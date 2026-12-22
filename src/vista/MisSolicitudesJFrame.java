@@ -376,8 +376,10 @@ public class MisSolicitudesJFrame extends JPanel {
             mensaje = "Su solicitud está en revisión.\nEstado: "
                 + detalle.estado();
         }
-        DialogoPersonalizado.mostrarMensaje(
-            this, "Solicitud " + detalle.codigo(), mensaje);
+        MensajeJDialog dialogo = new MensajeJDialog(this);
+        dialogo.setTitle("Solicitud " + detalle.codigo());
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /**
@@ -392,11 +394,13 @@ public class MisSolicitudesJFrame extends JPanel {
             return Optional.empty();
         }
 
-        ResponderSolicitudJPanel formulario = new ResponderSolicitudJPanel();
+        ResponderSolicitudJDialog formulario =
+            new ResponderSolicitudJDialog(this);
         formulario.configurar(detalle);
+        formulario.setTitle("Responder solicitud " + detalle.codigo());
+        formulario.setVisible(true);
 
-        if (!DialogoPersonalizado.confirmarFormulario(
-                this, "Responder solicitud " + detalle.codigo(), formulario)) {
+        if (!formulario.fueAceptado()) {
             return Optional.empty();
         }
 
@@ -416,12 +420,18 @@ public class MisSolicitudesJFrame extends JPanel {
 
     /** Confirma que la operación solicitada terminó correctamente. */
     public void mostrarMensaje(String mensaje) {
-        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
+        MensajeJDialog dialogo = new MensajeJDialog(this);
+        dialogo.setTitle("Mensaje");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Muestra errores relacionados con las solicitudes del usuario. */
     public void mostrarError(String mensaje) {
-        DialogoPersonalizado.mostrarError(this, "Mis solicitudes", mensaje);
+        ErrorJDialog dialogo = new ErrorJDialog(this);
+        dialogo.setTitle("Mis solicitudes");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

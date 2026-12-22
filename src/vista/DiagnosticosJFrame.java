@@ -364,11 +364,13 @@ public class DiagnosticosJFrame extends JPanel {
             mostrarError("La planta de este lote no tiene afecciones asociadas");
             return Optional.empty();
         }
-        EvaluarDiagnosticoJPanel formulario = new EvaluarDiagnosticoJPanel();
+        EvaluarDiagnosticoJDialog formulario =
+            new EvaluarDiagnosticoJDialog(this);
         formulario.configurar(solicitud, afecciones);
+        formulario.setTitle("Evaluar " + solicitud.codigo());
+        formulario.setVisible(true);
 
-        if (!DialogoPersonalizado.confirmarFormulario(
-                this, "Evaluar " + solicitud.codigo(), formulario)) {
+        if (!formulario.fueAceptado()) {
             return Optional.empty();
         }
         AfeccionOpcion afeccion = formulario.afeccionSeleccionada();
@@ -387,11 +389,13 @@ public class DiagnosticosJFrame extends JPanel {
      */
     public Optional<String> solicitarNotaEvidencia(
             SolicitudDiagnosticoPendiente solicitud) {
-        SolicitarEvidenciaJPanel formulario = new SolicitarEvidenciaJPanel();
+        SolicitarEvidenciaJDialog formulario =
+            new SolicitarEvidenciaJDialog(this);
         formulario.configurar(solicitud);
+        formulario.setTitle("Solicitar evidencia adicional");
+        formulario.setVisible(true);
 
-        if (!DialogoPersonalizado.confirmarFormulario(
-                this, "Solicitar evidencia adicional", formulario)) {
+        if (!formulario.fueAceptado()) {
             return Optional.empty();
         }
         return Optional.of(formulario.notaIngresada());
@@ -399,12 +403,18 @@ public class DiagnosticosJFrame extends JPanel {
 
     /** Confirma una operación completada. */
     public void mostrarMensaje(String mensaje) {
-        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
+        MensajeJDialog dialogo = new MensajeJDialog(this);
+        dialogo.setTitle("Mensaje");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Explica errores relacionados con la atención de diagnósticos. */
     public void mostrarError(String mensaje) {
-        DialogoPersonalizado.mostrarError(this, "Diagnósticos", mensaje);
+        ErrorJDialog dialogo = new ErrorJDialog(this);
+        dialogo.setTitle("Diagnósticos");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

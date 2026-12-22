@@ -1,26 +1,25 @@
 package vista;
 
 import java.util.List;
-import javax.swing.JPanel;
+import javax.swing.JDialog;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.AfeccionFicha;
 
 /** Vista para presentar coincidencias del catálogo en una tabla diseñada. */
-public class ResultadosAfeccionesJPanel extends JPanel
-        implements FormularioModal {
+public class ResultadosAfeccionesJDialog extends JDialog {
     private final DefaultTableModel modelo;
-    private Runnable accionCerrar = () -> {};
 
     /** Crea la tabla declarada en el formulario visual. */
-    public ResultadosAfeccionesJPanel() {
+    public ResultadosAfeccionesJDialog(java.awt.Component parent) {
+        super(parent == null ? null
+                : javax.swing.SwingUtilities.getWindowAncestor(parent),
+            java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         initComponents();
+        pack();
+        setLocationRelativeTo(parent);
         modelo = (DefaultTableModel) tablaResultados.getModel();
     }
 
-    @Override
-    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
-        accionCerrar = aceptar;
-    }
 
     /** Actualiza las filas con los resultados de la consulta. */
     public void cargarResultados(List<AfeccionFicha> afecciones) {
@@ -34,7 +33,7 @@ public class ResultadosAfeccionesJPanel extends JPanel
     }
 
     private void cerrarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionCerrar.run();
+        dispose();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -46,7 +45,8 @@ public class ResultadosAfeccionesJPanel extends JPanel
         botonesFormulario = new javax.swing.JPanel();
         cerrar = new javax.swing.JButton();
 
-        setLayout(new java.awt.BorderLayout());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
 
         tablaResultados.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {},
@@ -65,7 +65,7 @@ public class ResultadosAfeccionesJPanel extends JPanel
         tablaResultados.setAutoCreateRowSorter(true);
         tablaResultados.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         scrollResultados.setViewportView(tablaResultados);
-        add(scrollResultados, java.awt.BorderLayout.CENTER);
+        getContentPane().add(scrollResultados, java.awt.BorderLayout.CENTER);
 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -76,7 +76,7 @@ public class ResultadosAfeccionesJPanel extends JPanel
             }
         });
         botonesFormulario.add(cerrar);
-        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
+        getContentPane().add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

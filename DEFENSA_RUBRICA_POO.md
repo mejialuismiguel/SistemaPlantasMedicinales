@@ -12,8 +12,8 @@ sustituye que el concepto esté integrado en el flujo ejecutado.
 | **Aplicación de asociaciones** | [Schema.java](src/plantas/Schema.java), [PlantasJFrame.java](src/vista/PlantasJFrame.java), [PlagasJFrame.java](src/vista/PlagasJFrame.java), [LotesJFrame.java](src/vista/LotesJFrame.java), [PlantaAfeccion.java](src/modelo/catalogo/PlantaAfeccion.java), [LoteSiembra.java](src/modelo/cultivo/LoteSiembra.java) | Los datos se relacionan porque una afección puede corresponder a varias plantas, un lote tiene propietario y planta, y un avance pertenece a un lote. Las claves foráneas protegen esas relaciones; `PLANTA_AFECCION` es la tabla puente de la relación muchos-a-muchos. | **Aplicado en SQLite y en las consultas JDBC de los formularios.** Muchas clases Java conservan los identificadores relacionados en vez de referencias directas entre objetos. |
 | **Aplicación de herencia** | [Usuario.java](src/modelo/usuario/Usuario.java), [PersonalTecnico.java](src/modelo/usuario/PersonalTecnico.java), [Administrador.java](src/modelo/usuario/Administrador.java), [Agronomo.java](src/modelo/usuario/Agronomo.java), [Agricultor.java](src/modelo/usuario/Agricultor.java) | Los roles comparten los datos y contratos de `Usuario`; `PersonalTecnico` agrupa administrador y agrónomo, y cada subtipo define sus permisos. | **La jerarquía se instancia después de autenticar** y participa en el control de pestañas. |
 | **Aplicación de clases abstractas** | [Usuario.java](src/modelo/usuario/Usuario.java), [PersonalTecnico.java](src/modelo/usuario/PersonalTecnico.java) | `Usuario` obliga a los roles concretos a definir su rol y permisos; `PersonalTecnico` agrupa los dos roles técnicos. | **Los tipos concretos se crean en el inicio de sesión**; no se instancian directamente las clases abstractas. |
-| **Aplicación interfaces** | [Autorizable.java](src/interfaces/Autorizable.java), [Usuario.java](src/modelo/usuario/Usuario.java), [Main.java](src/plantas/Main.java), [FormularioModal.java](src/vista/FormularioModal.java) | `Autorizable` define `tienePermiso()`. `Main` pregunta por ese contrato para montar las pestañas; los paneles modales también usan `FormularioModal`. | **La interfaz participa en la navegación real** y los permisos varían por subtipo. |
-| **Aplicación de polimorfismo** | [Main.java](src/plantas/Main.java), [Autorizable.java](src/interfaces/Autorizable.java), los roles de usuario | `Main` consulta `tienePermiso()` por una referencia `Autorizable`; Java ejecuta la implementación del rol concreto autenticado. | **El resultado determina qué pestañas ve el usuario.** Los diálogos también usan despacho polimórfico mediante `FormularioModal`. |
+| **Aplicación interfaces** | [Autorizable.java](src/interfaces/Autorizable.java), [Usuario.java](src/modelo/usuario/Usuario.java), [Main.java](src/plantas/Main.java) | `Autorizable` define `tienePermiso()`. `Main` consulta ese contrato para decidir qué pestañas mostrar. | **La interfaz participa en la navegación real** y los permisos varían por subtipo. |
+| **Aplicación de polimorfismo** | [Main.java](src/plantas/Main.java), [Autorizable.java](src/interfaces/Autorizable.java), los roles de usuario | `Main` consulta `tienePermiso()` por una referencia `Autorizable`; Java ejecuta la implementación del rol concreto autenticado. | **El resultado determina qué pestañas ve el usuario.** |
 
 ## Explicación breve para la exposición
 
@@ -24,8 +24,7 @@ sustituye que el concepto esté integrado en el flujo ejecutado.
 > tabla puente. Después del inicio de sesión, `Main` crea el subtipo concreto de
 > `Usuario` y consulta `Autorizable.tienePermiso()` para elegir las pestañas.
 > Cada rol responde de forma distinta a esa misma operación; ese es el
-> polimorfismo aplicado en una función activa. `FormularioModal` es otro ejemplo
-> de interfaz, usado por los diálogos.
+> polimorfismo aplicado en una función activa.
 
 ## Recorrido recomendado del código
 
@@ -39,8 +38,10 @@ sustituye que el concepto esté integrado en el flujo ejecutado.
 5. Seguir desde `Auth.login()` en [`Main.java`](src/plantas/Main.java) la
    creación del subtipo y la llamada a `configurarPestanasPorPermisos()`.
 6. Abrir [`Autorizable.java`](src/interfaces/Autorizable.java) y comparar las
-   implementaciones de los roles; después, mostrar `FormularioModal` como
-   segundo ejemplo de interfaz en los diálogos.
+   implementaciones de los roles.
+7. Abrir un diálogo independiente, como
+   [`RegistrarPlantaJDialog.java`](src/vista/RegistrarPlantaJDialog.java), y
+   su formulario visual para mostrar sus botones y eventos propios.
 
 ## Si preguntan por qué algunas relaciones usan IDs
 
@@ -54,6 +55,7 @@ entidades.
 
 El proyecto contiene evidencia para los cinco conceptos y comentarios en los
 archivos señalados. La jerarquía de usuario y `Autorizable` controlan las
-pestañas después de autenticar; `FormularioModal` se utiliza en los diálogos.
+pestañas después de autenticar. Cada diálogo tiene su propio formulario visual
+y handlers de botones, en lugar de delegar su contenido a un diálogo genérico.
 Este documento sirve como guía de explicación y distingue esas aplicaciones
 activas de otros conceptos de POO.

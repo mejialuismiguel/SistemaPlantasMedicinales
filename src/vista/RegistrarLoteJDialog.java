@@ -2,31 +2,35 @@ package vista;
 
 import java.time.LocalDate;
 import java.util.List;
-import javax.swing.JPanel;
+import javax.swing.JDialog;
 import modelo.catalogo.PlantaOpcion;
 
 /**
- * Panel visual usado como contenido del modal de registro de lotes.
+ * Diálogo visual para registrar un lote.
  * Solo recoge datos; la vista principal los valida y registra al confirmar.
  */
-public class RegistrarLoteJPanel extends JPanel implements FormularioModal {
-    private Runnable accionAceptar = () -> {};
-    private Runnable accionCancelar = () -> {};
+public class RegistrarLoteJDialog extends JDialog {
+    private boolean aceptado;
 
     /**
      * Crea el formulario. La fecha actual sirve como valor inicial para que
      * el agricultor solo tenga que cambiarla cuando la siembra fue otro día.
      */
-    public RegistrarLoteJPanel() {
+    public RegistrarLoteJDialog(java.awt.Component parent) {
+        super(parent == null ? null
+                : javax.swing.SwingUtilities.getWindowAncestor(parent),
+            java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         initComponents();
+        pack();
+        setLocationRelativeTo(parent);
         campoFechaSiembra.setText(LocalDate.now().toString());
     }
 
-    @Override
-    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
-        accionAceptar = aceptar;
-        accionCancelar = cancelar;
+    /** Indica si el usuario aceptó el formulario. */
+    public boolean fueAceptado() {
+        return aceptado;
     }
+
 
     /**
      * Carga las plantas disponibles; su representación legible aparece
@@ -55,11 +59,12 @@ public class RegistrarLoteJPanel extends JPanel implements FormularioModal {
     }
 
     private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionAceptar.run();
+        aceptado = true;
+        dispose();
     }
 
     private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionCancelar.run();
+        dispose();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -80,7 +85,8 @@ public class RegistrarLoteJPanel extends JPanel implements FormularioModal {
         aceptar = new javax.swing.JButton();
         cancelar = new javax.swing.JButton();
 
-        setLayout(new java.awt.BorderLayout());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
 
         datos.setLayout(new java.awt.BorderLayout());
 
@@ -103,7 +109,7 @@ public class RegistrarLoteJPanel extends JPanel implements FormularioModal {
         campoFechaSiembra.setColumns(12);
         filaFecha.add(campoFechaSiembra, java.awt.BorderLayout.CENTER);
         datos.add(filaFecha, java.awt.BorderLayout.SOUTH);
-        add(datos, java.awt.BorderLayout.CENTER);
+        getContentPane().add(datos, java.awt.BorderLayout.CENTER);
 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -121,7 +127,7 @@ public class RegistrarLoteJPanel extends JPanel implements FormularioModal {
             }
         });
         botonesFormulario.add(cancelar);
-        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
+        getContentPane().add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

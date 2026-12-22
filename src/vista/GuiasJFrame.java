@@ -175,8 +175,10 @@ public class GuiasJFrame extends JPanel {
 
     /** Informa de una consulta fallida sin ocultar el mensaje recibido. */
     public void mostrarError(String mensaje) {
-        DialogoPersonalizado.mostrarError(
-            this, "Cuidados y cosecha", mensaje);
+        ErrorJDialog dialogo = new ErrorJDialog(this);
+        dialogo.setTitle("Cuidados y cosecha");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

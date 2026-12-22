@@ -51,12 +51,13 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
             return Optional.empty();
         }
 
-        DatosSolicitudDiagnosticoJPanel formulario =
-            new DatosSolicitudDiagnosticoJPanel();
+        DatosSolicitudDiagnosticoJDialog formulario =
+            new DatosSolicitudDiagnosticoJDialog(this);
         formulario.cargarLotes(lotes);
+        formulario.setTitle("Nueva solicitud de diagnóstico");
+        formulario.setVisible(true);
 
-        if (!DialogoPersonalizado.confirmarFormulario(
-                this, "Nueva solicitud de diagnóstico", formulario)) {
+        if (!formulario.fueAceptado()) {
             return Optional.empty();
         }
 
@@ -315,13 +316,18 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
 
     /** Informa que la solicitud se completó correctamente. */
     public void mostrarMensaje(String mensaje) {
-        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
+        MensajeJDialog dialogo = new MensajeJDialog(this);
+        dialogo.setTitle("Mensaje");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Muestra errores del flujo de solicitud en su contexto. */
     public void mostrarError(String mensaje) {
-        DialogoPersonalizado.mostrarError(
-            this, "Solicitar diagnóstico", mensaje);
+        ErrorJDialog dialogo = new ErrorJDialog(this);
+        dialogo.setTitle("Solicitar diagnóstico");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

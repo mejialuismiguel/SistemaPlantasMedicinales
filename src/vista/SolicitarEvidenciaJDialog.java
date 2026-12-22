@@ -1,26 +1,30 @@
 package vista;
 
-import javax.swing.JPanel;
+import javax.swing.JDialog;
 import modelo.diagnostico.SolicitudDiagnosticoPendiente;
 
 /**
- * Contenido del modal con el contexto de una solicitud y el campo donde el
+ * Diálogo con el contexto de una solicitud y el campo donde el
  * agrónomo explica qué evidencia adicional necesita.
  */
-public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal {
-    private Runnable accionAceptar = () -> {};
-    private Runnable accionCancelar = () -> {};
+public class SolicitarEvidenciaJDialog extends JDialog {
+    private boolean aceptado;
 
     /** Crea el formulario y configura el ajuste de texto de sus áreas. */
-    public SolicitarEvidenciaJPanel() {
+    public SolicitarEvidenciaJDialog(java.awt.Component parent) {
+        super(parent == null ? null
+                : javax.swing.SwingUtilities.getWindowAncestor(parent),
+            java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         initComponents();
+        pack();
+        setLocationRelativeTo(parent);
     }
 
-    @Override
-    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
-        accionAceptar = aceptar;
-        accionCancelar = cancelar;
+    /** Indica si el usuario aceptó el formulario. */
+    public boolean fueAceptado() {
+        return aceptado;
     }
+
 
     /** Carga el resumen de solo lectura para evitar confundir solicitudes. */
     public void configurar(SolicitudDiagnosticoPendiente solicitud) {
@@ -36,11 +40,12 @@ public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal 
     }
 
     private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionAceptar.run();
+        aceptado = true;
+        dispose();
     }
 
     private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionCancelar.run();
+        dispose();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -59,7 +64,8 @@ public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal 
         aceptar = new javax.swing.JButton();
         cancelar = new javax.swing.JButton();
 
-        setLayout(new java.awt.BorderLayout());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
 
         panelResumen.setLayout(new java.awt.BorderLayout());
         etiquetaResumen.setText("Solicitud");
@@ -71,7 +77,7 @@ public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal 
         areaResumen.setWrapStyleWord(true);
         scrollResumen.setViewportView(areaResumen);
         panelResumen.add(scrollResumen, java.awt.BorderLayout.CENTER);
-        add(panelResumen, java.awt.BorderLayout.NORTH);
+        getContentPane().add(panelResumen, java.awt.BorderLayout.NORTH);
 
         panelNota.setLayout(new java.awt.BorderLayout());
         etiquetaNota.setText("Información requerida");
@@ -82,7 +88,7 @@ public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal 
         areaNota.setWrapStyleWord(true);
         scrollNota.setViewportView(areaNota);
         panelNota.add(scrollNota, java.awt.BorderLayout.CENTER);
-        add(panelNota, java.awt.BorderLayout.CENTER);
+        getContentPane().add(panelNota, java.awt.BorderLayout.CENTER);
 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -100,7 +106,7 @@ public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal 
             }
         });
         botonesFormulario.add(cancelar);
-        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
+        getContentPane().add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

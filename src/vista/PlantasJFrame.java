@@ -413,12 +413,13 @@ public class PlantasJFrame extends JPanel {
      * presente). Cancelar devuelve empty; la persistencia se ejecuta al aceptar.
      */
     public Optional<PlantaFicha> solicitarFicha(PlantaFicha actual) {
-        RegistrarPlantaJPanel formulario = new RegistrarPlantaJPanel();
+        RegistrarPlantaJDialog formulario = new RegistrarPlantaJDialog(this);
         formulario.configurar(actual);
 
         String titulo = actual == null ? "Registrar planta" : "Modificar planta";
-        if (!DialogoPersonalizado.confirmarFormulario(
-                this, titulo, formulario)) {
+        formulario.setTitle(titulo);
+        formulario.setVisible(true);
+        if (!formulario.fueAceptado()) {
             return Optional.empty();
         }
 
@@ -427,20 +428,28 @@ public class PlantasJFrame extends JPanel {
 
     /** Confirma si se debe abrir una ficha existente con nombre repetido. */
     public boolean confirmarEdicionDuplicada() {
-        return DialogoPersonalizado.confirmarSiNo(
-            this,
-            "Nombre científico duplicado",
+        ConfirmacionJDialog confirmacion = new ConfirmacionJDialog(this);
+        confirmacion.setTitle("Nombre científico duplicado");
+        confirmacion.setPregunta(
             "Planta existente. ¿Modificar la ficha existente?");
+        confirmacion.setVisible(true);
+        return confirmacion.fueConfirmado();
     }
 
     /** Confirma una operación completada correctamente. */
     public void mostrarMensaje(String mensaje) {
-        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
+        MensajeJDialog dialogo = new MensajeJDialog(this);
+        dialogo.setTitle("Mensaje");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Muestra errores del catálogo con un título reconocible. */
     public void mostrarError(String mensaje) {
-        DialogoPersonalizado.mostrarError(this, "Catálogo de plantas", mensaje);
+        ErrorJDialog dialogo = new ErrorJDialog(this);
+        dialogo.setTitle("Catálogo de plantas");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

@@ -1,27 +1,31 @@
 package vista;
 
 import java.util.List;
-import javax.swing.JPanel;
+import javax.swing.JDialog;
 import modelo.catalogo.PlantaFicha;
 
 /**
- * Contenido del modal para registrar una planta o editar una ficha existente.
- * El mismo panel se reutiliza en ambos casos para mantener iguales los campos.
+ * Diálogo para registrar una planta o editar una ficha existente. El mismo
+ * formulario se reutiliza en ambos casos para mantener iguales los campos.
  */
-public class RegistrarPlantaJPanel extends JPanel implements FormularioModal {
-    private Runnable accionAceptar = () -> {};
-    private Runnable accionCancelar = () -> {};
+public class RegistrarPlantaJDialog extends JDialog {
+    private boolean aceptado;
 
     /** Crea el formulario e inicializa la lista de partes aprovechables. */
-    public RegistrarPlantaJPanel() {
+    public RegistrarPlantaJDialog(java.awt.Component parent) {
+        super(parent == null ? null
+                : javax.swing.SwingUtilities.getWindowAncestor(parent),
+            java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         initComponents();
+        pack();
+        setLocationRelativeTo(parent);
     }
 
-    @Override
-    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
-        accionAceptar = aceptar;
-        accionCancelar = cancelar;
+    /** Indica si el usuario aceptó el formulario. */
+    public boolean fueAceptado() {
+        return aceptado;
     }
+
 
     /**
      * Deja los campos vacíos para un alta o precarga los valores de la ficha
@@ -72,11 +76,12 @@ public class RegistrarPlantaJPanel extends JPanel implements FormularioModal {
     }
 
     private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionAceptar.run();
+        aceptado = true;
+        dispose();
     }
 
     private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionCancelar.run();
+        dispose();
     }
 
     /** Busca la posición de una parte para restaurar su selección en la lista. */
@@ -120,7 +125,8 @@ public class RegistrarPlantaJPanel extends JPanel implements FormularioModal {
         aceptar = new javax.swing.JButton();
         cancelar = new javax.swing.JButton();
 
-        setLayout(new java.awt.BorderLayout());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
 
         datos.setLayout(new java.awt.GridLayout(9, 2, 8, 4));
 
@@ -168,7 +174,7 @@ public class RegistrarPlantaJPanel extends JPanel implements FormularioModal {
         datos.add(etiquetaTecnicaCorte);
         campoTecnicaCorte.setColumns(28);
         datos.add(campoTecnicaCorte);
-        add(datos, java.awt.BorderLayout.NORTH);
+        getContentPane().add(datos, java.awt.BorderLayout.NORTH);
 
         panelPartes.setLayout(new java.awt.BorderLayout());
         etiquetaPartes.setText("Partes aprovechables");
@@ -192,7 +198,7 @@ public class RegistrarPlantaJPanel extends JPanel implements FormularioModal {
         listaPartes.setVisibleRowCount(6);
         scrollPartes.setViewportView(listaPartes);
         panelPartes.add(scrollPartes, java.awt.BorderLayout.CENTER);
-        add(panelPartes, java.awt.BorderLayout.CENTER);
+        getContentPane().add(panelPartes, java.awt.BorderLayout.CENTER);
 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -210,7 +216,7 @@ public class RegistrarPlantaJPanel extends JPanel implements FormularioModal {
             }
         });
         botonesFormulario.add(cancelar);
-        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
+        getContentPane().add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

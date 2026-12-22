@@ -1,26 +1,30 @@
 package vista;
 
-import javax.swing.JPanel;
+import javax.swing.JDialog;
 import modelo.diagnostico.DetalleSolicitudDiagnostico;
 
 /**
- * Contenido del modal de respuesta del agricultor. La nota del agrónomo es
- * solo lectura y el comentario es opcional; las fotos se eligen fuera del panel.
+ * Diálogo de respuesta del agricultor. La nota del agrónomo es
+ * solo lectura y el comentario es opcional; las fotos se eligen fuera del diálogo.
  */
-public class ResponderSolicitudJPanel extends JPanel implements FormularioModal {
-    private Runnable accionAceptar = () -> {};
-    private Runnable accionCancelar = () -> {};
+public class ResponderSolicitudJDialog extends JDialog {
+    private boolean aceptado;
 
     /** Crea el formulario e inicializa el ajuste de texto. */
-    public ResponderSolicitudJPanel() {
+    public ResponderSolicitudJDialog(java.awt.Component parent) {
+        super(parent == null ? null
+                : javax.swing.SwingUtilities.getWindowAncestor(parent),
+            java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         initComponents();
+        pack();
+        setLocationRelativeTo(parent);
     }
 
-    @Override
-    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
-        accionAceptar = aceptar;
-        accionCancelar = cancelar;
+    /** Indica si el usuario aceptó el formulario. */
+    public boolean fueAceptado() {
+        return aceptado;
     }
+
 
     /** Carga la nota pendiente para que el agricultor la consulte al responder. */
     public void configurar(DetalleSolicitudDiagnostico detalle) {
@@ -33,11 +37,12 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
     }
 
     private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionAceptar.run();
+        aceptado = true;
+        dispose();
     }
 
     private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionCancelar.run();
+        dispose();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -56,7 +61,8 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
         aceptar = new javax.swing.JButton();
         cancelar = new javax.swing.JButton();
 
-        setLayout(new java.awt.BorderLayout());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
 
         panelNota.setLayout(new java.awt.BorderLayout());
         etiquetaNota.setText("Nota del agrónomo");
@@ -68,7 +74,7 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
         areaNota.setWrapStyleWord(true);
         scrollNota.setViewportView(areaNota);
         panelNota.add(scrollNota, java.awt.BorderLayout.CENTER);
-        add(panelNota, java.awt.BorderLayout.NORTH);
+        getContentPane().add(panelNota, java.awt.BorderLayout.NORTH);
 
         panelComentario.setLayout(new java.awt.BorderLayout());
         etiquetaComentario.setText("Comentario opcional");
@@ -79,7 +85,7 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
         areaComentario.setWrapStyleWord(true);
         scrollComentario.setViewportView(areaComentario);
         panelComentario.add(scrollComentario, java.awt.BorderLayout.CENTER);
-        add(panelComentario, java.awt.BorderLayout.CENTER);
+        getContentPane().add(panelComentario, java.awt.BorderLayout.CENTER);
 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -97,7 +103,7 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
             }
         });
         botonesFormulario.add(cancelar);
-        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
+        getContentPane().add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

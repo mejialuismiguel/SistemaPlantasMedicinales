@@ -156,12 +156,18 @@ public class NotificacionesJFrame extends JPanel {
 
     /** Confirma una operación completada. */
     public void mostrarMensaje(String mensaje) {
-        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
+        MensajeJDialog dialogo = new MensajeJDialog(this);
+        dialogo.setTitle("Mensaje");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Muestra un error de la bandeja de notificaciones. */
     public void mostrarError(String mensaje) {
-        DialogoPersonalizado.mostrarError(this, "Notificaciones", mensaje);
+        ErrorJDialog dialogo = new ErrorJDialog(this);
+        dialogo.setTitle("Notificaciones");
+        dialogo.setMensaje(mensaje);
+        dialogo.setVisible(true);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

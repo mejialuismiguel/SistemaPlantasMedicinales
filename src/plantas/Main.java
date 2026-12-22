@@ -17,9 +17,11 @@ import modelo.usuario.Administrador;
 import modelo.usuario.Agricultor;
 import modelo.usuario.Agronomo;
 import modelo.usuario.Usuario;
-import vista.ContrasenaInicialJPanel;
-import vista.DialogoPersonalizado;
-import vista.InicioSesionJPanel;
+import vista.ConfirmacionJDialog;
+import vista.ContrasenaInicialJDialog;
+import vista.ErrorJDialog;
+import vista.InicioSesionJDialog;
+import vista.MensajeJDialog;
 
 /**
  * Punto de entrada y ventana principal de la aplicación.
@@ -34,12 +36,30 @@ public class Main extends JFrame {
     static Usuario usuarioActual;
     private final Map<Integer, Screen> pantallasPorIndice = new HashMap<>();
     /** Inicializa almacenamiento y muestra la ventana dentro del hilo de Swing. */
-    public static void main(String[] args){SwingUtilities.invokeLater(()->{
-        try {Files.createDirectories(DB.getParent());Files.createDirectories(ROOT.resolve("imagenes/cultivos"));Files.createDirectories(ROOT.resolve("imagenes/diagnosticos"));
-            cx=conexion.ConexionSQLite.abrir();
-            Schema.init();Auth.seed();if(Auth.login())new Main().setVisible(true);else System.exit(0);
-        }catch(Exception e){DialogoPersonalizado.mostrarError(null,"Error","No se pudo iniciar: "+e.getMessage()+"\nInstale sqlite-jdbc y revise README.md");e.printStackTrace();}
-    });}
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                Files.createDirectories(DB.getParent());
+                Files.createDirectories(ROOT.resolve("imagenes/cultivos"));
+                Files.createDirectories(ROOT.resolve("imagenes/diagnosticos"));
+                cx = conexion.ConexionSQLite.abrir();
+                Schema.init();
+                Auth.seed();
+                if (Auth.login()) {
+                    new Main().setVisible(true);
+                } else {
+                    System.exit(0);
+                }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                ErrorJDialog dialogo = new ErrorJDialog(null);
+                dialogo.setTitle("Error");
+                dialogo.setMensaje("No se pudo iniciar: " + ex.getMessage()
+                    + "\nInstale sqlite-jdbc y revise README.md");
+                dialogo.setVisible(true);
+            }
+        });
+    }
     /** Inicializa los componentes declarados en Main.form. */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -179,9 +199,12 @@ public class Main extends JFrame {
     /** Cierra la sesión actual antes de pedir credenciales para otra cuenta. */
     private void cambiarUsuarioActionPerformed(
             java.awt.event.ActionEvent evento) {
-        if (!DialogoPersonalizado.confirmarSiNo(this,
-                "Cambiar de usuario",
-                "¿Cerrar la sesión actual y volver al inicio de sesión?")) {
+        ConfirmacionJDialog confirmacion = new ConfirmacionJDialog(this);
+        confirmacion.setTitle("Cambiar de usuario");
+        confirmacion.setPregunta(
+            "¿Cerrar la sesión actual y volver al inicio de sesión?");
+        confirmacion.setVisible(true);
+        if (!confirmacion.fueConfirmado()) {
             return;
         }
         dispose();
@@ -198,8 +221,11 @@ public class Main extends JFrame {
                 System.exit(0);
             }
         } catch (Exception ex) {
-            DialogoPersonalizado.mostrarError(null, "Error",
+            ErrorJDialog dialogo = new ErrorJDialog(this);
+            dialogo.setTitle("Error");
+            dialogo.setMensaje(
                 "No se pudo cambiar de usuario: " + ex.getMessage());
+            dialogo.setVisible(true);
             System.exit(1);
         }
     }
@@ -241,7 +267,21 @@ public class Main extends JFrame {
         }
     }
     /** Vuelve a crear una pantalla para reflejar los datos actuales. */
-    void reload(JPanel holder,Screen screen){holder.removeAll();try{holder.add(screen.make());}catch(Exception e){DialogoPersonalizado.mostrarError(this,"Error","No se pudo cargar la pantalla: "+e.getMessage());e.printStackTrace();}holder.revalidate();holder.repaint();}
+    void reload(JPanel holder, Screen screen) {
+        holder.removeAll();
+        try {
+            holder.add(screen.make());
+        } catch (Exception ex) {
+            ErrorJDialog dialogo = new ErrorJDialog(this);
+            dialogo.setTitle("Error");
+            dialogo.setMensaje(
+                "No se pudo cargar la pantalla: " + ex.getMessage());
+            dialogo.setVisible(true);
+            ex.printStackTrace();
+        }
+        holder.revalidate();
+        holder.repaint();
+    }
     /** Ejecuta una instrucción SQL que no devuelve filas. */
     static void sql(String q)throws SQLException{try(Statement s=cx.createStatement()){s.execute(q);}}
     /** Ejecuta una escritura con parámetros y devuelve las filas afectadas. */
@@ -255,7 +295,12 @@ public class Main extends JFrame {
     /** Detiene una operación cuando una condición de negocio no se cumple. */
     static void require(boolean b,String msg){if(!b)throw new IllegalArgumentException(msg);}
     /** Muestra un aviso sencillo al usuario. */
-    static void message(String s){DialogoPersonalizado.mostrarMensaje(null,"Mensaje",s);}
+    static void message(String texto) {
+        MensajeJDialog dialogo = new MensajeJDialog(null);
+        dialogo.setTitle("Mensaje");
+        dialogo.setMensaje(texto);
+        dialogo.setVisible(true);
+    }
     /** Construye la vista del catálogo de plantas. */
     JComponent plantas(){
         return new vista.PlantasJFrame(cx, userId);
@@ -300,7 +345,7 @@ public class Main extends JFrame {
         static boolean verify(char[] pass,String saved)throws Exception{String[] parts=saved.split(":");PBEKeySpec spec=new PBEKeySpec(pass,Base64.getDecoder().decode(parts[1]),Integer.parseInt(parts[0]),256);byte[] candidate=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return java.security.MessageDigest.isEqual(candidate,Base64.getDecoder().decode(parts[2]));}
         /**
          * Si no hay usuarios, solicita una contraseña para cada rol mediante
-         * el panel visual; verifica la longitud y guarda únicamente el hash.
+         * el diálogo visual; verifica la longitud y guarda únicamente el hash.
          */
         static void seed() throws Exception {
             if (((Number) scalar(
@@ -312,11 +357,11 @@ public class Main extends JFrame {
             for (String role : new String[]{
                     "ADMINISTRADOR", "AGRONOMO", "AGRICULTOR"}) {
                 String login = role.toLowerCase();
-                ContrasenaInicialJPanel formulario =
-                    new ContrasenaInicialJPanel();
-                require(DialogoPersonalizado.confirmarFormulario(
-                        null, "Contraseña inicial para " + login, formulario),
-                    "Inicialización cancelada");
+                ContrasenaInicialJDialog formulario =
+                    new ContrasenaInicialJDialog(null);
+                formulario.setTitle("Contraseña inicial para " + login);
+                formulario.setVisible(true);
+                require(formulario.fueAceptado(), "Inicialización cancelada");
                 char[] password = formulario.contrasenaIngresada();
                 require(password.length >= 4,
                     "Contraseña de al menos 4 caracteres");
@@ -327,15 +372,16 @@ public class Main extends JFrame {
             }
         }
         /**
-         * Presenta el panel de credenciales en cada intento y valida contra la
+         * Presenta el diálogo de credenciales en cada intento y valida contra la
          * base. También mantiene el máximo de intentos, los bloqueos y el rol
          * asignado a la sesión.
          */
         static boolean login() throws Exception {
             for (int attempt = 0; attempt < 5; attempt++) {
-                InicioSesionJPanel formulario = new InicioSesionJPanel();
-                if (!DialogoPersonalizado.confirmarFormulario(
-                        null, "Inicio de sesión", formulario)) {
+                InicioSesionJDialog formulario = new InicioSesionJDialog(null);
+                formulario.setTitle("Inicio de sesión");
+                formulario.setVisible(true);
+                if (!formulario.fueAceptado()) {
                     return false;
                 }
 

@@ -1,28 +1,32 @@
 package vista;
 
 import java.util.List;
-import javax.swing.JPanel;
+import javax.swing.JDialog;
 import modelo.catalogo.AfeccionFicha;
 import modelo.catalogo.PlantaOpcion;
 
 /**
- * Contenido del modal de alta de una afección. Mantiene aquí la captura visual;
- * la vista principal carga las plantas y guarda la afección al confirmar.
+ * Diálogo de alta de una afección. La vista principal carga las plantas y
+ * guarda la afección cuando el usuario acepta.
  */
-public class RegistrarAfeccionJPanel extends JPanel implements FormularioModal {
-    private Runnable accionAceptar = () -> {};
-    private Runnable accionCancelar = () -> {};
+public class RegistrarAfeccionJDialog extends JDialog {
+    private boolean aceptado;
 
     /** Crea el formulario; la lista permite asociar más de una planta. */
-    public RegistrarAfeccionJPanel() {
+    public RegistrarAfeccionJDialog(java.awt.Component parent) {
+        super(parent == null ? null
+                : javax.swing.SwingUtilities.getWindowAncestor(parent),
+            java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         initComponents();
+        pack();
+        setLocationRelativeTo(parent);
     }
 
-    @Override
-    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
-        accionAceptar = aceptar;
-        accionCancelar = cancelar;
+    /** Indica si el usuario aceptó el formulario. */
+    public boolean fueAceptado() {
+        return aceptado;
     }
+
 
     /** Reemplaza las opciones de la lista por las plantas disponibles. */
     public void cargarPlantas(List<PlantaOpcion> plantas) {
@@ -46,11 +50,12 @@ public class RegistrarAfeccionJPanel extends JPanel implements FormularioModal {
     }
 
     private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionAceptar.run();
+        aceptado = true;
+        dispose();
     }
 
     private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
-        accionCancelar.run();
+        dispose();
     }
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
@@ -74,7 +79,8 @@ public class RegistrarAfeccionJPanel extends JPanel implements FormularioModal {
         aceptar = new javax.swing.JButton();
         cancelar = new javax.swing.JButton();
 
-        setLayout(new java.awt.BorderLayout());
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
 
         datos.setLayout(new java.awt.GridLayout(4, 2, 8, 4));
 
@@ -98,7 +104,7 @@ public class RegistrarAfeccionJPanel extends JPanel implements FormularioModal {
         datos.add(etiquetaTratamiento);
         campoTratamiento.setColumns(24);
         datos.add(campoTratamiento);
-        add(datos, java.awt.BorderLayout.NORTH);
+        getContentPane().add(datos, java.awt.BorderLayout.NORTH);
 
         panelPlantas.setLayout(new java.awt.BorderLayout());
         etiquetaPlantas.setText("Especies afectadas");
@@ -108,7 +114,7 @@ public class RegistrarAfeccionJPanel extends JPanel implements FormularioModal {
             javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         scrollPlantas.setViewportView(listaPlantas);
         panelPlantas.add(scrollPlantas, java.awt.BorderLayout.CENTER);
-        add(panelPlantas, java.awt.BorderLayout.CENTER);
+        getContentPane().add(panelPlantas, java.awt.BorderLayout.CENTER);
 
         botonesFormulario.setLayout(
             new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -126,7 +132,7 @@ public class RegistrarAfeccionJPanel extends JPanel implements FormularioModal {
             }
         });
         botonesFormulario.add(cancelar);
-        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
+        getContentPane().add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
