@@ -5,8 +5,6 @@ import java.util.Optional;
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.AfeccionFicha;
 import modelo.catalogo.PlantaOpcion;
@@ -64,9 +62,14 @@ public class PlagasJFrame extends JPanel {
 
     /** Solicita el texto con el que el servicio buscará afecciones. */
     public Optional<String> solicitarFiltro() {
-        String filtro = JOptionPane.showInputDialog(
-            this, "Nombre o parte del nombre de la afección");
-        return filtro == null ? Optional.empty() : Optional.of(filtro.trim());
+        FiltroAfeccionesJPanel formulario = new FiltroAfeccionesJPanel();
+        int respuesta = JOptionPane.showConfirmDialog(
+            this, formulario, "Consultar catálogo",
+            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (respuesta != JOptionPane.OK_OPTION) {
+            return Optional.empty();
+        }
+        return Optional.of(formulario.filtroIngresado().trim());
     }
 
     /** Presenta en una tabla las coincidencias de la búsqueda. */
@@ -75,24 +78,11 @@ public class PlagasJFrame extends JPanel {
             JOptionPane.showMessageDialog(this, "Sin resultados");
             return;
         }
-        DefaultTableModel resultados = new DefaultTableModel(
-            new Object[]{"Código", "Nombre", "Tipo", "Síntomas", "Tratamiento"}, 0) {
-                @Override
-                public boolean isCellEditable(int row, int column) {
-                    return false;
-                }
-            };
-        for (AfeccionFicha afeccion : afecciones) {
-            resultados.addRow(new Object[]{
-                afeccion.codigo(), afeccion.nombre(), afeccion.tipo(),
-                afeccion.sintomas(), afeccion.tratamiento()
-            });
-        }
-        JTable tablaResultados = new JTable(resultados);
-        tablaResultados.setAutoCreateRowSorter(true);
-        tablaResultados.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        ResultadosAfeccionesJPanel resultados =
+            new ResultadosAfeccionesJPanel();
+        resultados.cargarResultados(afecciones);
         JOptionPane.showMessageDialog(
-            this, new JScrollPane(tablaResultados), "Resultados del catálogo",
+            this, resultados, "Resultados del catálogo",
             JOptionPane.INFORMATION_MESSAGE);
     }
 

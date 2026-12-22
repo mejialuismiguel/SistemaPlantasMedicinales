@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+ <Properties>
+  <Property name="defaultCloseOperation" type="int" value="3"/>
+ </Properties>
+ <SyntheticProperties>
+  <SyntheticProperty name="formSizePolicy" type="int" value="1"/>
+ </SyntheticProperties>
+ <AuxValues>
+  <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
+ </AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+ <SubComponents>
+  <Container class="javax.swing.JTabbedPane" name="tabs">
+   <Constraints>
+    <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
+     <BorderConstraints direction="Center"/>
+    </Constraint>
+   </Constraints>
+    <Layout class="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout"/>
+   <SubComponents>
+    <Container class="javax.swing.JPanel" name="panelPlantas">
+     <Constraints>
+      <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+       <JTabbedPaneConstraints tabName="Plantas">
+        <Property name="tabTitle" type="java.lang.String" value="Plantas"/>
+       </JTabbedPaneConstraints>
+      </Constraint>
+     </Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelPlagas">
+     <Constraints>
+      <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+       <JTabbedPaneConstraints tabName="Plagas">
+        <Property name="tabTitle" type="java.lang.String" value="Plagas"/>
+       </JTabbedPaneConstraints>
+      </Constraint>
+     </Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelLotes">
+     <Constraints>
+      <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+       <JTabbedPaneConstraints tabName="Lotes">
+        <Property name="tabTitle" type="java.lang.String" value="Lotes"/>
+       </JTabbedPaneConstraints>
+      </Constraint>
+     </Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelAvances">
+     <Constraints>
+      <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+       <JTabbedPaneConstraints tabName="Avances">
+        <Property name="tabTitle" type="java.lang.String" value="Avances"/>
+       </JTabbedPaneConstraints>
+      </Constraint>
+     </Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelGuias">
+     <Constraints>
+      <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+       <JTabbedPaneConstraints tabName="Cuidados y cosecha">
+        <Property name="tabTitle" type="java.lang.String" value="Cuidados y cosecha"/>
+       </JTabbedPaneConstraints>
+      </Constraint>
+     </Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelSolicitar">
+     <Constraints>
+      <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+       <JTabbedPaneConstraints tabName="Solicitar diagnóstico">
+        <Property name="tabTitle" type="java.lang.String" value="Solicitar diagnóstico"/>
+       </JTabbedPaneConstraints>
+      </Constraint>
+     </Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelMisSolicitudes">
+     <Constraints>
+      <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+       <JTabbedPaneConstraints tabName="Mis solicitudes">
+        <Property name="tabTitle" type="java.lang.String" value="Mis solicitudes"/>
+       </JTabbedPaneConstraints>
+      </Constraint>
+     </Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelDiagnosticar">
+     <Constraints>
+      <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+       <JTabbedPaneConstraints tabName="Diagnosticar">
+        <Property name="tabTitle" type="java.lang.String" value="Diagnosticar"/>
+       </JTabbedPaneConstraints>
+      </Constraint>
+     </Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+    </Container>
+    <Container class="javax.swing.JPanel" name="panelNotificaciones">
+     <Constraints>
+      <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout" value="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout$JTabbedPaneConstraintsDescription">
+       <JTabbedPaneConstraints tabName="Notificaciones">
+        <Property name="tabTitle" type="java.lang.String" value="Notificaciones"/>
+       </JTabbedPaneConstraints>
+      </Constraint>
+     </Constraints>
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+    </Container>
+   </SubComponents>
+  </Container>
+  <Container class="javax.swing.JPanel" name="panelAcciones">
+   <Constraints>
+    <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
+     <BorderConstraints direction="South"/>
+    </Constraint>
+   </Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
+    <Property name="alignment" type="int" value="2"/>
+   </Layout>
+   <SubComponents>
+    <Component class="javax.swing.JButton" name="cambiarUsuario">
+     <Properties>
+      <Property name="text" type="java.lang.String" value="Cambiar de usuario"/>
+     </Properties>
+    </Component>
+   </SubComponents>
+  </Container>
+ </SubComponents>
+</Form>

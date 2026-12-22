@@ -11,18 +11,11 @@ import modelo.cultivo.LoteFicha;
 
 /** Vista para consultar y registrar lotes de siembra. */
 public class LotesJFrame extends JPanel {
-    private final DefaultTableModel modelo = new DefaultTableModel(
-        new Object[]{"ID", "Código", "Lote", "Planta", "Siembra", "Estado"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+    private final DefaultTableModel modelo;
     /** Prepara la tabla y el botón de registro de lotes. */
     public LotesJFrame() {
         initComponents();
-        tabla.setModel(modelo);
-        tabla.setAutoCreateRowSorter(true);
+        modelo = (DefaultTableModel) tabla.getModel();
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
@@ -94,6 +87,21 @@ public class LotesJFrame extends JPanel {
         titulo.setText("Mis lotes de siembra");
         add(titulo, java.awt.BorderLayout.NORTH);
 
+        tabla.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "ID", "Código", "Lote", "Planta", "Siembra", "Estado"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit[columnIndex];
+            }
+        });
+        tabla.setAutoCreateRowSorter(true);
         scrollTabla.setViewportView(tabla);
         add(scrollTabla, java.awt.BorderLayout.CENTER);
 

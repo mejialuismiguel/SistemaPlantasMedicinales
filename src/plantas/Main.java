@@ -1,8 +1,6 @@
 package plantas;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
 import java.nio.file.*;
 import java.sql.*;
 import java.time.*;
@@ -26,7 +24,6 @@ public class Main extends JFrame {
     static final Path DB=ROOT.resolve("datos/plantas_medicinales.db");
     static Connection cx;
     static int userId; static String role, userName;
-    final JTabbedPane tabs=new JTabbedPane();
     /** Inicializa almacenamiento y muestra la ventana dentro del hilo de Swing. */
     public static void main(String[] args){SwingUtilities.invokeLater(()->{
         try {Files.createDirectories(DB.getParent());Files.createDirectories(ROOT.resolve("imagenes/cultivos"));Files.createDirectories(ROOT.resolve("imagenes/diagnosticos"));
@@ -34,24 +31,104 @@ public class Main extends JFrame {
             Schema.init();Auth.seed();if(Auth.login())new Main().setVisible(true);else System.exit(0);
         }catch(Exception e){JOptionPane.showMessageDialog(null,"No se pudo iniciar: "+e.getMessage()+"\nInstale sqlite-jdbc y revise README.md","Error",JOptionPane.ERROR_MESSAGE);e.printStackTrace();}
     });}
+    /** Inicializa los componentes declarados en Main.form. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        tabs = new javax.swing.JTabbedPane();
+        panelPlantas = new javax.swing.JPanel();
+        panelPlagas = new javax.swing.JPanel();
+        panelLotes = new javax.swing.JPanel();
+        panelAvances = new javax.swing.JPanel();
+        panelGuias = new javax.swing.JPanel();
+        panelSolicitar = new javax.swing.JPanel();
+        panelMisSolicitudes = new javax.swing.JPanel();
+        panelDiagnosticar = new javax.swing.JPanel();
+        panelNotificaciones = new javax.swing.JPanel();
+        panelAcciones = new javax.swing.JPanel();
+        cambiarUsuario = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.BorderLayout());
+
+        panelPlantas.setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Plantas", panelPlantas);
+        panelPlagas.setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Plagas", panelPlagas);
+        panelLotes.setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Lotes", panelLotes);
+        panelAvances.setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Avances", panelAvances);
+        panelGuias.setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Cuidados y cosecha", panelGuias);
+        panelSolicitar.setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Solicitar diagnóstico", panelSolicitar);
+        panelMisSolicitudes.setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Mis solicitudes", panelMisSolicitudes);
+        panelDiagnosticar.setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Diagnosticar", panelDiagnosticar);
+        panelNotificaciones.setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Notificaciones", panelNotificaciones);
+        getContentPane().add(tabs, java.awt.BorderLayout.CENTER);
+
+        panelAcciones.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        cambiarUsuario.setText("Cambiar de usuario");
+        panelAcciones.add(cambiarUsuario);
+        getContentPane().add(panelAcciones, java.awt.BorderLayout.SOUTH);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton cambiarUsuario;
+    private javax.swing.JPanel panelAcciones;
+    private javax.swing.JPanel panelAvances;
+    private javax.swing.JPanel panelDiagnosticar;
+    private javax.swing.JPanel panelGuias;
+    private javax.swing.JPanel panelLotes;
+    private javax.swing.JPanel panelMisSolicitudes;
+    private javax.swing.JPanel panelNotificaciones;
+    private javax.swing.JPanel panelPlagas;
+    private javax.swing.JPanel panelPlantas;
+    private javax.swing.JPanel panelSolicitar;
+    private javax.swing.JTabbedPane tabs;
+    // End of variables declaration//GEN-END:variables
+
     /**
-     * Construye la navegación y agrega pestañas según el texto del rol guardado.
-     * Aunque existen subclases de Usuario, esta ventana aún no usa esos objetos
-     * para decidir permisos; la jerarquía se describe en el modelo del dominio.
+     * Inicializa la ventana diseñada en Main.form y conecta las pestañas
+     * permitidas para el rol autenticado.
      */
-    Main(){super("Plantas Medicinales | "+userName+" ("+role+")");setDefaultCloseOperation(EXIT_ON_CLOSE);setSize(1120,760);setLocationRelativeTo(null);
-        JMenuBar menuBar = new JMenuBar();
-        JMenu sessionMenu = new JMenu("Sesión");
-        JMenuItem changeUser = new JMenuItem("Cambiar de usuario");
-        changeUser.addActionListener(e -> cambiarUsuario());
-        sessionMenu.add(changeUser);
-        menuBar.add(sessionMenu);
-        setJMenuBar(menuBar);
-        add(tabs);if(!role.equals("AGRICULTOR")){tab("Plantas",this::plantas);tab("Plagas",this::plagas);}
+    Main(){
+        initComponents();
+        setTitle("Plantas Medicinales | "+userName+" ("+role+")");
+        setSize(1120,760);
+        setLocationRelativeTo(null);
+        cambiarUsuario.addActionListener(e -> cambiarUsuario());
+        configurarPestanasPorRol();
+        if(!role.equals("AGRICULTOR")){tab("Plantas",this::plantas);tab("Plagas",this::plagas);}
         if(role.equals("AGRICULTOR")){tab("Lotes",this::lotes);tab("Avances",this::avances);tab("Cuidados y cosecha",this::guias);tab("Solicitar diagnóstico",this::solicitar);tab("Mis solicitudes",this::misSolicitudes);}
         if(role.equals("AGRONOMO")){tab("Diagnosticar",this::diagnosticar);}
         if(role.equals("AGRONOMO")||role.equals("AGRICULTOR")){
             tab("Notificaciones",this::notificaciones);
+        }
+    }
+    /** Conserva en la vista solo las pestañas permitidas para el rol autenticado. */
+    private void configurarPestanasPorRol() {
+        Set<String> permitidas = new HashSet<>();
+        if (role.equals("AGRICULTOR")) {
+            permitidas.addAll(Arrays.asList(
+                "Lotes", "Avances", "Cuidados y cosecha",
+                "Solicitar diagnóstico", "Mis solicitudes", "Notificaciones"));
+        } else {
+            permitidas.addAll(Arrays.asList("Plantas", "Plagas"));
+            if (role.equals("AGRONOMO")) {
+                permitidas.addAll(Arrays.asList("Diagnosticar", "Notificaciones"));
+            }
+        }
+        for (int i = tabs.getTabCount() - 1; i >= 0; i--) {
+            if (!permitidas.contains(tabs.getTitleAt(i))) {
+                tabs.removeTabAt(i);
+            }
         }
     }
     /** Cierra la sesión actual antes de pedir credenciales para otra cuenta. */
@@ -78,12 +155,29 @@ public class Main extends JFrame {
             System.exit(1);
         }
     }
-    /** Permite crear el contenido de una pestaña cuando se selecciona. */
+    /** Fábrica de contenido para una pestaña ya declarada en el formulario visual. */
     interface Screen {JComponent make() throws Exception;}
-    /** Añade una pestaña y carga su contenido inicial. */
-    void tab(String title,Screen screen){JPanel holder=new JPanel(new BorderLayout());tabs.addTab(title,holder);int i=tabs.getTabCount()-1;tabs.addChangeListener(e->{if(tabs.getSelectedIndex()==i)reload(holder,screen);});reload(holder,screen);}
+    /** Conecta una vista con el contenedor de su pestaña diseñado en Main.form. */
+    void tab(String title,Screen screen){
+        int index = -1;
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            if (tabs.getTitleAt(i).equals(title)) {
+                index = i;
+                break;
+            }
+        }
+        require(index >= 0, "No existe la pestaña diseñada: " + title);
+        JPanel holder = (JPanel) tabs.getComponentAt(index);
+        int selectedIndex = index;
+        tabs.addChangeListener(e -> {
+            if (tabs.getSelectedIndex() == selectedIndex) {
+                reload(holder, screen);
+            }
+        });
+        reload(holder,screen);
+    }
     /** Vuelve a crear una pantalla para reflejar los datos actuales. */
-    void reload(JPanel holder,Screen screen){holder.removeAll();try{holder.add(screen.make());}catch(Exception e){holder.add(new JLabel("Error: "+e.getMessage()));}holder.revalidate();holder.repaint();}
+    void reload(JPanel holder,Screen screen){holder.removeAll();try{holder.add(screen.make());}catch(Exception e){JOptionPane.showMessageDialog(this,"No se pudo cargar la pantalla: "+e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);e.printStackTrace();}holder.revalidate();holder.repaint();}
     /** Ejecuta una instrucción SQL que no devuelve filas. */
     static void sql(String q)throws SQLException{try(Statement s=cx.createStatement()){s.execute(q);}}
     /** Ejecuta una escritura con parámetros y devuelve las filas afectadas. */
@@ -106,16 +200,6 @@ public class Main extends JFrame {
     static void dbAction(SQLAction a){try{a.run();message("Operación realizada correctamente");}catch(Exception e){message("No se pudo guardar: "+e.getMessage());}}
     /** Operación SQL que puede fallar y se ejecuta desde la interfaz. */
     interface SQLAction {void run()throws Exception;}
-    /** Construye un formulario simple alineando cada etiqueta con su campo. */
-    static JPanel form(String[] labels,JTextField[] f){JPanel p=new JPanel(new GridLayout(labels.length,2,6,7));for(int i=0;i<labels.length;i++){p.add(new JLabel(labels[i]));p.add(f[i]);}return p;}
-    /** Crea campos de texto del mismo tamaño para formularios sencillos. */
-    static JTextField[] fields(int n){JTextField[] f=new JTextField[n];for(int i=0;i<n;i++)f[i]=new JTextField(24);return f;}
-    /** Coloca contenido desplazable y botones dentro de un panel. */
-    static JPanel panel(JComponent center,JButton... buttons){JPanel p=new JPanel(new BorderLayout(8,8));p.setBorder(BorderFactory.createEmptyBorder(12,12,12,12));p.add(new JScrollPane(center),BorderLayout.CENTER);JPanel b=new JPanel(new FlowLayout(FlowLayout.LEFT));for(JButton x:buttons)b.add(x);p.add(b,BorderLayout.SOUTH);return p;}
-    /** Crea un botón que ejecuta una acción y muestra cualquier excepción. */
-    static JButton button(String text,Runnable run){JButton b=new JButton(text);b.addActionListener(e->act(run));return b;}
-    /** Crea una tabla no editable a partir de una consulta SQL. */
-    static JTable table(String sql,String...names)throws SQLException{DefaultTableModel m=new DefaultTableModel(names,0){public boolean isCellEditable(int r,int c){return false;}};for(Object[] row:query(sql))m.addRow(row);JTable t=new JTable(m);t.setAutoCreateRowSorter(true);return t;}
     /** Devuelve el ID de la fila seleccionada o informa que falta selección. */
     static int selectedId(JTable t){int r=t.getSelectedRow();require(r>=0,"Seleccione una fila");return Integer.parseInt(str(t.getValueAt(r,0)));}
     /** Construye la vista del catálogo de plantas y su controlador. */
