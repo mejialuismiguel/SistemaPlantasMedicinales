@@ -85,13 +85,17 @@ modelo antes de ampliar estos flujos.
 ### Seguir una acción desde el diseñador
 
 En NetBeans, haz doble clic en un botón del formulario para abrir su método
-`...ActionPerformed`. El archivo `.form` conserva la asociación entre el
-control y ese método; al ejecutarse, el evento muestra el flujo de la acción.
-Los métodos auxiliares del mismo formulario se usan para tareas concretas como
-consultar, validar o guardar datos. Cada captura, confirmación, mensaje o error
-tiene su propio `JDialog` y archivo `.form`. En los diálogos de captura,
-Aceptar y Cancelar cierran la ventana; después, el formulario principal consulta
-si fue aceptada y continúa o cancela la operación.
+`...ActionPerformed`. El archivo `.form` conserva la asociación del control
+con el evento; en Java, `initComponents()` conecta ese evento con el método.
+Las marcas `//GEN-FIRST:event_...` y `//GEN-LAST:event_...` permiten al
+diseñador reconocer y abrir el bloque de código. Son comentarios para NetBeans:
+no cambian la ejecución y no conviene quitarlos ni renombrarlos.
+
+Al leer el handler, sigue la operación hacia los métodos auxiliares del mismo
+formulario: suelen consultar opciones, validar, guardar y actualizar la vista.
+Cada captura, confirmación, mensaje o error tiene su propio `JDialog` y archivo
+`.form`. En los diálogos de captura, Aceptar y Cancelar cierran la ventana; el
+formulario principal consulta si fue aceptada para continuar o cancelar.
 
 ## Limitaciones conocidas
 

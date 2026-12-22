@@ -89,6 +89,7 @@ public class GuiasJFrame extends JPanel {
         mostrarPlantas(plantas);
     }
 
+    /** Actualiza la lista con los lotes propios de la planta elegida. */
     private void selectorPlantaActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_selectorPlantaActionPerformed
         PlantaOpcion planta = plantaSeleccionada();
@@ -118,6 +119,7 @@ public class GuiasJFrame extends JPanel {
         }
     }//GEN-LAST:event_selectorPlantaActionPerformed
 
+    /** Muestra los cuidados de la planta y advierte si el lote no está para cosecha. */
     private void consultarActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_consultarActionPerformed
         PlantaOpcion seleccionada = plantaSeleccionada();

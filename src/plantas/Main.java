@@ -339,7 +339,10 @@ public class Main extends JFrame {
     }
     /** Agrupa las operaciones de autenticación e inicialización de cuentas. */
     static class Auth{
-        /** Deriva un hash de contraseña con sal aleatoria antes de guardarlo. */
+        /**
+         * Deriva un hash con una sal aleatoria. El texto guardado contiene las
+         * iteraciones, la sal y el resultado; nunca almacena la contraseña.
+         */
         static String hash(char[] pass)throws Exception{byte[] salt=new byte[16];new SecureRandom().nextBytes(salt);PBEKeySpec spec=new PBEKeySpec(pass,salt,180000,256);byte[] key=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return "180000:"+Base64.getEncoder().encodeToString(salt)+":"+Base64.getEncoder().encodeToString(key);}
         /** Compara de forma segura la contraseña ingresada con el hash guardado. */
         static boolean verify(char[] pass,String saved)throws Exception{String[] parts=saved.split(":");PBEKeySpec spec=new PBEKeySpec(pass,Base64.getDecoder().decode(parts[1]),Integer.parseInt(parts[0]),256);byte[] candidate=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();Arrays.fill(pass,'\0');return java.security.MessageDigest.isEqual(candidate,Base64.getDecoder().decode(parts[2]));}
@@ -363,8 +366,8 @@ public class Main extends JFrame {
                 formulario.setVisible(true);
                 require(formulario.fueAceptado(), "Inicialización cancelada");
                 char[] password = formulario.contrasenaIngresada();
-                require(password.length >= 4,
-                    "Contraseña de al menos 4 caracteres");
+                require(password.length >= 8,
+                    "Contraseña de al menos 8 caracteres");
                 exec(
                     "INSERT INTO USUARIO(NOMBRE,NOMBRE_USUARIO,CLAVE_HASH,ROL) "
                     + "VALUES(?,?,?,?)",

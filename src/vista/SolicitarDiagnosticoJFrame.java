@@ -87,6 +87,10 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
             fotografias));
     }
 
+    /**
+     * Recoge lote, síntomas y fotos; valida los requisitos antes de guardar la
+     * solicitud y sus archivos.
+     */
     private void enviarActionPerformed(java.awt.event.ActionEvent evento) {//GEN-FIRST:event_enviarActionPerformed
         try {
             List<LoteFicha> lotes = listarLotesPropios();
@@ -153,6 +157,7 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
 
     private void guardarSolicitud(RegistroSolicitudDiagnostico solicitud,
             String sintomas) throws SQLException, IOException {
+        // La solicitud y todas sus fotos se confirman o revierten como una unidad.
         boolean autoCommit = conexion.getAutoCommit();
         conexion.setAutoCommit(false);
         List<Path> fotografiasCopiadas = new ArrayList<>();

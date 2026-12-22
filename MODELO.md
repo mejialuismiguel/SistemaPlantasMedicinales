@@ -22,10 +22,34 @@ el propio formulario. `Main` se encarga del inicio de sesión y la conexión;
 para la navegación consulta `Autorizable.tienePermiso()` sobre el subtipo
 concreto del usuario autenticado.
 
-Los records `*Ficha` y `*Opcion` se usan para transportar datos de consulta a
-las vistas. Los records `Registro*` representan entradas de operaciones. Las
-clases de entidad dentro de `modelo/` describen conceptos del dominio; los
-formularios usan DTOs para cargar y guardar los datos de cada flujo.
+Los records `*Ficha` y `*Opcion` transportan datos de consulta a las vistas.
+Los records `Registro*` llevan los datos aceptados en formularios de captura.
+Estos records son objetos de datos: no guardan por sí mismos información en la
+base. Las clases de entidad de `modelo/` describen conceptos del dominio, pero
+no todas se instancian en los flujos actuales; la mayoría de las vistas usa
+JDBC directamente para consultar y guardar.
+
+## Cómo seguir una acción en el código
+
+El botón **Registrar avance** muestra el recorrido completo de un caso de uso:
+
+1. `AvancesJFrame.registrarActionPerformed` carga los lotes del agricultor y
+   las etapas disponibles, y llama al diálogo de captura.
+2. `solicitarRegistro` devuelve un `RegistroAvance` dentro de un `Optional`.
+   Si el usuario cancela, el `Optional` queda vacío y no se guarda nada.
+3. `validarDatos` comprueba los datos ingresados. `guardarAvance` vuelve a
+   comprobar que el lote pertenezca al agricultor y que la fecha y etapa sigan
+   siendo válidas antes de escribir en SQLite.
+4. El guardado usa una transacción: inserta el avance, registra la foto si se
+   seleccionó y actualiza la etapa del lote. Si falla un paso, revierte los
+   cambios; si todo funciona, confirma la transacción.
+5. `cargarAvances` vuelve a consultar la base y refresca la tabla.
+
+Las consultas usan `PreparedStatement` para pasar los valores por separado del
+texto SQL. Las declaraciones `try` cierran automáticamente las consultas y
+resultados al terminar. Este mismo patrón de formulario, registro de datos,
+validación y persistencia aparece en otros flujos, aunque cada uno tiene sus
+propias reglas.
 
 ## Relaciones persistidas
 
@@ -57,8 +81,8 @@ erDiagram
 
 `FOTOGRAFIA` tiene tres claves foráneas posibles y una restricción que exige que
 exactamente una de ellas tenga valor. Un índice único limita a una fotografía
-por avance. Los límites de 1–5 fotografías para una solicitud y una respuesta
-se validan en los servicios, no mediante cardinalidades de la base de datos.
+por avance. La base no limita a 1–5 las fotografías de una solicitud o
+respuesta; los formularios validan esa cantidad antes de guardar.
 
 Las claves foráneas están habilitadas al abrir SQLite. Los detalles de campos,
 roles y reglas de negocio están en [REQUISITOS.md](./REQUISITOS.md).
@@ -94,7 +118,7 @@ para decidir qué pestañas mostrar.
 
 | Concepto | Evidencia en el código | Alcance real |
 |---|---|---|
-| Aplicación de asociaciones | `Schema.java` define claves foráneas y la tabla puente `PLANTA_AFECCION`; `PlantaAfeccion`, `LoteSiembra` y `SolicitudDiagnostico` representan relaciones mediante IDs. | Las relaciones persistidas están protegidas en SQLite. Varias entidades Java guardan IDs en vez de referencias directas a otros objetos. |
+| Aplicación de asociaciones | `Schema.java` define claves foráneas y la tabla puente `PLANTA_AFECCION`. | Las relaciones se aplican en SQLite y en las consultas JDBC activas. La clase `PlantaAfeccion` ilustra el uso de IDs, pero los formularios no la instancian; no debe presentarse como una asociación entre objetos Java activa. |
 | Aplicación de herencia | `Agricultor` hereda de `Usuario`; `Administrador` y `Agronomo` heredan de `PersonalTecnico`, que a su vez hereda de `Usuario`. | Las subclases representan datos y permisos específicos de cada rol. |
 | Aplicación de clases abstractas | `Usuario` define el contrato de rol y permisos; `PersonalTecnico` agrupa los dos roles técnicos. | `Main` instancia el subtipo concreto después de autenticar; las clases abstractas no se instancian directamente. |
 | Aplicación interfaces | `Autorizable` define `tienePermiso()` y `Usuario` implementa el contrato. | `Main` consulta `Autorizable` para decidir qué pestañas habilitar; cada diálogo administra directamente sus botones. |

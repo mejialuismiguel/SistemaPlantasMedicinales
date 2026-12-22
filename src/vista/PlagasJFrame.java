@@ -71,6 +71,7 @@ public class PlagasJFrame extends JPanel {
         mostrarAfecciones(afecciones);
     }
 
+    /** Carga plantas para asociar, valida la afección y la registra. */
     private void registrarActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_registrarActionPerformed
         try {
@@ -93,6 +94,7 @@ public class PlagasJFrame extends JPanel {
         }
     }//GEN-LAST:event_registrarActionPerformed
 
+    /** Busca por nombre y abre la tabla de resultados, o no hace nada si se cancela. */
     private void consultarActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_consultarActionPerformed
         Optional<String> filtro = solicitarFiltro();
@@ -161,6 +163,7 @@ public class PlagasJFrame extends JPanel {
     }
 
     private void guardarAfeccion(AfeccionFicha ficha) throws SQLException {
+        // Se guarda la afección y sus asociaciones a plantas en una sola transacción.
         boolean autoCommit = conexion.getAutoCommit();
         conexion.setAutoCommit(false);
         try {

@@ -78,6 +78,10 @@ public class AvancesJFrame extends JPanel {
         }
     }
 
+    /**
+     * Prepara las opciones, recoge los datos del diálogo, los valida, los guarda
+     * y actualiza la tabla para mostrar el avance recién creado.
+     */
     private void registrarActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_registrarActionPerformed
         try {
@@ -188,6 +192,7 @@ public class AvancesJFrame extends JPanel {
 
     private void guardarAvance(RegistroAvance registro)
             throws SQLException, IOException {
+        // El avance, su foto y la etapa del lote deben guardarse como una unidad.
         boolean autoCommit = conexion.getAutoCommit();
         conexion.setAutoCommit(false);
         Path fotografiaCopiada = null;

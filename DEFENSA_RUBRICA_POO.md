@@ -9,7 +9,7 @@ sustituye que el concepto esté integrado en el flujo ejecutado.
 
 | Título de la rúbrica | Dónde mostrarlo | Qué significa y por qué se usa | Alcance real |
 |---|---|---|---|
-| **Aplicación de asociaciones** | [Schema.java](src/plantas/Schema.java), [PlantasJFrame.java](src/vista/PlantasJFrame.java), [PlagasJFrame.java](src/vista/PlagasJFrame.java), [LotesJFrame.java](src/vista/LotesJFrame.java), [PlantaAfeccion.java](src/modelo/catalogo/PlantaAfeccion.java), [LoteSiembra.java](src/modelo/cultivo/LoteSiembra.java) | Los datos se relacionan porque una afección puede corresponder a varias plantas, un lote tiene propietario y planta, y un avance pertenece a un lote. Las claves foráneas protegen esas relaciones; `PLANTA_AFECCION` es la tabla puente de la relación muchos-a-muchos. | **Aplicado en SQLite y en las consultas JDBC de los formularios.** Muchas clases Java conservan los identificadores relacionados en vez de referencias directas entre objetos. |
+| **Aplicación de asociaciones** | [Schema.java](src/plantas/Schema.java), [PlantasJFrame.java](src/vista/PlantasJFrame.java), [PlagasJFrame.java](src/vista/PlagasJFrame.java), [LotesJFrame.java](src/vista/LotesJFrame.java), [PlantaAfeccion.java](src/modelo/catalogo/PlantaAfeccion.java) | Los datos se relacionan porque una afección puede corresponder a varias plantas, un lote tiene propietario y planta, y un avance pertenece a un lote. Las claves foráneas protegen esas relaciones; `PLANTA_AFECCION` es la tabla puente de la relación muchos-a-muchos. | **Aplicado en SQLite y en las consultas JDBC activas.** `PlantaAfeccion` muestra cómo expresar la pareja con IDs, pero no se instancia en esos flujos; no afirmar que actualmente se enlazan objetos Java entre sí. |
 | **Aplicación de herencia** | [Usuario.java](src/modelo/usuario/Usuario.java), [PersonalTecnico.java](src/modelo/usuario/PersonalTecnico.java), [Administrador.java](src/modelo/usuario/Administrador.java), [Agronomo.java](src/modelo/usuario/Agronomo.java), [Agricultor.java](src/modelo/usuario/Agricultor.java) | Los roles comparten los datos y contratos de `Usuario`; `PersonalTecnico` agrupa administrador y agrónomo, y cada subtipo define sus permisos. | **La jerarquía se instancia después de autenticar** y participa en el control de pestañas. |
 | **Aplicación de clases abstractas** | [Usuario.java](src/modelo/usuario/Usuario.java), [PersonalTecnico.java](src/modelo/usuario/PersonalTecnico.java) | `Usuario` obliga a los roles concretos a definir su rol y permisos; `PersonalTecnico` agrupa los dos roles técnicos. | **Los tipos concretos se crean en el inicio de sesión**; no se instancian directamente las clases abstractas. |
 | **Aplicación interfaces** | [Autorizable.java](src/interfaces/Autorizable.java), [Usuario.java](src/modelo/usuario/Usuario.java), [Main.java](src/plantas/Main.java) | `Autorizable` define `tienePermiso()`. `Main` consulta ese contrato para decidir qué pestañas mostrar. | **La interfaz participa en la navegación real** y los permisos varían por subtipo. |
@@ -29,8 +29,8 @@ sustituye que el concepto esté integrado en el flujo ejecutado.
 ## Recorrido recomendado del código
 
 1. Abrir `Schema.java` y señalar las claves foráneas y `PLANTA_AFECCION`.
-2. Abrir `PlantaAfeccion.java` para explicar la asociación en el modelo Java
-   mediante IDs y compararla con la relación persistida.
+2. Abrir `PlantaAfeccion.java` como ejemplo conceptual de IDs relacionados;
+   aclarar que los formularios guardan la asociación directamente con JDBC.
 3. Abrir `Usuario.java` y seguir la jerarquía a `PersonalTecnico`, `Agronomo`,
    `Administrador` y `Agricultor`.
 4. Mostrar en `Usuario.java` los métodos abstractos y, en cada rol, sus

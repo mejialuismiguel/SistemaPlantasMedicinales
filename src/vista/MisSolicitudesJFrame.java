@@ -84,6 +84,7 @@ public class MisSolicitudesJFrame extends JPanel {
         mostrarSolicitudes(solicitudes);
     }
 
+    /** Consulta y muestra el detalle de la solicitud seleccionada del agricultor. */
     private void verEstadoActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_verEstadoActionPerformed
         OptionalInt seleccion = solicitudSeleccionada();
@@ -105,6 +106,10 @@ public class MisSolicitudesJFrame extends JPanel {
         }
     }//GEN-LAST:event_verEstadoActionPerformed
 
+    /**
+     * Verifica propietario y estado, recoge la evidencia y la guarda antes de
+     * recargar las solicitudes del agricultor.
+     */
     private void responderActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_responderActionPerformed
         OptionalInt seleccion = solicitudSeleccionada();
@@ -196,6 +201,7 @@ public class MisSolicitudesJFrame extends JPanel {
 
     private void guardarRespuesta(int solicitudId, List<Path> fotografias,
             String comentario) throws SQLException, IOException {
+        // Respuesta, archivos, estado y notificaciones deben quedar consistentes.
         boolean autoCommit = conexion.getAutoCommit();
         conexion.setAutoCommit(false);
         List<Path> fotografiasCopiadas = new ArrayList<>();

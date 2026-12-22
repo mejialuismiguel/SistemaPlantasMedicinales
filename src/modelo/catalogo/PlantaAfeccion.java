@@ -9,8 +9,9 @@ import modelo.diagnostico.*;
 
 // Aplicación de asociaciones
 /**
- * Representa una asociación planta–afección mediante sus dos identificadores.
- * La clave foránea y la unicidad de la pareja se implementan en PLANTA_AFECCION
- * dentro de Schema.java; aquí no se guardan copias de los objetos relacionados.
+ * Modelo conceptual de la asociación planta–afección mediante sus IDs.
+ * Schema.java protege la pareja con claves foráneas y una clave primaria
+ * compuesta. Los flujos actuales consultan y guardan esta relación con JDBC;
+ * no instancian esta clase.
  */
 public class PlantaAfeccion {int idPlanta,idAfeccion;}

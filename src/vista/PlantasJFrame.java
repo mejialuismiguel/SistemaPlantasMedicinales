@@ -99,6 +99,10 @@ public class PlantasJFrame extends JPanel {
         mostrarPlantas(plantas);
     }
 
+    /**
+     * Captura y valida una ficha. Si el nombre científico ya existe, ofrece
+     * modificar esa planta en lugar de insertar un duplicado.
+     */
     private void registrarActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_registrarActionPerformed
         Optional<PlantaFicha> solicitada = solicitarFicha(null);
@@ -127,6 +131,7 @@ public class PlantasJFrame extends JPanel {
         }
     }//GEN-LAST:event_registrarActionPerformed
 
+    /** Obtiene la fila seleccionada y abre el flujo de modificación. */
     private void modificarActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_modificarActionPerformed
         Integer id = idSeleccionado();
@@ -263,6 +268,7 @@ public class PlantasJFrame extends JPanel {
     }
 
     private void insertarPlanta(PlantaFicha ficha) throws SQLException {
+        // La ficha y sus partes se guardan juntas para evitar registros parciales.
         boolean autoCommit = conexion.getAutoCommit();
         conexion.setAutoCommit(false);
         try {
@@ -307,6 +313,7 @@ public class PlantasJFrame extends JPanel {
         if (usuarioId <= 0) {
             throw new IllegalArgumentException("Usuario no válido");
         }
+        // También se actualizan las partes; la transacción mantiene ambos cambios unidos.
         boolean autoCommit = conexion.getAutoCommit();
         conexion.setAutoCommit(false);
         try {

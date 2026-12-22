@@ -7,8 +7,8 @@ import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
 /**
- * Solicitud de información adicional vinculada a un diagnóstico y agrónomo
- * mediante IDs; también guarda los datos de respuesta del agricultor.
+ * Solicitud de información adicional vinculada a una solicitud de diagnóstico
+ * y a un agrónomo mediante IDs; también guarda la respuesta del agricultor.
  */
 public class SolicitudEvidencia {
     int idSolicitudEvidencia;

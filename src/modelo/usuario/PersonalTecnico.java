@@ -10,8 +10,9 @@ import modelo.diagnostico.*;
 // Aplicación de herencia
 // Aplicación de clases abstractas
 /**
- * Clase abstracta intermedia para agrónomos y administradores.
- * Separa capacidades compartidas del comportamiento específico de cada rol.
+ * Clase abstracta intermedia que agrupa a agrónomos y administradores bajo un
+ * mismo tipo. Actualmente no agrega campos ni métodos; cada rol concreto define
+ * su comportamiento y sus permisos.
  */
 public abstract class PersonalTecnico extends Usuario {
 }

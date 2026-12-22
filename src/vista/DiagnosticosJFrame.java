@@ -74,6 +74,10 @@ public class DiagnosticosJFrame extends JPanel {
         mostrarSolicitudes(solicitudes);
     }
 
+    /**
+     * Comprueba que la solicitud siga pendiente, valida el diagnóstico y guarda
+     * el resultado antes de actualizar la bandeja.
+     */
     private void evaluarActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_evaluarActionPerformed
         OptionalInt seleccion = solicitudSeleccionada();
@@ -109,6 +113,10 @@ public class DiagnosticosJFrame extends JPanel {
         }
     }//GEN-LAST:event_evaluarActionPerformed
 
+    /**
+     * Recoge y valida la nota adicional; al confirmar, la vista guarda la
+     * solicitud de evidencia y actualiza la lista.
+     */
     private void solicitarEvidenciaActionPerformed(
             java.awt.event.ActionEvent evento) {//GEN-FIRST:event_solicitarEvidenciaActionPerformed
         OptionalInt seleccion = solicitudSeleccionada();
@@ -187,6 +195,7 @@ public class DiagnosticosJFrame extends JPanel {
 
     private void guardarDiagnostico(int solicitudId, int afeccionId,
             String descripcion, String tratamiento) throws SQLException {
+        // Diagnóstico, estado y notificación se confirman juntos o se revierten juntos.
         boolean autoCommit = conexion.getAutoCommit();
         conexion.setAutoCommit(false);
         try {
@@ -247,6 +256,7 @@ public class DiagnosticosJFrame extends JPanel {
 
     private void guardarSolicitudEvidencia(int solicitudId, String nota)
             throws SQLException {
+        // La petición de evidencia y el cambio de estado forman una sola operación.
         boolean autoCommit = conexion.getAutoCommit();
         conexion.setAutoCommit(false);
         try {
