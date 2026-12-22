@@ -11,18 +11,11 @@ import modelo.catalogo.PlantaFicha;
 
 /** Vista del catálogo de plantas; no contiene acceso a datos ni reglas de negocio. */
 public class PlantasJFrame extends JPanel {
-    private final DefaultTableModel modelo = new DefaultTableModel(
-        new Object[]{"ID", "Código", "Común", "Científico"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+    private final DefaultTableModel modelo;
     /** Prepara la tabla y las acciones del catálogo de plantas. */
     public PlantasJFrame() {
         initComponents();
-        tabla.setModel(modelo);
-        tabla.setAutoCreateRowSorter(true);
+        modelo = (DefaultTableModel) tabla.getModel();
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
@@ -117,6 +110,21 @@ public class PlantasJFrame extends JPanel {
         titulo.setText("Catálogo de plantas medicinales");
         add(titulo, java.awt.BorderLayout.NORTH);
 
+        tabla.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "ID", "Código", "Común", "Científico"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit[columnIndex];
+            }
+        });
+        tabla.setAutoCreateRowSorter(true);
         scrollTabla.setViewportView(tabla);
         add(scrollTabla, java.awt.BorderLayout.CENTER);
 
