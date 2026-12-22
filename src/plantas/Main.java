@@ -11,6 +11,12 @@ import javax.crypto.*;
 import javax.crypto.spec.PBEKeySpec;
 import java.security.SecureRandom;
 import java.util.Base64;
+import enums.Permiso;
+import interfaces.Autorizable;
+import modelo.usuario.Administrador;
+import modelo.usuario.Agricultor;
+import modelo.usuario.Agronomo;
+import modelo.usuario.Usuario;
 import vista.ContrasenaInicialJPanel;
 import vista.DialogoPersonalizado;
 import vista.InicioSesionJPanel;
@@ -25,6 +31,7 @@ public class Main extends JFrame {
     static final Path DB=ROOT.resolve("datos/plantas_medicinales.db");
     static Connection cx;
     static int userId; static String role, userName;
+    static Usuario usuarioActual;
     private final Map<Integer, Screen> pantallasPorIndice = new HashMap<>();
     /** Inicializa almacenamiento y muestra la ventana dentro del hilo de Swing. */
     public static void main(String[] args){SwingUtilities.invokeLater(()->{
@@ -117,31 +124,56 @@ public class Main extends JFrame {
         setTitle("Plantas Medicinales | "+userName+" ("+role+")");
         setSize(1120,760);
         setLocationRelativeTo(null);
-        configurarPestanasPorRol();
-        if(!role.equals("AGRICULTOR")){tab("Plantas",this::plantas);tab("Plagas",this::plagas);}
-        if(role.equals("AGRICULTOR")){tab("Lotes",this::lotes);tab("Avances",this::avances);tab("Cuidados y cosecha",this::guias);tab("Solicitar diagnóstico",this::solicitar);tab("Mis solicitudes",this::misSolicitudes);}
-        if(role.equals("AGRONOMO")){tab("Diagnosticar",this::diagnosticar);}
-        if(role.equals("AGRONOMO")||role.equals("AGRICULTOR")){
-            tab("Notificaciones",this::notificaciones);
-        }
+        configurarPestanasPorPermisos();
     }
-    /** Conserva en la vista solo las pestañas permitidas para el rol autenticado. */
-    private void configurarPestanasPorRol() {
+    /** Muestra y conecta las pantallas autorizadas para el usuario autenticado. */
+    private void configurarPestanasPorPermisos() {
+        Autorizable autorizacion = usuarioActual;
+        require(autorizacion != null, "No hay un usuario autenticado");
         Set<String> permitidas = new HashSet<>();
-        if (role.equals("AGRICULTOR")) {
-            permitidas.addAll(Arrays.asList(
-                "Lotes", "Avances", "Cuidados y cosecha",
-                "Solicitar diagnóstico", "Mis solicitudes", "Notificaciones"));
-        } else {
+        if (autorizacion.tienePermiso(Permiso.GESTIONAR_CATALOGO)) {
             permitidas.addAll(Arrays.asList("Plantas", "Plagas"));
-            if (role.equals("AGRONOMO")) {
-                permitidas.addAll(Arrays.asList("Diagnosticar", "Notificaciones"));
-            }
+        }
+        if (autorizacion.tienePermiso(Permiso.GESTIONAR_CULTIVOS)) {
+            permitidas.addAll(Arrays.asList(
+                "Lotes", "Avances", "Cuidados y cosecha"
+            ));
+        }
+        if (autorizacion.tienePermiso(Permiso.SOLICITAR_DIAGNOSTICOS)) {
+            permitidas.add("Solicitar diagnóstico");
+        }
+        if (autorizacion.tienePermiso(Permiso.CONSULTAR_DIAGNOSTICOS)) {
+            permitidas.add("Mis solicitudes");
+        }
+        if (autorizacion.tienePermiso(Permiso.GESTIONAR_DIAGNOSTICOS)) {
+            permitidas.add("Diagnosticar");
+        }
+        if (autorizacion.tienePermiso(Permiso.RECIBIR_NOTIFICACIONES)) {
+            permitidas.add("Notificaciones");
         }
         for (int i = tabs.getTabCount() - 1; i >= 0; i--) {
             if (!permitidas.contains(tabs.getTitleAt(i))) {
                 tabs.removeTabAt(i);
             }
+        }
+        if (permitidas.contains("Plantas")) tab("Plantas", this::plantas);
+        if (permitidas.contains("Plagas")) tab("Plagas", this::plagas);
+        if (permitidas.contains("Lotes")) tab("Lotes", this::lotes);
+        if (permitidas.contains("Avances")) tab("Avances", this::avances);
+        if (permitidas.contains("Cuidados y cosecha")) {
+            tab("Cuidados y cosecha", this::guias);
+        }
+        if (permitidas.contains("Solicitar diagnóstico")) {
+            tab("Solicitar diagnóstico", this::solicitar);
+        }
+        if (permitidas.contains("Mis solicitudes")) {
+            tab("Mis solicitudes", this::misSolicitudes);
+        }
+        if (permitidas.contains("Diagnosticar")) {
+            tab("Diagnosticar", this::diagnosticar);
+        }
+        if (permitidas.contains("Notificaciones")) {
+            tab("Notificaciones", this::notificaciones);
         }
     }
     /** Cierra la sesión actual antes de pedir credenciales para otra cuenta. */
@@ -154,6 +186,7 @@ public class Main extends JFrame {
         }
         dispose();
         userId = 0;
+        usuarioActual = null;
         role = null;
         userName = null;
         try {
@@ -192,6 +225,19 @@ public class Main extends JFrame {
         Screen pantalla = pantallasPorIndice.get(indice);
         if (pantalla != null) {
             reload((JPanel) tabs.getComponentAt(indice), pantalla);
+        }
+    }
+    /** Crea el subtipo de usuario que corresponde al rol persistido. */
+    private static Usuario crearUsuario(String rol) {
+        switch (rol) {
+            case "ADMINISTRADOR":
+                return new Administrador();
+            case "AGRONOMO":
+                return new Agronomo();
+            case "AGRICULTOR":
+                return new Agricultor();
+            default:
+                throw new IllegalArgumentException("Rol desconocido: " + rol);
         }
     }
     /** Vuelve a crear una pantalla para reflejar los datos actuales. */
@@ -321,12 +367,15 @@ public class Main extends JFrame {
 
                 if (verify(
                         formulario.contrasenaIngresada(), str(usuario[1]))) {
+                    Usuario usuarioAutenticado =
+                        crearUsuario(str(usuario[2]));
                     exec(
                         "UPDATE USUARIO SET INTENTOS_FALLIDOS=0,"
                         + "BLOQUEO_HASTA=NULL WHERE ID_USUARIO=?",
                         id);
                     userId = id;
-                    role = str(usuario[2]);
+                    usuarioActual = usuarioAutenticado;
+                    role = usuarioAutenticado.getRol();
                     userName = nombreUsuario;
                     return true;
                 }

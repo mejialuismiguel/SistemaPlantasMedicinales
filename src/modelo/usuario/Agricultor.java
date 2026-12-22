@@ -28,6 +28,7 @@ public class Agricultor extends Usuario {
     public boolean tienePermiso(Permiso permiso) {
         return permiso == Permiso.GESTIONAR_CULTIVOS
             || permiso == Permiso.SOLICITAR_DIAGNOSTICOS
-            || permiso == Permiso.CONSULTAR_DIAGNOSTICOS;
+            || permiso == Permiso.CONSULTAR_DIAGNOSTICOS
+            || permiso == Permiso.RECIBIR_NOTIFICACIONES;
     }
 }

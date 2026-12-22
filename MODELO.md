@@ -3,11 +3,14 @@
 ## Estructura de la aplicación
 
 Los formularios contienen los eventos, las validaciones y las operaciones SQL
-de sus flujos. `Main` inicializa la conexión, autentica y monta las pestañas:
+de sus flujos. `Main` inicializa la conexión, autentica y usa el permiso del
+modelo de usuario para montar las pestañas:
 
 ```mermaid
 flowchart LR
-    M["Main: arranque, sesión y pestañas"] --> V["Formulario Swing"]
+    M["Main: arranque y autenticación"] --> A["Usuario concreto / Autorizable"]
+    A --> P["Pestañas permitidas"]
+    M --> V["Formulario Swing"]
     V --> E["Evento del botón"]
     E --> SQL["JDBC y validaciones"]
     SQL --> DB[("SQLite")]
@@ -15,8 +18,9 @@ flowchart LR
 
 La pantalla Swing muestra los controles y recoge entradas. Al pulsar un botón,
 su evento ejecuta las validaciones, consultas y transacciones necesarias desde
-el propio formulario. `Main` se encarga del inicio de sesión, la conexión y la
-navegación por rol.
+el propio formulario. `Main` se encarga del inicio de sesión y la conexión;
+para la navegación consulta `Autorizable.tienePermiso()` sobre el subtipo
+concreto del usuario autenticado.
 
 Los records `*Ficha` y `*Opcion` se usan para transportar datos de consulta a
 las vistas. Los records `Registro*` representan entradas de operaciones. Las
@@ -82,9 +86,9 @@ classDiagram
     Usuario <|-- Agricultor
 ```
 
-Esta jerarquía existe en `modelo/usuario/`. Actualmente, la autenticación
-mantiene el rol como texto en `Main`; la instanciación y el uso polimórfico de
-estas clases quedan pendientes de integrar.
+Esta jerarquía existe en `modelo/usuario/`. Después de validar las credenciales,
+`Main` crea el subtipo concreto y consulta sus permisos mediante `Autorizable`
+para decidir qué pestañas mostrar.
 
 ## Conceptos de POO relacionados con la rúbrica
 
@@ -92,9 +96,9 @@ estas clases quedan pendientes de integrar.
 |---|---|---|
 | Aplicación de asociaciones | `Schema.java` define claves foráneas y la tabla puente `PLANTA_AFECCION`; `PlantaAfeccion`, `LoteSiembra` y `SolicitudDiagnostico` representan relaciones mediante IDs. | Las relaciones persistidas están protegidas en SQLite. Varias entidades Java guardan IDs en vez de referencias directas a otros objetos. |
 | Aplicación de herencia | `Agricultor` hereda de `Usuario`; `Administrador` y `Agronomo` heredan de `PersonalTecnico`, que a su vez hereda de `Usuario`. | Las subclases representan datos y permisos específicos de cada rol. |
-| Aplicación de clases abstractas | `Usuario` define el contrato de rol y permisos; `PersonalTecnico` comparte una capacidad entre los dos roles técnicos. | La jerarquía `Usuario` está declarada, pero todavía no se instancia en el inicio de sesión. |
-| Aplicación interfaces | `FormularioModal` define `conectarAcciones()` y la implementan los paneles que se muestran en diálogos. | `DialogoPersonalizado` usa la interfaz para conectar Aceptar y Cancelar sin depender de la clase concreta del panel. |
-| Aplicación de polimorfismo | `DialogoPersonalizado` llama a `conectarAcciones()` mediante una referencia `FormularioModal`; cada panel proporciona su propia implementación. | Este despacho se usa en los diálogos. La jerarquía `Usuario` también sobrescribe métodos, pero `Main` aún controla las pestañas comparando el rol como texto. |
+| Aplicación de clases abstractas | `Usuario` define el contrato de rol y permisos; `PersonalTecnico` agrupa los dos roles técnicos. | `Main` instancia el subtipo concreto después de autenticar; las clases abstractas no se instancian directamente. |
+| Aplicación interfaces | `Autorizable` define `tienePermiso()` y `Usuario` implementa el contrato; `FormularioModal` también se usa en los diálogos. | `Main` consulta `Autorizable` para decidir qué pestañas habilitar; los paneles modales usan su interfaz para conectar Aceptar y Cancelar. |
+| Aplicación de polimorfismo | `Agricultor`, `Agronomo` y `Administrador` implementan permisos distintos mediante `tienePermiso()`. | Tras autenticar, `Main` guarda el subtipo concreto como `Usuario` y consulta permisos mediante `Autorizable`; el resultado cambia las pestañas disponibles. |
 
 Los comentarios de las clases relacionadas explican estas decisiones junto al
 código. Para la exposición, conviene diferenciar entre una estructura ya

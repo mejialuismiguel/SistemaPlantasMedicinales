@@ -14,11 +14,4 @@ import modelo.diagnostico.*;
  * Separa capacidades compartidas del comportamiento específico de cada rol.
  */
 public abstract class PersonalTecnico extends Usuario {
-    /**
-     * Expresa la capacidad común de gestión de catálogo.
-     * Esta ayuda de modelo no está conectada actualmente a la navegación de Main.
-     */
-    public boolean puedeGestionarCatalogo() {
-        return true;
-    }
 }

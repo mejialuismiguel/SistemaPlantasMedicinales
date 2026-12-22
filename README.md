@@ -69,6 +69,8 @@ flujo las requiere.
 
 - `src/vista`: formularios Swing; sus eventos validan datos y ejecutan las
   consultas y escrituras SQL de cada flujo.
+- `src/interfaces`: `Autorizable`, que define la consulta de permisos usada por
+  `Main` para decidir qué pestañas puede abrir cada rol.
 - `src/modelo`: entidades y tipos de transferencia de datos.
 - `src/conexion`: conexión JDBC.
 - `src/plantas/Main.java`: inicio, autenticación, navegación por rol y montaje

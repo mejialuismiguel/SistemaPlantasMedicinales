@@ -27,6 +27,7 @@ public class Agronomo extends PersonalTecnico {
     @Override
     public boolean tienePermiso(Permiso permiso) {
         return permiso == Permiso.GESTIONAR_CATALOGO
-            || permiso == Permiso.GESTIONAR_DIAGNOSTICOS;
+            || permiso == Permiso.GESTIONAR_DIAGNOSTICOS
+            || permiso == Permiso.RECIBIR_NOTIFICACIONES;
     }
 }
