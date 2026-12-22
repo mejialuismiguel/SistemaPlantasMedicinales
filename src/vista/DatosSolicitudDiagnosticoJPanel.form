@@ -42,7 +42,7 @@
    <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="South"/></Constraint></Constraints>
    <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
     <Property name="columns" type="int" value="1"/>
-    <Property name="rows" type="int" value="2"/>
+    <Property name="rows" type="int" value="3"/>
    </Layout>
    <SubComponents>
     <Component class="javax.swing.JLabel" name="etiquetaLimite">
@@ -51,6 +51,19 @@
     <Component class="javax.swing.JLabel" name="etiquetaFotografias">
      <Properties><Property name="text" type="java.lang.String" value="En el siguiente paso adjunte de 1 a 5 imágenes JPG, JPEG o PNG de hasta 5 MB cada una."/></Properties>
     </Component>
+    <Container class="javax.swing.JPanel" name="panelBotonesFormulario">
+     <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
+      <Property name="alignment" type="int" value="2"/>
+     </Layout>
+     <SubComponents>
+      <Component class="javax.swing.JButton" name="aceptar">
+       <Properties><Property name="text" type="java.lang.String" value="Aceptar"/></Properties>
+      </Component>
+      <Component class="javax.swing.JButton" name="cancelar">
+       <Properties><Property name="text" type="java.lang.String" value="Cancelar"/></Properties>
+      </Component>
+     </SubComponents>
+    </Container>
    </SubComponents>
   </Container>
  </SubComponents>

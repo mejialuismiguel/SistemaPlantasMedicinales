@@ -12,6 +12,7 @@ import javax.crypto.spec.PBEKeySpec;
 import java.security.SecureRandom;
 import java.util.Base64;
 import vista.ContrasenaInicialJPanel;
+import vista.DialogoPersonalizado;
 import vista.InicioSesionJPanel;
 
 /**
@@ -29,7 +30,7 @@ public class Main extends JFrame {
         try {Files.createDirectories(DB.getParent());Files.createDirectories(ROOT.resolve("imagenes/cultivos"));Files.createDirectories(ROOT.resolve("imagenes/diagnosticos"));
             cx=conexion.ConexionSQLite.abrir();
             Schema.init();Auth.seed();if(Auth.login())new Main().setVisible(true);else System.exit(0);
-        }catch(Exception e){JOptionPane.showMessageDialog(null,"No se pudo iniciar: "+e.getMessage()+"\nInstale sqlite-jdbc y revise README.md","Error",JOptionPane.ERROR_MESSAGE);e.printStackTrace();}
+        }catch(Exception e){DialogoPersonalizado.mostrarError(null,"Error","No se pudo iniciar: "+e.getMessage()+"\nInstale sqlite-jdbc y revise README.md");e.printStackTrace();}
     });}
     /** Inicializa los componentes declarados en Main.form. */
     @SuppressWarnings("unchecked")
@@ -133,10 +134,11 @@ public class Main extends JFrame {
     }
     /** Cierra la sesión actual antes de pedir credenciales para otra cuenta. */
     private void cambiarUsuario() {
-        int respuesta = JOptionPane.showConfirmDialog(this,
-            "¿Cerrar la sesión actual y volver al inicio de sesión?",
-            "Cambiar de usuario", JOptionPane.YES_NO_OPTION);
-        if (respuesta != JOptionPane.YES_OPTION) return;
+        if (!DialogoPersonalizado.confirmarSiNo(this,
+                "Cambiar de usuario",
+                "¿Cerrar la sesión actual y volver al inicio de sesión?")) {
+            return;
+        }
         dispose();
         userId = 0;
         role = null;
@@ -150,8 +152,8 @@ public class Main extends JFrame {
                 System.exit(0);
             }
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(null, "No se pudo cambiar de usuario: " + ex.getMessage(),
-                "Error", JOptionPane.ERROR_MESSAGE);
+            DialogoPersonalizado.mostrarError(null, "Error",
+                "No se pudo cambiar de usuario: " + ex.getMessage());
             System.exit(1);
         }
     }
@@ -177,7 +179,7 @@ public class Main extends JFrame {
         reload(holder,screen);
     }
     /** Vuelve a crear una pantalla para reflejar los datos actuales. */
-    void reload(JPanel holder,Screen screen){holder.removeAll();try{holder.add(screen.make());}catch(Exception e){JOptionPane.showMessageDialog(this,"No se pudo cargar la pantalla: "+e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);e.printStackTrace();}holder.revalidate();holder.repaint();}
+    void reload(JPanel holder,Screen screen){holder.removeAll();try{holder.add(screen.make());}catch(Exception e){DialogoPersonalizado.mostrarError(this,"Error","No se pudo cargar la pantalla: "+e.getMessage());e.printStackTrace();}holder.revalidate();holder.repaint();}
     /** Ejecuta una instrucción SQL que no devuelve filas. */
     static void sql(String q)throws SQLException{try(Statement s=cx.createStatement()){s.execute(q);}}
     /** Ejecuta una escritura con parámetros y devuelve las filas afectadas. */
@@ -193,7 +195,7 @@ public class Main extends JFrame {
     /** Detiene una operación cuando una condición de negocio no se cumple. */
     static void require(boolean b,String msg){if(!b)throw new IllegalArgumentException(msg);}
     /** Muestra un aviso sencillo al usuario. */
-    static void message(String s){JOptionPane.showMessageDialog(null,s);}
+    static void message(String s){DialogoPersonalizado.mostrarMensaje(null,"Mensaje",s);}
     /** Ejecuta una acción de interfaz y convierte sus errores en avisos. */
     static void act(Runnable r){try{r.run();}catch(Exception e){message("Error: "+e.getMessage());}}
     /** Ejecuta una escritura antigua y comunica éxito o error. */
@@ -289,9 +291,8 @@ public class Main extends JFrame {
                 String login = role.toLowerCase();
                 ContrasenaInicialJPanel formulario =
                     new ContrasenaInicialJPanel();
-                require(JOptionPane.showConfirmDialog(
-                        null, formulario, "Contraseña inicial para " + login,
-                        JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION,
+                require(DialogoPersonalizado.confirmarFormulario(
+                        null, "Contraseña inicial para " + login, formulario),
                     "Inicialización cancelada");
                 char[] password = formulario.contrasenaIngresada();
                 require(password.length >= 8,
@@ -310,9 +311,8 @@ public class Main extends JFrame {
         static boolean login() throws Exception {
             for (int attempt = 0; attempt < 5; attempt++) {
                 InicioSesionJPanel formulario = new InicioSesionJPanel();
-                if (JOptionPane.showConfirmDialog(
-                        null, formulario, "Inicio de sesión",
-                        JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
+                if (!DialogoPersonalizado.confirmarFormulario(
+                        null, "Inicio de sesión", formulario)) {
                     return false;
                 }
 

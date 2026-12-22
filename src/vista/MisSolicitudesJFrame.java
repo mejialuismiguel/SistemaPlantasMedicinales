@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import javax.swing.BorderFactory;
 import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.diagnostico.DetalleSolicitudDiagnostico;
@@ -16,18 +15,11 @@ import modelo.diagnostico.SolicitudDiagnosticoFicha;
 
 /** Vista para consultar solicitudes y responder peticiones de evidencia. */
 public class MisSolicitudesJFrame extends JPanel {
-    private final DefaultTableModel modelo = new DefaultTableModel(
-        new Object[]{"ID", "Solicitud", "Lote", "Estado", "Fecha"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+    private final DefaultTableModel modelo;
     /** Construye la bandeja privada de solicitudes del agricultor. */
     public MisSolicitudesJFrame() {
         initComponents();
-        tabla.setModel(modelo);
-        tabla.setAutoCreateRowSorter(true);
+        modelo = (DefaultTableModel) tabla.getModel();
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
@@ -78,9 +70,8 @@ public class MisSolicitudesJFrame extends JPanel {
             mensaje = "Su solicitud está en revisión.\nEstado: "
                 + detalle.estado();
         }
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Solicitud " + detalle.codigo(),
-            JOptionPane.INFORMATION_MESSAGE);
+        DialogoPersonalizado.mostrarMensaje(
+            this, "Solicitud " + detalle.codigo(), mensaje);
     }
 
     /**
@@ -98,10 +89,8 @@ public class MisSolicitudesJFrame extends JPanel {
         ResponderSolicitudJPanel formulario = new ResponderSolicitudJPanel();
         formulario.configurar(detalle);
 
-        int confirmacion = JOptionPane.showConfirmDialog(
-            this, formulario, "Responder solicitud " + detalle.codigo(),
-            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (confirmacion != JOptionPane.OK_OPTION) {
+        if (!DialogoPersonalizado.confirmarFormulario(
+                this, "Responder solicitud " + detalle.codigo(), formulario)) {
             return Optional.empty();
         }
 
@@ -121,13 +110,12 @@ public class MisSolicitudesJFrame extends JPanel {
 
     /** Confirma que la operación solicitada terminó correctamente. */
     public void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje);
+        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
     }
 
     /** Muestra errores relacionados con las solicitudes del usuario. */
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Mis solicitudes", JOptionPane.ERROR_MESSAGE);
+        DialogoPersonalizado.mostrarError(this, "Mis solicitudes", mensaje);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
@@ -146,6 +134,21 @@ public class MisSolicitudesJFrame extends JPanel {
         titulo.setText("Mis solicitudes de diagnóstico");
         add(titulo, java.awt.BorderLayout.NORTH);
 
+        tabla.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "ID", "Solicitud", "Lote", "Estado", "Fecha"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit[columnIndex];
+            }
+        });
+        tabla.setAutoCreateRowSorter(true);
         scrollTabla.setViewportView(tabla);
         add(scrollTabla, java.awt.BorderLayout.CENTER);
 

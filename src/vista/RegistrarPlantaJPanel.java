@@ -2,24 +2,27 @@ package vista;
 
 import java.util.List;
 import javax.swing.JPanel;
-import javax.swing.ListSelectionModel;
 import modelo.catalogo.PlantaFicha;
 
 /**
  * Contenido del modal para registrar una planta o editar una ficha existente.
  * El mismo panel se reutiliza en ambos casos para mantener iguales los campos.
  */
-public class RegistrarPlantaJPanel extends JPanel {
-    private static final String[] PARTES = {
-        "HOJA", "FLOR", "RAIZ", "TALLO", "FRUTO", "SEMILLA"
-    };
+public class RegistrarPlantaJPanel extends JPanel implements FormularioModal {
+    private Runnable accionAceptar = () -> {};
+    private Runnable accionCancelar = () -> {};
 
     /** Crea el formulario e inicializa la lista de partes aprovechables. */
     public RegistrarPlantaJPanel() {
         initComponents();
-        listaPartes.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-        listaPartes.setVisibleRowCount(PARTES.length);
-        listaPartes.setListData(PARTES);
+        aceptar.addActionListener(evento -> accionAceptar.run());
+        cancelar.addActionListener(evento -> accionCancelar.run());
+    }
+
+    @Override
+    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
+        accionAceptar = aceptar;
+        accionCancelar = cancelar;
     }
 
     /**
@@ -72,8 +75,8 @@ public class RegistrarPlantaJPanel extends JPanel {
 
     /** Busca la posición de una parte para restaurar su selección en la lista. */
     private int indiceParte(String parte) {
-        for (int i = 0; i < PARTES.length; i++) {
-            if (PARTES[i].equals(parte)) {
+        for (int i = 0; i < listaPartes.getModel().getSize(); i++) {
+            if (listaPartes.getModel().getElementAt(i).equals(parte)) {
                 return i;
             }
         }
@@ -107,6 +110,9 @@ public class RegistrarPlantaJPanel extends JPanel {
         etiquetaPartes = new javax.swing.JLabel();
         scrollPartes = new javax.swing.JScrollPane();
         listaPartes = new javax.swing.JList<>();
+        botonesFormulario = new javax.swing.JPanel();
+        aceptar = new javax.swing.JButton();
+        cancelar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -162,9 +168,33 @@ public class RegistrarPlantaJPanel extends JPanel {
         etiquetaPartes.setText("Partes aprovechables");
         panelPartes.add(etiquetaPartes, java.awt.BorderLayout.NORTH);
 
+        listaPartes.setModel(new javax.swing.AbstractListModel<String>() {
+            String[] strings = {
+                "HOJA", "FLOR", "RAIZ", "TALLO", "FRUTO", "SEMILLA"
+            };
+
+            public int getSize() {
+                return strings.length;
+            }
+
+            public String getElementAt(int index) {
+                return strings[index];
+            }
+        });
+        listaPartes.setSelectionMode(
+            javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        listaPartes.setVisibleRowCount(6);
         scrollPartes.setViewportView(listaPartes);
         panelPartes.add(scrollPartes, java.awt.BorderLayout.CENTER);
         add(panelPartes, java.awt.BorderLayout.CENTER);
+
+        botonesFormulario.setLayout(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        aceptar.setText("Aceptar");
+        botonesFormulario.add(aceptar);
+        cancelar.setText("Cancelar");
+        botonesFormulario.add(cancelar);
+        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -177,6 +207,9 @@ public class RegistrarPlantaJPanel extends JPanel {
     private javax.swing.JTextField campoRiego;
     private javax.swing.JTextField campoTecnicaCorte;
     private javax.swing.JTextField campoTipoSuelo;
+    private javax.swing.JButton aceptar;
+    private javax.swing.JPanel botonesFormulario;
+    private javax.swing.JButton cancelar;
     private javax.swing.JPanel datos;
     private javax.swing.JLabel etiquetaEpocaCosecha;
     private javax.swing.JLabel etiquetaHorarioCosecha;

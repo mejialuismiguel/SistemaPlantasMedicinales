@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Optional;
 import javax.swing.BorderFactory;
 import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import modelo.cultivo.LoteFicha;
@@ -48,10 +47,8 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
             new DatosSolicitudDiagnosticoJPanel();
         formulario.cargarLotes(lotes);
 
-        int respuesta = JOptionPane.showConfirmDialog(
-            this, formulario, "Nueva solicitud de diagnóstico",
-            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (respuesta != JOptionPane.OK_OPTION) {
+        if (!DialogoPersonalizado.confirmarFormulario(
+                this, "Nueva solicitud de diagnóstico", formulario)) {
             return Optional.empty();
         }
 
@@ -83,13 +80,13 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
 
     /** Informa que la solicitud se completó correctamente. */
     public void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje);
+        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
     }
 
     /** Muestra errores del flujo de solicitud en su contexto. */
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Solicitar diagnóstico", JOptionPane.ERROR_MESSAGE);
+        DialogoPersonalizado.mostrarError(
+            this, "Solicitar diagnóstico", mensaje);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

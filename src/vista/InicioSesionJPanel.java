@@ -6,10 +6,21 @@ import javax.swing.JPanel;
  * Panel de credenciales presentado por Auth.login. Solo captura el usuario y
  * la contraseña; la consulta, los intentos y los bloqueos se manejan en Auth.
  */
-public class InicioSesionJPanel extends JPanel {
+public class InicioSesionJPanel extends JPanel implements FormularioModal {
+    private Runnable accionAceptar = () -> {};
+    private Runnable accionCancelar = () -> {};
+
     /** Crea el formulario de usuario y contraseña. */
     public InicioSesionJPanel() {
         initComponents();
+        aceptar.addActionListener(evento -> accionAceptar.run());
+        cancelar.addActionListener(evento -> accionCancelar.run());
+    }
+
+    @Override
+    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
+        accionAceptar = aceptar;
+        accionCancelar = cancelar;
     }
 
     /** Devuelve el usuario escrito; Auth aplica el recorte antes de consultar. */
@@ -33,23 +44,41 @@ public class InicioSesionJPanel extends JPanel {
         campoUsuario = new javax.swing.JTextField();
         etiquetaContrasena = new javax.swing.JLabel();
         campoContrasena = new javax.swing.JPasswordField();
+        datosAcceso = new javax.swing.JPanel();
+        botonesFormulario = new javax.swing.JPanel();
+        aceptar = new javax.swing.JButton();
+        cancelar = new javax.swing.JButton();
 
-        setLayout(new java.awt.GridLayout(2, 2));
+        setLayout(new java.awt.BorderLayout());
+        datosAcceso.setLayout(new java.awt.GridLayout(2, 2));
 
         etiquetaUsuario.setText("Usuario");
-        add(etiquetaUsuario);
+        datosAcceso.add(etiquetaUsuario);
         campoUsuario.setColumns(18);
-        add(campoUsuario);
+        datosAcceso.add(campoUsuario);
 
         etiquetaContrasena.setText("Contraseña");
-        add(etiquetaContrasena);
+        datosAcceso.add(etiquetaContrasena);
         campoContrasena.setColumns(18);
-        add(campoContrasena);
+        datosAcceso.add(campoContrasena);
+        add(datosAcceso, java.awt.BorderLayout.CENTER);
+
+        botonesFormulario.setLayout(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        aceptar.setText("Aceptar");
+        botonesFormulario.add(aceptar);
+        cancelar.setText("Cancelar");
+        botonesFormulario.add(cancelar);
+        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPasswordField campoContrasena;
     private javax.swing.JTextField campoUsuario;
+    private javax.swing.JButton aceptar;
+    private javax.swing.JPanel botonesFormulario;
+    private javax.swing.JButton cancelar;
+    private javax.swing.JPanel datosAcceso;
     private javax.swing.JLabel etiquetaContrasena;
     private javax.swing.JLabel etiquetaUsuario;
     // End of variables declaration//GEN-END:variables

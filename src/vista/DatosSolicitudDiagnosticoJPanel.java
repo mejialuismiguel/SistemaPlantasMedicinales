@@ -8,12 +8,24 @@ import modelo.cultivo.LoteFicha;
  * Panel para el primer paso de una solicitud de diagnóstico: lote y síntomas.
  * El selector de fotografías se abre después, desde SolicitarDiagnosticoJFrame.
  */
-public class DatosSolicitudDiagnosticoJPanel extends JPanel {
+public class DatosSolicitudDiagnosticoJPanel extends JPanel
+        implements FormularioModal {
+    private Runnable accionAceptar = () -> {};
+    private Runnable accionCancelar = () -> {};
+
     /** Crea el formulario e inicia el área de síntomas con ajuste de línea. */
     public DatosSolicitudDiagnosticoJPanel() {
         initComponents();
         areaSintomas.setLineWrap(true);
         areaSintomas.setWrapStyleWord(true);
+        aceptar.addActionListener(evento -> accionAceptar.run());
+        cancelar.addActionListener(evento -> accionCancelar.run());
+    }
+
+    @Override
+    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
+        accionAceptar = aceptar;
+        accionCancelar = cancelar;
     }
 
     /** Limita el selector a los lotes disponibles del agricultor actual. */
@@ -48,6 +60,9 @@ public class DatosSolicitudDiagnosticoJPanel extends JPanel {
         panelAyuda = new javax.swing.JPanel();
         etiquetaLimite = new javax.swing.JLabel();
         etiquetaFotografias = new javax.swing.JLabel();
+        panelBotonesFormulario = new javax.swing.JPanel();
+        aceptar = new javax.swing.JButton();
+        cancelar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -66,13 +81,20 @@ public class DatosSolicitudDiagnosticoJPanel extends JPanel {
         panelSintomas.add(scrollSintomas, java.awt.BorderLayout.CENTER);
         add(panelSintomas, java.awt.BorderLayout.CENTER);
 
-        panelAyuda.setLayout(new java.awt.GridLayout(2, 1));
+        panelAyuda.setLayout(new java.awt.GridLayout(3, 1));
         etiquetaLimite.setText("Ingrese entre 10 y 500 caracteres.");
         panelAyuda.add(etiquetaLimite);
         etiquetaFotografias.setText(
             "En el siguiente paso adjunte de 1 a 5 imágenes JPG, JPEG o PNG "
             + "de hasta 5 MB cada una.");
         panelAyuda.add(etiquetaFotografias);
+        panelBotonesFormulario.setLayout(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        aceptar.setText("Aceptar");
+        panelBotonesFormulario.add(aceptar);
+        cancelar.setText("Cancelar");
+        panelBotonesFormulario.add(cancelar);
+        panelAyuda.add(panelBotonesFormulario);
         add(panelAyuda, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -82,7 +104,10 @@ public class DatosSolicitudDiagnosticoJPanel extends JPanel {
     private javax.swing.JLabel etiquetaLimite;
     private javax.swing.JLabel etiquetaLote;
     private javax.swing.JLabel etiquetaSintomas;
+    private javax.swing.JButton aceptar;
+    private javax.swing.JButton cancelar;
     private javax.swing.JPanel panelAyuda;
+    private javax.swing.JPanel panelBotonesFormulario;
     private javax.swing.JPanel panelLote;
     private javax.swing.JPanel panelSintomas;
     private javax.swing.JScrollPane scrollSintomas;

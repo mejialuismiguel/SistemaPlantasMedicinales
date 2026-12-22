@@ -3,7 +3,6 @@ package vista;
 import java.util.List;
 import java.util.function.IntConsumer;
 import javax.swing.BorderFactory;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import modelo.catalogo.PlantaOpcion;
 import modelo.cultivo.LoteEstadoOpcion;
@@ -72,8 +71,8 @@ public class GuiasJFrame extends JPanel {
 
     /** Informa de una consulta fallida sin ocultar el mensaje recibido. */
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Cuidados y cosecha", JOptionPane.ERROR_MESSAGE);
+        DialogoPersonalizado.mostrarError(
+            this, "Cuidados y cosecha", mensaje);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

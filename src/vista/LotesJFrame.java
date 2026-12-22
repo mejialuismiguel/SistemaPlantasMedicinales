@@ -3,7 +3,6 @@ package vista;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.BorderFactory;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.PlantaOpcion;
@@ -43,10 +42,8 @@ public class LotesJFrame extends JPanel {
         RegistrarLoteJPanel formulario = new RegistrarLoteJPanel();
         formulario.cargarPlantas(plantas);
 
-        int respuesta = JOptionPane.showConfirmDialog(
-            this, formulario, "Registrar lote", JOptionPane.OK_CANCEL_OPTION,
-            JOptionPane.PLAIN_MESSAGE);
-        if (respuesta != JOptionPane.OK_OPTION) {
+        if (!DialogoPersonalizado.confirmarFormulario(
+                this, "Registrar lote", formulario)) {
             return Optional.empty();
         }
 
@@ -63,13 +60,12 @@ public class LotesJFrame extends JPanel {
 
     /** Muestra el resultado de una operación de lotes. */
     public void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje);
+        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
     }
 
     /** Informa errores en el contexto de los lotes de siembra. */
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Lotes de siembra", JOptionPane.ERROR_MESSAGE);
+        DialogoPersonalizado.mostrarError(this, "Lotes de siembra", mensaje);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

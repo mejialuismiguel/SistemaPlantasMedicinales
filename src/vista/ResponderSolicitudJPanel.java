@@ -7,15 +7,26 @@ import modelo.diagnostico.DetalleSolicitudDiagnostico;
  * Contenido del modal de respuesta del agricultor. La nota del agrónomo es
  * solo lectura y el comentario es opcional; las fotos se eligen fuera del panel.
  */
-public class ResponderSolicitudJPanel extends JPanel {
+public class ResponderSolicitudJPanel extends JPanel implements FormularioModal {
+    private Runnable accionAceptar = () -> {};
+    private Runnable accionCancelar = () -> {};
+
     /** Crea el formulario e inicializa el ajuste de texto. */
     public ResponderSolicitudJPanel() {
         initComponents();
+        aceptar.addActionListener(evento -> accionAceptar.run());
+        cancelar.addActionListener(evento -> accionCancelar.run());
         areaNota.setEditable(false);
         areaNota.setLineWrap(true);
         areaNota.setWrapStyleWord(true);
         areaComentario.setLineWrap(true);
         areaComentario.setWrapStyleWord(true);
+    }
+
+    @Override
+    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
+        accionAceptar = aceptar;
+        accionCancelar = cancelar;
     }
 
     /** Carga la nota pendiente para que el agricultor la consulte al responder. */
@@ -40,6 +51,9 @@ public class ResponderSolicitudJPanel extends JPanel {
         etiquetaComentario = new javax.swing.JLabel();
         scrollComentario = new javax.swing.JScrollPane();
         areaComentario = new javax.swing.JTextArea();
+        botonesFormulario = new javax.swing.JPanel();
+        aceptar = new javax.swing.JButton();
+        cancelar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -60,11 +74,22 @@ public class ResponderSolicitudJPanel extends JPanel {
         scrollComentario.setViewportView(areaComentario);
         panelComentario.add(scrollComentario, java.awt.BorderLayout.CENTER);
         add(panelComentario, java.awt.BorderLayout.CENTER);
+
+        botonesFormulario.setLayout(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        aceptar.setText("Aceptar");
+        botonesFormulario.add(aceptar);
+        cancelar.setText("Cancelar");
+        botonesFormulario.add(cancelar);
+        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextArea areaComentario;
     private javax.swing.JTextArea areaNota;
+    private javax.swing.JButton aceptar;
+    private javax.swing.JPanel botonesFormulario;
+    private javax.swing.JButton cancelar;
     private javax.swing.JLabel etiquetaComentario;
     private javax.swing.JLabel etiquetaNota;
     private javax.swing.JPanel panelComentario;

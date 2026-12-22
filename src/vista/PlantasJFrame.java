@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.IntConsumer;
 import javax.swing.BorderFactory;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.PlantaFicha;
@@ -63,10 +62,8 @@ public class PlantasJFrame extends JPanel {
         formulario.configurar(actual);
 
         String titulo = actual == null ? "Registrar planta" : "Modificar planta";
-        int respuesta = JOptionPane.showConfirmDialog(
-            this, formulario, titulo, JOptionPane.OK_CANCEL_OPTION,
-            JOptionPane.PLAIN_MESSAGE);
-        if (respuesta != JOptionPane.OK_OPTION) {
+        if (!DialogoPersonalizado.confirmarFormulario(
+                this, titulo, formulario)) {
             return Optional.empty();
         }
 
@@ -75,23 +72,20 @@ public class PlantasJFrame extends JPanel {
 
     /** Confirma si se debe abrir una ficha existente con nombre repetido. */
     public boolean confirmarEdicionDuplicada() {
-        return JOptionPane.showConfirmDialog(
+        return DialogoPersonalizado.confirmarSiNo(
             this,
-            "Planta existente. ¿Modificar la ficha existente?",
             "Nombre científico duplicado",
-            JOptionPane.YES_NO_OPTION
-        ) == JOptionPane.YES_OPTION;
+            "Planta existente. ¿Modificar la ficha existente?");
     }
 
     /** Confirma una operación completada correctamente. */
     public void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje);
+        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
     }
 
     /** Muestra errores del catálogo con un título reconocible. */
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Catálogo de plantas", JOptionPane.ERROR_MESSAGE);
+        DialogoPersonalizado.mostrarError(this, "Catálogo de plantas", mensaje);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */

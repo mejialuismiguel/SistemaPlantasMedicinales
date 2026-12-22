@@ -7,15 +7,26 @@ import modelo.diagnostico.SolicitudDiagnosticoPendiente;
  * Contenido del modal con el contexto de una solicitud y el campo donde el
  * agrónomo explica qué evidencia adicional necesita.
  */
-public class SolicitarEvidenciaJPanel extends JPanel {
+public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal {
+    private Runnable accionAceptar = () -> {};
+    private Runnable accionCancelar = () -> {};
+
     /** Crea el formulario y configura el ajuste de texto de sus áreas. */
     public SolicitarEvidenciaJPanel() {
         initComponents();
+        aceptar.addActionListener(evento -> accionAceptar.run());
+        cancelar.addActionListener(evento -> accionCancelar.run());
         areaResumen.setEditable(false);
         areaResumen.setLineWrap(true);
         areaResumen.setWrapStyleWord(true);
         areaNota.setLineWrap(true);
         areaNota.setWrapStyleWord(true);
+    }
+
+    @Override
+    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
+        accionAceptar = aceptar;
+        accionCancelar = cancelar;
     }
 
     /** Carga el resumen de solo lectura para evitar confundir solicitudes. */
@@ -43,6 +54,9 @@ public class SolicitarEvidenciaJPanel extends JPanel {
         etiquetaNota = new javax.swing.JLabel();
         scrollNota = new javax.swing.JScrollPane();
         areaNota = new javax.swing.JTextArea();
+        botonesFormulario = new javax.swing.JPanel();
+        aceptar = new javax.swing.JButton();
+        cancelar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -63,11 +77,22 @@ public class SolicitarEvidenciaJPanel extends JPanel {
         scrollNota.setViewportView(areaNota);
         panelNota.add(scrollNota, java.awt.BorderLayout.CENTER);
         add(panelNota, java.awt.BorderLayout.CENTER);
+
+        botonesFormulario.setLayout(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        aceptar.setText("Aceptar");
+        botonesFormulario.add(aceptar);
+        cancelar.setText("Cancelar");
+        botonesFormulario.add(cancelar);
+        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextArea areaNota;
     private javax.swing.JTextArea areaResumen;
+    private javax.swing.JButton aceptar;
+    private javax.swing.JPanel botonesFormulario;
+    private javax.swing.JButton cancelar;
     private javax.swing.JLabel etiquetaNota;
     private javax.swing.JLabel etiquetaResumen;
     private javax.swing.JPanel panelNota;

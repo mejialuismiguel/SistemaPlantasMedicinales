@@ -1,5 +1,5 @@
 package controlador;
-import javax.swing.*;
+import vista.DialogoPersonalizado;
 
 /**
  * Clase abstracta con utilidades comunes para mostrar mensajes.
@@ -8,7 +8,7 @@ import javax.swing.*;
  */
 public abstract class ControladorBase {
  /** Informa al usuario de un resultado sin indicar un error. */
- protected void informar(String mensaje){JOptionPane.showMessageDialog(null,mensaje);}
+ protected void informar(String mensaje){DialogoPersonalizado.mostrarMensaje(null,"Mensaje",mensaje);}
  /** Muestra el motivo de una operación fallida. */
- protected void error(Exception e){JOptionPane.showMessageDialog(null,e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);}
+ protected void error(Exception e){DialogoPersonalizado.mostrarError(null,"Error",e.getMessage());}
 }

@@ -10,11 +10,22 @@ import modelo.cultivo.LoteFicha;
  * Panel de captura del modal de avances. La elección de una fotografía ocurre
  * después, desde AvancesJFrame, porque utiliza el selector de archivos del sistema.
  */
-public class RegistrarAvanceJPanel extends JPanel {
+public class RegistrarAvanceJPanel extends JPanel implements FormularioModal {
+    private Runnable accionAceptar = () -> {};
+    private Runnable accionCancelar = () -> {};
+
     /** Crea el formulario y propone hoy como fecha de observación inicial. */
     public RegistrarAvanceJPanel() {
         initComponents();
+        aceptar.addActionListener(evento -> accionAceptar.run());
+        cancelar.addActionListener(evento -> accionCancelar.run());
         campoFecha.setText(LocalDate.now().toString());
+    }
+
+    @Override
+    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
+        accionAceptar = aceptar;
+        accionCancelar = cancelar;
     }
 
     /**
@@ -65,6 +76,9 @@ public class RegistrarAvanceJPanel extends JPanel {
         campoAltura = new javax.swing.JTextField();
         etiquetaEtapa = new javax.swing.JLabel();
         selectorEtapa = new javax.swing.JComboBox<>();
+        botonesFormulario = new javax.swing.JPanel();
+        aceptar = new javax.swing.JButton();
+        cancelar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -88,11 +102,22 @@ public class RegistrarAvanceJPanel extends JPanel {
         datos.add(etiquetaEtapa);
         datos.add(selectorEtapa);
         add(datos, java.awt.BorderLayout.CENTER);
+
+        botonesFormulario.setLayout(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        aceptar.setText("Aceptar");
+        botonesFormulario.add(aceptar);
+        cancelar.setText("Cancelar");
+        botonesFormulario.add(cancelar);
+        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextField campoAltura;
     private javax.swing.JTextField campoFecha;
+    private javax.swing.JButton aceptar;
+    private javax.swing.JPanel botonesFormulario;
+    private javax.swing.JButton cancelar;
     private javax.swing.JPanel datos;
     private javax.swing.JLabel etiquetaAltura;
     private javax.swing.JLabel etiquetaEtapa;

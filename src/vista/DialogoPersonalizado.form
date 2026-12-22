@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JDialogFormInfo">
+ <Properties>
+  <Property name="defaultCloseOperation" type="int" value="2"/>
+ </Properties>
+ <AuxValues>
+  <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
+ </AuxValues>
+ <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout">
+  <Property name="horizontalGap" type="int" value="8"/>
+  <Property name="verticalGap" type="int" value="8"/>
+ </Layout>
+ <SubComponents>
+  <Container class="javax.swing.JScrollPane" name="scrollMensaje">
+   <Constraints>
+    <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
+     <BorderConstraints direction="North"/>
+    </Constraint>
+   </Constraints>
+   <SubComponents>
+    <Component class="javax.swing.JTextArea" name="mensaje">
+     <Properties>
+      <Property name="editable" type="boolean" value="false"/>
+      <Property name="columns" type="int" value="40"/>
+      <Property name="lineWrap" type="boolean" value="true"/>
+      <Property name="rows" type="int" value="4"/>
+      <Property name="wrapStyleWord" type="boolean" value="true"/>
+     </Properties>
+    </Component>
+   </SubComponents>
+  </Container>
+  <Container class="javax.swing.JPanel" name="panelContenido">
+   <Constraints>
+    <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
+     <BorderConstraints direction="Center"/>
+    </Constraint>
+   </Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+  </Container>
+  <Container class="javax.swing.JPanel" name="botones">
+   <Constraints>
+    <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
+     <BorderConstraints direction="South"/>
+    </Constraint>
+   </Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
+    <Property name="alignment" type="int" value="2"/>
+   </Layout>
+   <SubComponents>
+    <Component class="javax.swing.JButton" name="aceptar">
+     <Properties>
+      <Property name="text" type="java.lang.String" value="Aceptar"/>
+     </Properties>
+    </Component>
+    <Component class="javax.swing.JButton" name="cancelar">
+     <Properties>
+      <Property name="text" type="java.lang.String" value="Cancelar"/>
+     </Properties>
+    </Component>
+   </SubComponents>
+  </Container>
+ </SubComponents>
+</Form>

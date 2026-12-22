@@ -3,7 +3,6 @@ package vista;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.BorderFactory;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.AfeccionFicha;
@@ -11,18 +10,11 @@ import modelo.catalogo.PlantaOpcion;
 
 /** Vista del catálogo de plagas y enfermedades. */
 public class PlagasJFrame extends JPanel {
-    private final DefaultTableModel modelo = new DefaultTableModel(
-        new Object[]{"ID", "Código", "Nombre", "Tipo"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+    private final DefaultTableModel modelo;
     /** Prepara la pantalla del catálogo de plagas y enfermedades. */
     public PlagasJFrame() {
         initComponents();
-        tabla.setModel(modelo);
-        tabla.setAutoCreateRowSorter(true);
+        modelo = (DefaultTableModel) tabla.getModel();
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
@@ -50,10 +42,8 @@ public class PlagasJFrame extends JPanel {
         RegistrarAfeccionJPanel formulario = new RegistrarAfeccionJPanel();
         formulario.cargarPlantas(plantas);
 
-        int respuesta = JOptionPane.showConfirmDialog(
-            this, formulario, "Registrar plaga o enfermedad",
-            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (respuesta != JOptionPane.OK_OPTION) {
+        if (!DialogoPersonalizado.confirmarFormulario(
+                this, "Registrar plaga o enfermedad", formulario)) {
             return Optional.empty();
         }
 
@@ -63,10 +53,8 @@ public class PlagasJFrame extends JPanel {
     /** Solicita el texto con el que el servicio buscará afecciones. */
     public Optional<String> solicitarFiltro() {
         FiltroAfeccionesJPanel formulario = new FiltroAfeccionesJPanel();
-        int respuesta = JOptionPane.showConfirmDialog(
-            this, formulario, "Consultar catálogo",
-            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (respuesta != JOptionPane.OK_OPTION) {
+        if (!DialogoPersonalizado.confirmarFormulario(
+                this, "Consultar catálogo", formulario)) {
             return Optional.empty();
         }
         return Optional.of(formulario.filtroIngresado().trim());
@@ -75,26 +63,26 @@ public class PlagasJFrame extends JPanel {
     /** Presenta en una tabla las coincidencias de la búsqueda. */
     public void mostrarResultados(List<AfeccionFicha> afecciones) {
         if (afecciones.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Sin resultados");
+            DialogoPersonalizado.mostrarMensaje(
+                this, "Resultados del catálogo", "Sin resultados");
             return;
         }
         ResultadosAfeccionesJPanel resultados =
             new ResultadosAfeccionesJPanel();
         resultados.cargarResultados(afecciones);
-        JOptionPane.showMessageDialog(
-            this, resultados, "Resultados del catálogo",
-            JOptionPane.INFORMATION_MESSAGE);
+        DialogoPersonalizado.mostrarPanel(
+            this, "Resultados del catálogo", resultados);
     }
 
     /** Confirma una operación terminada correctamente. */
     public void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje);
+        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
     }
 
     /** Muestra un error dentro del contexto del catálogo de afecciones. */
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Catálogo de afecciones", JOptionPane.ERROR_MESSAGE);
+        DialogoPersonalizado.mostrarError(
+            this, "Catálogo de afecciones", mensaje);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
@@ -113,6 +101,21 @@ public class PlagasJFrame extends JPanel {
         titulo.setText("Catálogo de plagas y enfermedades");
         add(titulo, java.awt.BorderLayout.NORTH);
 
+        tabla.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "ID", "Código", "Nombre", "Tipo"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit[columnIndex];
+            }
+        });
+        tabla.setAutoCreateRowSorter(true);
         scrollTabla.setViewportView(tabla);
         add(scrollTabla, java.awt.BorderLayout.CENTER);
 

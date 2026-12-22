@@ -10,14 +10,25 @@ import modelo.catalogo.PlantaOpcion;
  * Solo recoge datos: la vista principal crea la ficha y el controlador decide
  * si se guarda.
  */
-public class RegistrarLoteJPanel extends JPanel {
+public class RegistrarLoteJPanel extends JPanel implements FormularioModal {
+    private Runnable accionAceptar = () -> {};
+    private Runnable accionCancelar = () -> {};
+
     /**
      * Crea el formulario. La fecha actual sirve como valor inicial para que
      * el agricultor solo tenga que cambiarla cuando la siembra fue otro día.
      */
     public RegistrarLoteJPanel() {
         initComponents();
+        aceptar.addActionListener(evento -> accionAceptar.run());
+        cancelar.addActionListener(evento -> accionCancelar.run());
         campoFechaSiembra.setText(LocalDate.now().toString());
+    }
+
+    @Override
+    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
+        accionAceptar = aceptar;
+        accionCancelar = cancelar;
     }
 
     /**
@@ -60,6 +71,9 @@ public class RegistrarLoteJPanel extends JPanel {
         filaFecha = new javax.swing.JPanel();
         etiquetaFecha = new javax.swing.JLabel();
         campoFechaSiembra = new javax.swing.JTextField();
+        botonesFormulario = new javax.swing.JPanel();
+        aceptar = new javax.swing.JButton();
+        cancelar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -85,11 +99,22 @@ public class RegistrarLoteJPanel extends JPanel {
         filaFecha.add(campoFechaSiembra, java.awt.BorderLayout.CENTER);
         datos.add(filaFecha, java.awt.BorderLayout.SOUTH);
         add(datos, java.awt.BorderLayout.CENTER);
+
+        botonesFormulario.setLayout(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        aceptar.setText("Aceptar");
+        botonesFormulario.add(aceptar);
+        cancelar.setText("Cancelar");
+        botonesFormulario.add(cancelar);
+        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextField campoFechaSiembra;
     private javax.swing.JTextField campoNombre;
+    private javax.swing.JButton aceptar;
+    private javax.swing.JPanel botonesFormulario;
+    private javax.swing.JButton cancelar;
     private javax.swing.JPanel datos;
     private javax.swing.JLabel etiquetaFecha;
     private javax.swing.JLabel etiquetaNombre;

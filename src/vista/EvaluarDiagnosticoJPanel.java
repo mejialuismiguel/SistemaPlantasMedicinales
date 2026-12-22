@@ -9,10 +9,16 @@ import modelo.diagnostico.SolicitudDiagnosticoPendiente;
  * Contenido del modal de evaluación: muestra el contexto de la solicitud y
  * recoge la afección, la descripción diagnóstica y el tratamiento.
  */
-public class EvaluarDiagnosticoJPanel extends JPanel {
+public class EvaluarDiagnosticoJPanel extends JPanel
+        implements FormularioModal {
+    private Runnable accionAceptar = () -> {};
+    private Runnable accionCancelar = () -> {};
+
     /** Crea el formulario e inicializa las áreas de texto. */
     public EvaluarDiagnosticoJPanel() {
         initComponents();
+        aceptar.addActionListener(evento -> accionAceptar.run());
+        cancelar.addActionListener(evento -> accionCancelar.run());
         areaResumen.setEditable(false);
         areaResumen.setLineWrap(true);
         areaResumen.setWrapStyleWord(true);
@@ -20,6 +26,12 @@ public class EvaluarDiagnosticoJPanel extends JPanel {
         areaDescripcion.setWrapStyleWord(true);
         areaTratamiento.setLineWrap(true);
         areaTratamiento.setWrapStyleWord(true);
+    }
+
+    @Override
+    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
+        accionAceptar = aceptar;
+        accionCancelar = cancelar;
     }
 
     /**
@@ -74,6 +86,9 @@ public class EvaluarDiagnosticoJPanel extends JPanel {
         etiquetaTratamiento = new javax.swing.JLabel();
         scrollTratamiento = new javax.swing.JScrollPane();
         areaTratamiento = new javax.swing.JTextArea();
+        botonesFormulario = new javax.swing.JPanel();
+        aceptar = new javax.swing.JButton();
+        cancelar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -111,12 +126,23 @@ public class EvaluarDiagnosticoJPanel extends JPanel {
         panelTratamiento.add(scrollTratamiento, java.awt.BorderLayout.CENTER);
         panelEvaluacion.add(panelTratamiento, java.awt.BorderLayout.SOUTH);
         add(panelEvaluacion, java.awt.BorderLayout.CENTER);
+
+        botonesFormulario.setLayout(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        aceptar.setText("Aceptar");
+        botonesFormulario.add(aceptar);
+        cancelar.setText("Cancelar");
+        botonesFormulario.add(cancelar);
+        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextArea areaDescripcion;
     private javax.swing.JTextArea areaResumen;
     private javax.swing.JTextArea areaTratamiento;
+    private javax.swing.JButton aceptar;
+    private javax.swing.JPanel botonesFormulario;
+    private javax.swing.JButton cancelar;
     private javax.swing.JLabel etiquetaAfeccion;
     private javax.swing.JLabel etiquetaDescripcion;
     private javax.swing.JLabel etiquetaResumen;

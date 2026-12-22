@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import javax.swing.BorderFactory;
 import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.cultivo.AvanceFicha;
@@ -15,18 +14,11 @@ import modelo.cultivo.RegistroAvance;
 
 /** Vista para consultar y registrar avances de crecimiento. */
 public class AvancesJFrame extends JPanel {
-    private final DefaultTableModel modelo = new DefaultTableModel(
-        new Object[]{"ID", "Lote", "Fecha", "Altura cm", "Etapa"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+    private final DefaultTableModel modelo;
     /** Prepara la tabla, etiquetas y controles del formulario. */
     public AvancesJFrame() {
         initComponents();
-        tabla.setModel(modelo);
-        tabla.setAutoCreateRowSorter(true);
+        modelo = (DefaultTableModel) tabla.getModel();
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
@@ -56,17 +48,15 @@ public class AvancesJFrame extends JPanel {
         RegistrarAvanceJPanel formulario = new RegistrarAvanceJPanel();
         formulario.cargarOpciones(lotes, etapas);
 
-        int respuesta = JOptionPane.showConfirmDialog(
-            this, formulario, "Registrar avance", JOptionPane.OK_CANCEL_OPTION,
-            JOptionPane.PLAIN_MESSAGE);
-        if (respuesta != JOptionPane.OK_OPTION) {
+        if (!DialogoPersonalizado.confirmarFormulario(
+                this, "Registrar avance", formulario)) {
             return Optional.empty();
         }
 
         Path fotografia = elegirFotografia();
-        if (fotografia == null && JOptionPane.showConfirmDialog(
-                this, "¿Guardar el avance sin fotografía?",
-                "Sin fotografía", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+        if (fotografia == null && !DialogoPersonalizado.confirmarSiNo(
+                this, "Sin fotografía",
+                "¿Guardar el avance sin fotografía?")) {
             return Optional.empty();
         }
 
@@ -84,13 +74,13 @@ public class AvancesJFrame extends JPanel {
 
     /** Muestra una confirmación después de una operación correcta. */
     public void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje);
+        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
     }
 
     /** Presenta errores de registro con el contexto de esta pantalla. */
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Avances de crecimiento", JOptionPane.ERROR_MESSAGE);
+        DialogoPersonalizado.mostrarError(
+            this, "Avances de crecimiento", mensaje);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
@@ -108,6 +98,21 @@ public class AvancesJFrame extends JPanel {
         titulo.setText("Avances de crecimiento");
         add(titulo, java.awt.BorderLayout.NORTH);
 
+        tabla.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "ID", "Lote", "Fecha", "Altura cm", "Etapa"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit[columnIndex];
+            }
+        });
+        tabla.setAutoCreateRowSorter(true);
         scrollTabla.setViewportView(tabla);
         add(scrollTabla, java.awt.BorderLayout.CENTER);
 

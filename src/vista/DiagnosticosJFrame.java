@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import javax.swing.BorderFactory;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.AfeccionOpcion;
@@ -14,18 +13,11 @@ import modelo.diagnostico.SolicitudDiagnosticoPendiente;
 
 /** Vista para atender solicitudes de diagnóstico. */
 public class DiagnosticosJFrame extends JPanel {
-    private final DefaultTableModel modelo = new DefaultTableModel(
-        new Object[]{"ID", "Solicitud", "Lote", "Fecha", "Estado"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+    private final DefaultTableModel modelo;
     /** Construye la pantalla de atención de solicitudes pendientes. */
     public DiagnosticosJFrame() {
         initComponents();
-        tabla.setModel(modelo);
-        tabla.setAutoCreateRowSorter(true);
+        modelo = (DefaultTableModel) tabla.getModel();
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
@@ -72,10 +64,8 @@ public class DiagnosticosJFrame extends JPanel {
         EvaluarDiagnosticoJPanel formulario = new EvaluarDiagnosticoJPanel();
         formulario.configurar(solicitud, afecciones);
 
-        int confirmacion = JOptionPane.showConfirmDialog(
-            this, formulario, "Evaluar " + solicitud.codigo(),
-            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (confirmacion != JOptionPane.OK_OPTION) {
+        if (!DialogoPersonalizado.confirmarFormulario(
+                this, "Evaluar " + solicitud.codigo(), formulario)) {
             return Optional.empty();
         }
         AfeccionOpcion afeccion = formulario.afeccionSeleccionada();
@@ -97,10 +87,8 @@ public class DiagnosticosJFrame extends JPanel {
         SolicitarEvidenciaJPanel formulario = new SolicitarEvidenciaJPanel();
         formulario.configurar(solicitud);
 
-        int confirmacion = JOptionPane.showConfirmDialog(
-            this, formulario, "Solicitar evidencia adicional",
-            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (confirmacion != JOptionPane.OK_OPTION) {
+        if (!DialogoPersonalizado.confirmarFormulario(
+                this, "Solicitar evidencia adicional", formulario)) {
             return Optional.empty();
         }
         return Optional.of(formulario.notaIngresada());
@@ -108,13 +96,12 @@ public class DiagnosticosJFrame extends JPanel {
 
     /** Confirma una operación completada. */
     public void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje);
+        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
     }
 
     /** Explica errores relacionados con la atención de diagnósticos. */
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Diagnósticos", JOptionPane.ERROR_MESSAGE);
+        DialogoPersonalizado.mostrarError(this, "Diagnósticos", mensaje);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
@@ -133,6 +120,21 @@ public class DiagnosticosJFrame extends JPanel {
         titulo.setText("Solicitudes pendientes");
         add(titulo, java.awt.BorderLayout.NORTH);
 
+        tabla.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "ID", "Solicitud", "Lote", "Fecha", "Estado"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit[columnIndex];
+            }
+        });
+        tabla.setAutoCreateRowSorter(true);
         scrollTabla.setViewportView(tabla);
         add(scrollTabla, java.awt.BorderLayout.CENTER);
 

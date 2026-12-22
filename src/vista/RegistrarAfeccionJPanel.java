@@ -2,7 +2,6 @@ package vista;
 
 import java.util.List;
 import javax.swing.JPanel;
-import javax.swing.ListSelectionModel;
 import modelo.catalogo.AfeccionFicha;
 import modelo.catalogo.PlantaOpcion;
 
@@ -10,17 +9,21 @@ import modelo.catalogo.PlantaOpcion;
  * Contenido del modal de alta de una afección. Mantiene aquí la captura visual;
  * la vista principal entrega las plantas y el controlador realiza el guardado.
  */
-public class RegistrarAfeccionJPanel extends JPanel {
-    /**
-     * Crea el formulario. PLAGA se agrega primero para conservarlo como opción
-     * inicial y la lista permite asociar más de una planta.
-     */
+public class RegistrarAfeccionJPanel extends JPanel implements FormularioModal {
+    private Runnable accionAceptar = () -> {};
+    private Runnable accionCancelar = () -> {};
+
+    /** Crea el formulario; la lista permite asociar más de una planta. */
     public RegistrarAfeccionJPanel() {
         initComponents();
-        selectorTipo.addItem("PLAGA");
-        selectorTipo.addItem("ENFERMEDAD");
-        listaPlantas.setSelectionMode(
-            ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        aceptar.addActionListener(evento -> accionAceptar.run());
+        cancelar.addActionListener(evento -> accionCancelar.run());
+    }
+
+    @Override
+    public void conectarAcciones(Runnable aceptar, Runnable cancelar) {
+        accionAceptar = aceptar;
+        accionCancelar = cancelar;
     }
 
     /** Reemplaza las opciones de la lista por las plantas disponibles. */
@@ -61,6 +64,9 @@ public class RegistrarAfeccionJPanel extends JPanel {
         etiquetaPlantas = new javax.swing.JLabel();
         scrollPlantas = new javax.swing.JScrollPane();
         listaPlantas = new javax.swing.JList<>();
+        botonesFormulario = new javax.swing.JPanel();
+        aceptar = new javax.swing.JButton();
+        cancelar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -72,6 +78,8 @@ public class RegistrarAfeccionJPanel extends JPanel {
         datos.add(campoNombre);
 
         etiquetaTipo.setText("Tipo");
+        selectorTipo.setModel(new javax.swing.DefaultComboBoxModel<>(
+            new String[] {"PLAGA", "ENFERMEDAD"}));
         datos.add(etiquetaTipo);
         datos.add(selectorTipo);
 
@@ -90,15 +98,28 @@ public class RegistrarAfeccionJPanel extends JPanel {
         etiquetaPlantas.setText("Especies afectadas");
         panelPlantas.add(etiquetaPlantas, java.awt.BorderLayout.NORTH);
 
+        listaPlantas.setSelectionMode(
+            javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         scrollPlantas.setViewportView(listaPlantas);
         panelPlantas.add(scrollPlantas, java.awt.BorderLayout.CENTER);
         add(panelPlantas, java.awt.BorderLayout.CENTER);
+
+        botonesFormulario.setLayout(
+            new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        aceptar.setText("Aceptar");
+        botonesFormulario.add(aceptar);
+        cancelar.setText("Cancelar");
+        botonesFormulario.add(cancelar);
+        add(botonesFormulario, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextField campoNombre;
     private javax.swing.JTextField campoSintomas;
     private javax.swing.JTextField campoTratamiento;
+    private javax.swing.JButton aceptar;
+    private javax.swing.JPanel botonesFormulario;
+    private javax.swing.JButton cancelar;
     private javax.swing.JPanel datos;
     private javax.swing.JLabel etiquetaNombre;
     private javax.swing.JLabel etiquetaPlantas;

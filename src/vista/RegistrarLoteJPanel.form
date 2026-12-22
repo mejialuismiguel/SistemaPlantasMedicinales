@@ -50,5 +50,19 @@
     </Container>
    </SubComponents>
   </Container>
+  <Container class="javax.swing.JPanel" name="botonesFormulario">
+   <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="South"/></Constraint></Constraints>
+   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
+    <Property name="alignment" type="int" value="2"/>
+   </Layout>
+   <SubComponents>
+    <Component class="javax.swing.JButton" name="aceptar">
+     <Properties><Property name="text" type="java.lang.String" value="Aceptar"/></Properties>
+    </Component>
+    <Component class="javax.swing.JButton" name="cancelar">
+     <Properties><Property name="text" type="java.lang.String" value="Cancelar"/></Properties>
+    </Component>
+   </SubComponents>
+  </Container>
  </SubComponents>
 </Form>

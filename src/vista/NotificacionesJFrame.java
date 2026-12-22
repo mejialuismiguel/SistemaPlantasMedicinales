@@ -5,7 +5,6 @@ import java.util.OptionalInt;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -16,18 +15,11 @@ import modelo.comun.NotificacionFicha;
 
 /** Vista de notificaciones para los usuarios autenticados. */
 public class NotificacionesJFrame extends JPanel {
-    private final DefaultTableModel modelo = new DefaultTableModel(
-        new Object[]{"ID", "Tipo", "Mensaje", "Fecha", "Estado"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+    private final DefaultTableModel modelo;
     /** Prepara la bandeja de avisos y sus controles. */
     public NotificacionesJFrame() {
         initComponents();
-        tabla.setModel(modelo);
-        tabla.setAutoCreateRowSorter(true);
+        modelo = (DefaultTableModel) tabla.getModel();
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabla.getSelectionModel().addListSelectionListener(
             this::seleccionCambiada);
@@ -94,13 +86,12 @@ public class NotificacionesJFrame extends JPanel {
 
     /** Confirma una operación completada. */
     public void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje);
+        DialogoPersonalizado.mostrarMensaje(this, "Mensaje", mensaje);
     }
 
     /** Muestra un error de la bandeja de notificaciones. */
     public void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(
-            this, mensaje, "Notificaciones", JOptionPane.ERROR_MESSAGE);
+        DialogoPersonalizado.mostrarError(this, "Notificaciones", mensaje);
     }
 
     /** Inicializa los componentes que NetBeans permite editar en modo Diseño. */
@@ -130,6 +121,21 @@ public class NotificacionesJFrame extends JPanel {
         encabezado.add(pendientes, java.awt.BorderLayout.EAST);
         add(encabezado, java.awt.BorderLayout.NORTH);
 
+        tabla.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "ID", "Tipo", "Mensaje", "Fecha", "Estado"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit[columnIndex];
+            }
+        });
+        tabla.setAutoCreateRowSorter(true);
         scrollTabla.setViewportView(tabla);
         add(scrollTabla, java.awt.BorderLayout.CENTER);
 
