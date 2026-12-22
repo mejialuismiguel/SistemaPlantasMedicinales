@@ -2,7 +2,6 @@ package vista;
 
 import java.util.List;
 import java.util.function.IntConsumer;
-import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import modelo.catalogo.PlantaOpcion;
 import modelo.cultivo.LoteEstadoOpcion;
@@ -12,11 +11,6 @@ public class GuiasJFrame extends JPanel {
     /** Construye la pantalla de consulta de recomendaciones de cultivo. */
     public GuiasJFrame() {
         initComponents();
-        contenido.setEditable(false);
-        contenido.setLineWrap(true);
-        contenido.setWrapStyleWord(true);
-        contenido.setText("Seleccione una planta para consultar sus cuidados.");
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Permite que el controlador reaccione a cambios de planta y consultas. */
@@ -89,6 +83,7 @@ public class GuiasJFrame extends JPanel {
         contenido = new javax.swing.JTextArea();
 
         setLayout(new java.awt.BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         controles.setLayout(new java.awt.FlowLayout());
 
@@ -104,6 +99,10 @@ public class GuiasJFrame extends JPanel {
         controles.add(consultar);
         add(controles, java.awt.BorderLayout.NORTH);
 
+        contenido.setEditable(false);
+        contenido.setLineWrap(true);
+        contenido.setWrapStyleWord(true);
+        contenido.setText("Seleccione una planta para consultar sus cuidados.");
         scrollContenido.setViewportView(contenido);
         add(scrollContenido, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents

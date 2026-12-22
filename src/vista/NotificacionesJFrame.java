@@ -2,13 +2,11 @@ package vista;
 
 import java.util.List;
 import java.util.OptionalInt;
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.table.DefaultTableModel;
 import modelo.comun.NotificacionFicha;
@@ -20,11 +18,8 @@ public class NotificacionesJFrame extends JPanel {
     public NotificacionesJFrame() {
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabla.getSelectionModel().addListSelectionListener(
             this::seleccionCambiada);
-        marcarLeida.setEnabled(false);
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Ajusta el texto de ayuda para que coincida con el rol autenticado. */
@@ -108,6 +103,7 @@ public class NotificacionesJFrame extends JPanel {
         marcarLeida = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         encabezado.setLayout(new java.awt.BorderLayout());
 
@@ -136,11 +132,14 @@ public class NotificacionesJFrame extends JPanel {
             }
         });
         tabla.setAutoCreateRowSorter(true);
+        tabla.setSelectionMode(
+            javax.swing.ListSelectionModel.SINGLE_SELECTION);
         scrollTabla.setViewportView(tabla);
         add(scrollTabla, java.awt.BorderLayout.CENTER);
 
         botones.setLayout(new java.awt.FlowLayout());
         marcarLeida.setText("Marcar como leída");
+        marcarLeida.setEnabled(false);
         botones.add(marcarLeida);
         add(botones, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents

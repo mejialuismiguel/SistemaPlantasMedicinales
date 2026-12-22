@@ -16,11 +16,6 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
         initComponents();
         aceptar.addActionListener(evento -> accionAceptar.run());
         cancelar.addActionListener(evento -> accionCancelar.run());
-        areaNota.setEditable(false);
-        areaNota.setLineWrap(true);
-        areaNota.setWrapStyleWord(true);
-        areaComentario.setLineWrap(true);
-        areaComentario.setWrapStyleWord(true);
     }
 
     @Override
@@ -62,6 +57,9 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
         panelNota.add(etiquetaNota, java.awt.BorderLayout.NORTH);
         areaNota.setColumns(36);
         areaNota.setRows(4);
+        areaNota.setEditable(false);
+        areaNota.setLineWrap(true);
+        areaNota.setWrapStyleWord(true);
         scrollNota.setViewportView(areaNota);
         panelNota.add(scrollNota, java.awt.BorderLayout.CENTER);
         add(panelNota, java.awt.BorderLayout.NORTH);
@@ -71,6 +69,8 @@ public class ResponderSolicitudJPanel extends JPanel implements FormularioModal 
         panelComentario.add(etiquetaComentario, java.awt.BorderLayout.NORTH);
         areaComentario.setColumns(36);
         areaComentario.setRows(4);
+        areaComentario.setLineWrap(true);
+        areaComentario.setWrapStyleWord(true);
         scrollComentario.setViewportView(areaComentario);
         panelComentario.add(scrollComentario, java.awt.BorderLayout.CENTER);
         add(panelComentario, java.awt.BorderLayout.CENTER);

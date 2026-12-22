@@ -8,9 +8,6 @@ import modelo.catalogo.*;
 import modelo.cultivo.*;
 import modelo.diagnostico.*;
 
-// Aplicación interfaces
-// Aplicación de polimorfismo
-// Ejemplo aún no conectado a los flujos activos.
 /**
  * Ejemplo de despacho polimórfico mediante la interfaz Validable.
  * No está conectado actualmente a los flujos principales, que validan sus DTOs

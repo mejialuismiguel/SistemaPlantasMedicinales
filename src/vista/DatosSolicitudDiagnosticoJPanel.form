@@ -32,6 +32,8 @@
        <Properties>
         <Property name="columns" type="int" value="32"/>
         <Property name="rows" type="int" value="6"/>
+        <Property name="lineWrap" type="boolean" value="true"/>
+        <Property name="wrapStyleWord" type="boolean" value="true"/>
        </Properties>
       </Component>
      </SubComponents>

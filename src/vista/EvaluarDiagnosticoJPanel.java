@@ -19,13 +19,6 @@ public class EvaluarDiagnosticoJPanel extends JPanel
         initComponents();
         aceptar.addActionListener(evento -> accionAceptar.run());
         cancelar.addActionListener(evento -> accionCancelar.run());
-        areaResumen.setEditable(false);
-        areaResumen.setLineWrap(true);
-        areaResumen.setWrapStyleWord(true);
-        areaDescripcion.setLineWrap(true);
-        areaDescripcion.setWrapStyleWord(true);
-        areaTratamiento.setLineWrap(true);
-        areaTratamiento.setWrapStyleWord(true);
     }
 
     @Override
@@ -97,6 +90,9 @@ public class EvaluarDiagnosticoJPanel extends JPanel
         panelResumen.add(etiquetaResumen, java.awt.BorderLayout.NORTH);
         areaResumen.setColumns(42);
         areaResumen.setRows(4);
+        areaResumen.setEditable(false);
+        areaResumen.setLineWrap(true);
+        areaResumen.setWrapStyleWord(true);
         scrollResumen.setViewportView(areaResumen);
         panelResumen.add(scrollResumen, java.awt.BorderLayout.CENTER);
         add(panelResumen, java.awt.BorderLayout.NORTH);
@@ -113,6 +109,8 @@ public class EvaluarDiagnosticoJPanel extends JPanel
         panelDescripcion.add(etiquetaDescripcion, java.awt.BorderLayout.NORTH);
         areaDescripcion.setColumns(42);
         areaDescripcion.setRows(5);
+        areaDescripcion.setLineWrap(true);
+        areaDescripcion.setWrapStyleWord(true);
         scrollDescripcion.setViewportView(areaDescripcion);
         panelDescripcion.add(scrollDescripcion, java.awt.BorderLayout.CENTER);
         panelEvaluacion.add(panelDescripcion, java.awt.BorderLayout.CENTER);
@@ -122,6 +120,8 @@ public class EvaluarDiagnosticoJPanel extends JPanel
         panelTratamiento.add(etiquetaTratamiento, java.awt.BorderLayout.NORTH);
         areaTratamiento.setColumns(42);
         areaTratamiento.setRows(5);
+        areaTratamiento.setLineWrap(true);
+        areaTratamiento.setWrapStyleWord(true);
         scrollTratamiento.setViewportView(areaTratamiento);
         panelTratamiento.add(scrollTratamiento, java.awt.BorderLayout.CENTER);
         panelEvaluacion.add(panelTratamiento, java.awt.BorderLayout.SOUTH);

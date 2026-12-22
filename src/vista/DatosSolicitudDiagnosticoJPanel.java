@@ -16,8 +16,6 @@ public class DatosSolicitudDiagnosticoJPanel extends JPanel
     /** Crea el formulario e inicia el área de síntomas con ajuste de línea. */
     public DatosSolicitudDiagnosticoJPanel() {
         initComponents();
-        areaSintomas.setLineWrap(true);
-        areaSintomas.setWrapStyleWord(true);
         aceptar.addActionListener(evento -> accionAceptar.run());
         cancelar.addActionListener(evento -> accionCancelar.run());
     }
@@ -77,6 +75,8 @@ public class DatosSolicitudDiagnosticoJPanel extends JPanel
         panelSintomas.add(etiquetaSintomas, java.awt.BorderLayout.NORTH);
         areaSintomas.setColumns(32);
         areaSintomas.setRows(6);
+        areaSintomas.setLineWrap(true);
+        areaSintomas.setWrapStyleWord(true);
         scrollSintomas.setViewportView(areaSintomas);
         panelSintomas.add(scrollSintomas, java.awt.BorderLayout.CENTER);
         add(panelSintomas, java.awt.BorderLayout.CENTER);

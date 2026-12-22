@@ -16,11 +16,6 @@ public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal 
         initComponents();
         aceptar.addActionListener(evento -> accionAceptar.run());
         cancelar.addActionListener(evento -> accionCancelar.run());
-        areaResumen.setEditable(false);
-        areaResumen.setLineWrap(true);
-        areaResumen.setWrapStyleWord(true);
-        areaNota.setLineWrap(true);
-        areaNota.setWrapStyleWord(true);
     }
 
     @Override
@@ -65,6 +60,9 @@ public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal 
         panelResumen.add(etiquetaResumen, java.awt.BorderLayout.NORTH);
         areaResumen.setColumns(38);
         areaResumen.setRows(4);
+        areaResumen.setEditable(false);
+        areaResumen.setLineWrap(true);
+        areaResumen.setWrapStyleWord(true);
         scrollResumen.setViewportView(areaResumen);
         panelResumen.add(scrollResumen, java.awt.BorderLayout.CENTER);
         add(panelResumen, java.awt.BorderLayout.NORTH);
@@ -74,6 +72,8 @@ public class SolicitarEvidenciaJPanel extends JPanel implements FormularioModal 
         panelNota.add(etiquetaNota, java.awt.BorderLayout.NORTH);
         areaNota.setColumns(38);
         areaNota.setRows(6);
+        areaNota.setLineWrap(true);
+        areaNota.setWrapStyleWord(true);
         scrollNota.setViewportView(areaNota);
         panelNota.add(scrollNota, java.awt.BorderLayout.CENTER);
         add(panelNota, java.awt.BorderLayout.CENTER);

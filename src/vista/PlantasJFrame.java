@@ -3,7 +3,6 @@ package vista;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntConsumer;
-import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.PlantaFicha;
@@ -15,7 +14,6 @@ public class PlantasJFrame extends JPanel {
     public PlantasJFrame() {
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Conecta registrar y modificar con las operaciones del controlador. */
@@ -100,6 +98,7 @@ public class PlantasJFrame extends JPanel {
         modificar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         titulo.setText("Catálogo de plantas medicinales");
         add(titulo, java.awt.BorderLayout.NORTH);

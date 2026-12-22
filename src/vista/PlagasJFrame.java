@@ -2,7 +2,6 @@ package vista;
 
 import java.util.List;
 import java.util.Optional;
-import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.AfeccionFicha;
@@ -15,7 +14,6 @@ public class PlagasJFrame extends JPanel {
     public PlagasJFrame() {
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Entrega al controlador las acciones que inicia el usuario. */
@@ -97,6 +95,7 @@ public class PlagasJFrame extends JPanel {
         consultar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         titulo.setText("Catálogo de plagas y enfermedades");
         add(titulo, java.awt.BorderLayout.NORTH);

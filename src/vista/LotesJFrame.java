@@ -2,7 +2,6 @@ package vista;
 
 import java.util.List;
 import java.util.Optional;
-import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.PlantaOpcion;
@@ -15,7 +14,6 @@ public class LotesJFrame extends JPanel {
     public LotesJFrame() {
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Conecta el botón al controlador para separar vista y reglas de negocio. */
@@ -79,6 +77,7 @@ public class LotesJFrame extends JPanel {
         registrar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         titulo.setText("Mis lotes de siembra");
         add(titulo, java.awt.BorderLayout.NORTH);

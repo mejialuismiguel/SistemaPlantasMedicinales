@@ -19,6 +19,9 @@
        <Properties>
         <Property name="columns" type="int" value="38"/>
         <Property name="rows" type="int" value="4"/>
+        <Property name="editable" type="boolean" value="false"/>
+        <Property name="lineWrap" type="boolean" value="true"/>
+        <Property name="wrapStyleWord" type="boolean" value="true"/>
        </Properties>
       </Component>
      </SubComponents>
@@ -41,6 +44,8 @@
        <Properties>
         <Property name="columns" type="int" value="38"/>
         <Property name="rows" type="int" value="6"/>
+        <Property name="lineWrap" type="boolean" value="true"/>
+        <Property name="wrapStyleWord" type="boolean" value="true"/>
        </Properties>
       </Component>
      </SubComponents>

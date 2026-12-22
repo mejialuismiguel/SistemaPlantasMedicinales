@@ -83,8 +83,7 @@ Consulta los documentos de requisitos y modelo antes de ampliar estos flujos.
 ## Limitaciones conocidas
 
 - El inicio de sesión y la creación inicial de cuentas todavía usan diálogos
-  gestionados desde `Main`; `LoginJFrame` y `PrincipalJFrame` son plantillas no
-  utilizadas por la navegación activa.
+  gestionados desde `Main`.
 - En las solicitudes se registra la ubicación y cantidad de fotografías, pero
   no se muestran miniaturas dentro de la aplicación.
 - El repositorio no incluye una suite integral de pruebas de aceptación

@@ -4,7 +4,6 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import javax.swing.BorderFactory;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -16,13 +15,6 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
     /** Prepara las instrucciones y el botón para iniciar una solicitud. */
     public SolicitarDiagnosticoJFrame() {
         initComponents();
-        instrucciones.setEditable(false);
-        instrucciones.setLineWrap(true);
-        instrucciones.setWrapStyleWord(true);
-        instrucciones.setText(
-            "Seleccione uno de sus lotes, describa los síntomas y adjunte "
-            + "entre 1 y 5 fotografías JPG, JPEG o PNG (máximo 5 MB cada una).");
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Deja que el controlador procese el envío sin poner reglas de negocio aquí. */
@@ -99,7 +91,14 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
         enviar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
+        instrucciones.setEditable(false);
+        instrucciones.setLineWrap(true);
+        instrucciones.setWrapStyleWord(true);
+        instrucciones.setText(
+            "Seleccione uno de sus lotes, describa los síntomas y adjunte "
+            + "entre 1 y 5 fotografías JPG, JPEG o PNG (máximo 5 MB cada una).");
         scrollInstrucciones.setViewportView(instrucciones);
         add(scrollInstrucciones, java.awt.BorderLayout.CENTER);
 

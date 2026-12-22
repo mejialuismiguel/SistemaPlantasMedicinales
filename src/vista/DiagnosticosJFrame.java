@@ -3,7 +3,6 @@ package vista;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import modelo.catalogo.AfeccionOpcion;
@@ -18,7 +17,6 @@ public class DiagnosticosJFrame extends JPanel {
     public DiagnosticosJFrame() {
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Conecta las acciones de la pantalla con las operaciones del controlador. */
@@ -116,6 +114,7 @@ public class DiagnosticosJFrame extends JPanel {
         solicitarEvidencia = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         titulo.setText("Solicitudes pendientes");
         add(titulo, java.awt.BorderLayout.NORTH);

@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import javax.swing.BorderFactory;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
@@ -20,7 +19,6 @@ public class MisSolicitudesJFrame extends JPanel {
     public MisSolicitudesJFrame() {
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Enlaza la consulta del estado y la respuesta a evidencia. */
@@ -130,6 +128,7 @@ public class MisSolicitudesJFrame extends JPanel {
         responder = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         titulo.setText("Mis solicitudes de diagnóstico");
         add(titulo, java.awt.BorderLayout.NORTH);

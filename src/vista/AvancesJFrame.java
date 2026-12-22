@@ -3,7 +3,6 @@ package vista;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import javax.swing.BorderFactory;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
@@ -19,7 +18,6 @@ public class AvancesJFrame extends JPanel {
     public AvancesJFrame() {
         initComponents();
         modelo = (DefaultTableModel) tabla.getModel();
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     }
 
     /** Permite que el controlador procese el clic sin poner reglas aquí. */
@@ -94,6 +92,7 @@ public class AvancesJFrame extends JPanel {
         registrar = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         titulo.setText("Avances de crecimiento");
         add(titulo, java.awt.BorderLayout.NORTH);
