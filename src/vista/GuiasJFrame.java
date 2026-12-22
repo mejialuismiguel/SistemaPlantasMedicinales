@@ -90,7 +90,7 @@ public class GuiasJFrame extends JPanel {
     }
 
     private void selectorPlantaActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_selectorPlantaActionPerformed
         PlantaOpcion planta = plantaSeleccionada();
         if (planta == null || conexion == null) {
             return;
@@ -116,10 +116,10 @@ public class GuiasJFrame extends JPanel {
             mostrarError("No se pudieron cargar los lotes: "
                 + error.getMessage());
         }
-    }
+    }//GEN-LAST:event_selectorPlantaActionPerformed
 
     private void consultarActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_consultarActionPerformed
         PlantaOpcion seleccionada = plantaSeleccionada();
         if (seleccionada == null) {
             mostrarError("Seleccione una planta");
@@ -159,7 +159,7 @@ public class GuiasJFrame extends JPanel {
             mostrarError("No se pudo consultar la guía: "
                 + error.getMessage());
         }
-    }
+    }//GEN-LAST:event_consultarActionPerformed
 
     private void agregarAvisoCosecha(StringBuilder texto) {
         LoteEstadoOpcion lote = loteSeleccionado();

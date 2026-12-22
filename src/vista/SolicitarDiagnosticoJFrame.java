@@ -87,7 +87,7 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
             fotografias));
     }
 
-    private void enviarActionPerformed(java.awt.event.ActionEvent evento) {
+    private void enviarActionPerformed(java.awt.event.ActionEvent evento) {//GEN-FIRST:event_enviarActionPerformed
         try {
             List<LoteFicha> lotes = listarLotesPropios();
             if (lotes.isEmpty()) {
@@ -124,7 +124,7 @@ public class SolicitarDiagnosticoJFrame extends JPanel {
             mostrarError(error.getMessage() == null
                 ? "No se pudo enviar la solicitud" : error.getMessage());
         }
-    }
+    }//GEN-LAST:event_enviarActionPerformed
 
     private List<LoteFicha> listarLotesPropios() throws SQLException {
         List<LoteFicha> lotes = new ArrayList<>();

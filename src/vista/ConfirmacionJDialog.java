@@ -30,14 +30,14 @@ public class ConfirmacionJDialog extends JDialog {
         return confirmado;
     }
 
-    private void siActionPerformed(java.awt.event.ActionEvent evento) {
+    private void siActionPerformed(java.awt.event.ActionEvent evento) {//GEN-FIRST:event_siActionPerformed
         confirmado = true;
         dispose();
-    }
+    }//GEN-LAST:event_siActionPerformed
 
-    private void noActionPerformed(java.awt.event.ActionEvent evento) {
+    private void noActionPerformed(java.awt.event.ActionEvent evento) {//GEN-FIRST:event_noActionPerformed
         dispose();
-    }
+    }//GEN-LAST:event_noActionPerformed
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
     @SuppressWarnings("unchecked")

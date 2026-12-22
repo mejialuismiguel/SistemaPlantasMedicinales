@@ -45,14 +45,14 @@ public class DatosSolicitudDiagnosticoJDialog extends JDialog {
         return areaSintomas.getText();
     }
 
-    private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
+    private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {//GEN-FIRST:event_aceptarActionPerformed
         aceptado = true;
         dispose();
-    }
+    }//GEN-LAST:event_aceptarActionPerformed
 
-    private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
+    private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {//GEN-FIRST:event_cancelarActionPerformed
         dispose();
-    }
+    }//GEN-LAST:event_cancelarActionPerformed
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
     @SuppressWarnings("unchecked")

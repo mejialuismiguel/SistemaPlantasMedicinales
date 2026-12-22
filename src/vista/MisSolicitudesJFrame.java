@@ -85,7 +85,7 @@ public class MisSolicitudesJFrame extends JPanel {
     }
 
     private void verEstadoActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_verEstadoActionPerformed
         OptionalInt seleccion = solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -103,10 +103,10 @@ public class MisSolicitudesJFrame extends JPanel {
             mostrarError("No se pudo consultar la solicitud: "
                 + error.getMessage());
         }
-    }
+    }//GEN-LAST:event_verEstadoActionPerformed
 
     private void responderActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_responderActionPerformed
         OptionalInt seleccion = solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -149,7 +149,7 @@ public class MisSolicitudesJFrame extends JPanel {
             mostrarError(error.getMessage() == null
                 ? "No se pudo enviar la evidencia" : error.getMessage());
         }
-    }
+    }//GEN-LAST:event_responderActionPerformed
 
     private DetalleSolicitudDiagnostico detalleParaAgricultor(int solicitudId)
             throws SQLException {

@@ -23,9 +23,9 @@ public class MensajeJDialog extends JDialog {
         setLocationRelativeTo(getOwner());
     }
 
-    private void cerrarActionPerformed(java.awt.event.ActionEvent evento) {
+    private void cerrarActionPerformed(java.awt.event.ActionEvent evento) {//GEN-FIRST:event_cerrarActionPerformed
         dispose();
-    }
+    }//GEN-LAST:event_cerrarActionPerformed
 
     /** Inicializa los componentes administrados por el diseñador de NetBeans. */
     @SuppressWarnings("unchecked")

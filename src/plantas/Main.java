@@ -198,7 +198,7 @@ public class Main extends JFrame {
     }
     /** Cierra la sesión actual antes de pedir credenciales para otra cuenta. */
     private void cambiarUsuarioActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_cambiarUsuarioActionPerformed
         ConfirmacionJDialog confirmacion = new ConfirmacionJDialog(this);
         confirmacion.setTitle("Cambiar de usuario");
         confirmacion.setPregunta(
@@ -228,7 +228,7 @@ public class Main extends JFrame {
             dialogo.setVisible(true);
             System.exit(1);
         }
-    }
+    }//GEN-LAST:event_cambiarUsuarioActionPerformed
     /** Fábrica de contenido para una pestaña ya declarada en el formulario visual. */
     interface Screen {JComponent make() throws Exception;}
     /** Asocia una pantalla con la pestaña correspondiente de Main.form. */
@@ -246,13 +246,13 @@ public class Main extends JFrame {
         reload(holder,screen);
     }
     /** Recarga la pantalla de la pestaña que el usuario acaba de seleccionar. */
-    private void tabsStateChanged(javax.swing.event.ChangeEvent evento) {
+    private void tabsStateChanged(javax.swing.event.ChangeEvent evento) {//GEN-FIRST:event_tabsStateChanged
         int indice = tabs.getSelectedIndex();
         Screen pantalla = pantallasPorIndice.get(indice);
         if (pantalla != null) {
             reload((JPanel) tabs.getComponentAt(indice), pantalla);
         }
-    }
+    }//GEN-LAST:event_tabsStateChanged
     /** Crea el subtipo de usuario que corresponde al rol persistido. */
     private static Usuario crearUsuario(String rol) {
         switch (rol) {

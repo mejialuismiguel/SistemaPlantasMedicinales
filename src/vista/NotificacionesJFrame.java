@@ -120,7 +120,7 @@ public class NotificacionesJFrame extends JPanel {
 
     /** Valida la selección y actualiza su estado directamente en la base. */
     private void marcarLeidaActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_marcarLeidaActionPerformed
         OptionalInt seleccion = notificacionSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -152,7 +152,7 @@ public class NotificacionesJFrame extends JPanel {
                 ? "No se pudo actualizar la notificación"
                 : error.getMessage());
         }
-    }
+    }//GEN-LAST:event_marcarLeidaActionPerformed
 
     /** Confirma una operación completada. */
     public void mostrarMensaje(String mensaje) {
@@ -237,11 +237,11 @@ public class NotificacionesJFrame extends JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     /** Actualiza la disponibilidad del botón cuando cambia la selección. */
-    private void tablaValueChanged(ListSelectionEvent evento) {
+    private void tablaValueChanged(ListSelectionEvent evento) {//GEN-FIRST:event_tablaValueChanged
         if (!evento.getValueIsAdjusting()) {
             actualizarAccion();
         }
-    }
+    }//GEN-LAST:event_tablaValueChanged
 
     /** Activa el botón únicamente para una notificación aún no leída. */
     private void actualizarAccion() {

@@ -72,7 +72,7 @@ public class PlagasJFrame extends JPanel {
     }
 
     private void registrarActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_registrarActionPerformed
         try {
             List<PlantaOpcion> plantas = listarPlantas();
             if (plantas.isEmpty()) {
@@ -91,10 +91,10 @@ public class PlagasJFrame extends JPanel {
             mostrarError(error.getMessage() == null
                 ? "No se pudo registrar la afección" : error.getMessage());
         }
-    }
+    }//GEN-LAST:event_registrarActionPerformed
 
     private void consultarActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_consultarActionPerformed
         Optional<String> filtro = solicitarFiltro();
         if (filtro.isEmpty()) {
             return;
@@ -122,7 +122,7 @@ public class PlagasJFrame extends JPanel {
             mostrarError("No se pudo consultar el catálogo: "
                 + error.getMessage());
         }
-    }
+    }//GEN-LAST:event_consultarActionPerformed
 
     private List<PlantaOpcion> listarPlantas() throws SQLException {
         List<PlantaOpcion> plantas = new ArrayList<>();

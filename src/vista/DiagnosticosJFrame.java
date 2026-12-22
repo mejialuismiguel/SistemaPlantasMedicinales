@@ -75,7 +75,7 @@ public class DiagnosticosJFrame extends JPanel {
     }
 
     private void evaluarActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_evaluarActionPerformed
         OptionalInt seleccion = solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -107,10 +107,10 @@ public class DiagnosticosJFrame extends JPanel {
             mostrarError(error.getMessage() == null
                 ? "No se pudo registrar el diagnóstico" : error.getMessage());
         }
-    }
+    }//GEN-LAST:event_evaluarActionPerformed
 
     private void solicitarEvidenciaActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_solicitarEvidenciaActionPerformed
         OptionalInt seleccion = solicitudSeleccionada();
         if (seleccion.isEmpty()) {
             return;
@@ -134,7 +134,7 @@ public class DiagnosticosJFrame extends JPanel {
             mostrarError(error.getMessage() == null
                 ? "No se pudo solicitar evidencia" : error.getMessage());
         }
-    }
+    }//GEN-LAST:event_solicitarEvidenciaActionPerformed
 
     private SolicitudDiagnosticoPendiente obtenerPendiente(int solicitudId)
             throws SQLException {

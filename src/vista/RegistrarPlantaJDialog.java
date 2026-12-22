@@ -75,14 +75,14 @@ public class RegistrarPlantaJDialog extends JDialog {
             listaPartes.getSelectedValuesList());
     }
 
-    private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {
+    private void aceptarActionPerformed(java.awt.event.ActionEvent evento) {//GEN-FIRST:event_aceptarActionPerformed
         aceptado = true;
         dispose();
-    }
+    }//GEN-LAST:event_aceptarActionPerformed
 
-    private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {
+    private void cancelarActionPerformed(java.awt.event.ActionEvent evento) {//GEN-FIRST:event_cancelarActionPerformed
         dispose();
-    }
+    }//GEN-LAST:event_cancelarActionPerformed
 
     /** Busca la posición de una parte para restaurar su selección en la lista. */
     private int indiceParte(String parte) {

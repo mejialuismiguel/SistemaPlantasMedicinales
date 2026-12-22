@@ -73,7 +73,7 @@ public class LotesJFrame extends JPanel {
 
     /** Valida los datos y registra el lote dentro de una transacción. */
     private void registrarActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_registrarActionPerformed
         try {
             List<PlantaOpcion> plantas = listarPlantas();
             if (plantas.isEmpty()) {
@@ -123,7 +123,7 @@ public class LotesJFrame extends JPanel {
             mostrarError(error.getMessage() == null
                 ? "No se pudo registrar el lote" : error.getMessage());
         }
-    }
+    }//GEN-LAST:event_registrarActionPerformed
 
     private List<PlantaOpcion> listarPlantas() throws SQLException {
         List<PlantaOpcion> plantas = new ArrayList<>();

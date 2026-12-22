@@ -79,7 +79,7 @@ public class AvancesJFrame extends JPanel {
     }
 
     private void registrarActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_registrarActionPerformed
         try {
             List<LoteFicha> lotes = listarLotesPropios();
             if (lotes.isEmpty()) {
@@ -105,7 +105,7 @@ public class AvancesJFrame extends JPanel {
             mostrarError(error.getMessage() == null
                 ? "No se pudo registrar el avance" : error.getMessage());
         }
-    }
+    }//GEN-LAST:event_registrarActionPerformed
 
     private List<LoteFicha> listarLotesPropios() throws SQLException {
         List<LoteFicha> lotes = new ArrayList<>();

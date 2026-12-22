@@ -100,7 +100,7 @@ public class PlantasJFrame extends JPanel {
     }
 
     private void registrarActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_registrarActionPerformed
         Optional<PlantaFicha> solicitada = solicitarFicha(null);
         if (solicitada.isEmpty()) {
             return;
@@ -125,17 +125,17 @@ public class PlantasJFrame extends JPanel {
                 ? "No se pudo registrar la ficha de planta"
                 : error.getMessage());
         }
-    }
+    }//GEN-LAST:event_registrarActionPerformed
 
     private void modificarActionPerformed(
-            java.awt.event.ActionEvent evento) {
+            java.awt.event.ActionEvent evento) {//GEN-FIRST:event_modificarActionPerformed
         Integer id = idSeleccionado();
         if (id == null) {
             mostrarError("Seleccione una planta");
             return;
         }
         modificarPlanta(id);
-    }
+    }//GEN-LAST:event_modificarActionPerformed
 
     private void modificarPlanta(int id) {
         try {
